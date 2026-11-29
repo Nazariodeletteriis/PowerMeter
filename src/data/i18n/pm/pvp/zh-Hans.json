@@ -1,0 +1,19 @@
+{
+  "pvp.kills": "PvP 击杀",
+  "pvp.apPending": "AP：即将支持",
+  "pvp.recent": "最近击杀",
+  "pvp.empty": "还没有 PvP 击杀。",
+  "pvp.emptyHint": "自此窗口打开起，统计你和你的召唤物对玩家的最后一击。",
+  "pvp.reset": "重置本次会话",
+  "pvp.resetConfirm": "再按一次以重置",
+  "pvp.unlock": "解锁位置",
+  "pvp.assist": "助攻",
+  "pvp.rank": "深渊军衔",
+  "pvp.rankPos": "排名 {pos} / {total}",
+  "pvp.rankNext": "距 {tier} 还差 {n} RP（第 {pos} 名）",
+  "pvp.rankAhead": "按上次读取，已达到 {tier}（第 {pos} 名）所需的 RP：军衔随排名更新变化。",
+  "pvp.rankNote": "门槛会随同职业其他玩家变化：数据来自上次打开排名窗口时。",
+  "pvp.rankTop": "最高军衔。",
+  "pvp.rankHint": "在游戏中打开排名窗口即可查看排名和所差 RP。",
+  "pvp.rankNone": "下次切换区域后显示军衔。"
+}

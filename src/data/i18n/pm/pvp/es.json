@@ -1,0 +1,19 @@
+{
+  "pvp.kills": "Muertes JcJ",
+  "pvp.apPending": "PA: próximamente",
+  "pvp.recent": "Muertes recientes",
+  "pvp.empty": "Aún no hay muertes JcJ.",
+  "pvp.emptyHint": "Cuentan tus golpes finales a jugadores, y los de tus invocaciones, desde que se abre esta ventana.",
+  "pvp.reset": "Reiniciar sesión",
+  "pvp.resetConfirm": "Pulsa de nuevo para reiniciar",
+  "pvp.unlock": "Desbloquear posición",
+  "pvp.assist": "Asistencia",
+  "pvp.rank": "Rango del Abismo",
+  "pvp.rankPos": "Posición {pos} / {total}",
+  "pvp.rankNext": "Faltan {n} RP para {tier} (posición {pos})",
+  "pvp.rankAhead": "Ya tienes los RP para {tier} (posición {pos}) según la última lectura: el rango sigue a la actualización de la clasificación.",
+  "pvp.rankNote": "El umbral se mueve con los demás jugadores de tu clase: leído la última vez que abriste la ventana Rango.",
+  "pvp.rankTop": "Rango más alto.",
+  "pvp.rankHint": "Abre la ventana Rango en el juego para ver tu posición y los RP que faltan.",
+  "pvp.rankNone": "Tu rango aparece en el próximo cambio de zona."
+}

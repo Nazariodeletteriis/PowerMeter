@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.74
+
+- Ajouté: PVP MOD (Options → Fenêtres) : tes kills JcJ, les points d'Abysse donnés par chaque kill ou assistance, ton rang d'Abysse, tes points de rang, ta place dans le classement de ta classe et combien de points de rang il te manque pour le rang suivant (ouvre la fenêtre Rang du jeu pour mettre à jour place et objectif).
+- Ajouté: Carte → Familiers et le panneau Marché noir montrent d'où vient chaque familier : instance, miniboss ou élite, côté Elyséen, côté Asmodien ou Abysses. Dans une instance, ses familiers passent en premier, marqués « Vous êtes ici ».
+- Corrigé: Le panneau Marché noir s'ouvre aussi quand PowerMeter a été lancé avec le jeu déjà ouvert, et met à jour les niveaux des familiers dès que le jeu les envoie.
+
 ## 0.5.73
 
 - Modifié : Dans une force de l'Abysse ou un camp de champ de bataille, le meter affiche ta force, ton groupe et toi, plus les inconnus qui combattent le même boss. Les parts sont calculées sur les dégâts de ta force.

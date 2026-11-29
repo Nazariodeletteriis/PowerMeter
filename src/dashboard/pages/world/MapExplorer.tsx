@@ -32,7 +32,7 @@ import { GAME_MAPS, toPixel } from "./cubes";
 import CUBE_SPOTS from "../../../data/map/cubes.json";
 import { AllNone, MiniChrome, type GatherGroup, type LayerRow } from "./Minimap";
 import { CubeCompass } from "./CubeGuide";
-import { gatherIcon, loadPoints, MAP_FOCUS_KEY, petSpots, takeMapFocus, type PetFocus } from "./points";
+import { gatherIcon, instanceAt, loadPoints, MAP_FOCUS_KEY, petSource, petSpots, takeMapFocus, type PetFocus } from "./points";
 
 const FOUND_KEY = "pm.map.found";
 /** Layers switched off (layer key → true). */
@@ -131,11 +131,51 @@ function useStored<V>(key: string, init: V) {
 const label: CSSProperties = { fontSize: 10, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--pm-t3)", margin: "8px 0 4px" };
 
 /**
+ * A pet's source as the lines shown, for both the picked list and the grid: "you are here", its rank, then its
+ * instances and sides. The first `strong` lines are the emphasized ones (here, rank).
+ */
+function petNote(t: T, code: string, mapId?: number | null) {
+  const s = petSource(t, code, mapId);
+  const head = [s.here ? t("world.petSrc.here") : "", s.rank ?? ""].filter(Boolean);
+  return { lines: [...head, ...s.lines], here: s.here, strong: head.length };
+}
+
+/** A pet's source, one line each: the pet panel's picked list. */
+function PetSourceLines({ note }: { note: ReturnType<typeof petNote> }) {
+  return (
+    <span className="wPetSrc">
+      {note.lines.map((line, i) => (
+        <span key={line} className={i === 0 && note.here ? "wPetSrcHere" : i < note.strong ? "wPetSrcRank" : undefined}>
+          {line}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
  * You, where the game last placed you: it moves on teleports and on your own casts and effects, not while you walk
  * (the rest is encrypted). Polled in here so the rest of the map doesn't re-render with it.
  */
-function You({ t, map, home, onMap, onAt }: { t: T; map: MapData; home?: string; onMap: (id?: string) => void; onAt: (px?: [number, number]) => void }) {
+function You({
+  t,
+  map,
+  home,
+  onMap,
+  onMapId,
+  onAt,
+}: {
+  t: T;
+  map: MapData;
+  home?: string;
+  onMap: (id?: string) => void;
+  onMapId: (id?: number) => void;
+  onAt: (px?: [number, number]) => void;
+}) {
   const at = usePoll(getPlayerPosition, POSITION_POLL_MS).data;
+  // The game's own map id, a dungeon's too (none of the drawn maps): the pet panel puts that instance's pets first.
+  const mapId = at?.map ?? undefined;
+  useEffect(() => onMapId(mapId), [mapId]); // eslint-disable-line react-hooks/exhaustive-deps
   // The map the game says you are on ("" = one we can't draw on); none seen yet: your faction's.
   const where = at?.map == null ? undefined : (GAME_MAPS[at.map]?.[0] ?? "");
   useEffect(() => onMap(where || undefined), [where]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -240,6 +280,7 @@ export function MapExplorer({
   const char = chars.some((c) => c.id === focusChar) ? focusChar : active;
   // The map to follow: the one the game says you are on, else the active character's faction world.
   const [gameMap, setGameMap] = useState<string>();
+  const [gameMapId, setGameMapId] = useState<number>();
   const faction = chars.find((c) => c.id === active)?.faction;
   const home = faction && HOME_MAP[faction];
   const follow = gameMap ?? home;
@@ -419,6 +460,12 @@ export function MapExplorer({
     const other = Object.keys(spots).sort((a, b) => spots[b].length - spots[a].length)[0];
     return { text: t("world.map.petElsewhere", { map: MAPS.find((m) => m.id === other)?.name ?? other }), frame: true, monsters };
   };
+  // Where each pet comes from; in an instance, its pets first and marked.
+  const instance = instanceAt(gameMapId);
+  const noteOf = (code: string) => petNote(t, code, gameMapId);
+  const here = (id: string) => petSource(t, id, gameMapId).here;
+  const gridRows = creatures.data && (allMissing ? creatures.data.filter((r) => !done(r.id)) : creatures.data);
+  const petRows = gridRows && instance ? gridRows.filter((r) => here(r.id)).concat(gridRows.filter((r) => !here(r.id))) : gridRows;
   const togglePick = (code: string) => setPicked(picked.includes(code) ? picked.filter((c) => c !== code) : [...picked, code]);
 
   const fullLabel = t(full ? "world.map.exitFullscreen" : "world.map.fullscreen");
@@ -518,7 +565,7 @@ export function MapExplorer({
                 ))}
               </svg>
             )}
-            <You t={t} map={map} home={home} onMap={setGameMap} onAt={setMe} />
+            <You t={t} map={map} home={home} onMap={setGameMap} onMapId={setGameMapId} onAt={setMe} />
             {tip && (
               <div className="wTip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">
                 {tip.name}
@@ -685,6 +732,7 @@ export function MapExplorer({
               </button>
             </div>
             <div style={{ fontSize: 12, color: "var(--pm-t2)" }}>{t(char ? "world.map.petsHint" : "world.map.petsNoChar")}</div>
+            {instance && <div className="wPetHere">{t("world.petSrc.inInstance", { name: instance })}</div>}
             {/* Also a filter: the grid below drops the pets at MAX. */}
             <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, cursor: "pointer" }}>
               <input type="checkbox" checked={allMissing} onChange={(e) => setAllMissing(e.target.checked)} />
@@ -699,6 +747,7 @@ export function MapExplorer({
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{nameOf(code)}</span>
                         <span style={{ fontSize: 11, color: "var(--pm-t3)" }}>{s.text}</span>
+                        <PetSourceLines note={noteOf(code)} />
                         {s.monsters && (
                           <span className="wPetMonsters" title={s.monsters}>
                             {t("world.map.petMonsters", { list: s.monsters })}
@@ -718,8 +767,16 @@ export function MapExplorer({
                 })}
               </ul>
             )}
-            {creatures.data ? (
-              <PetGrid t={t} rows={allMissing ? creatures.data.filter((r) => !done(r.id)) : creatures.data} icons={icons} owned={owned} isOn={(id) => picked.includes(id)} onPick={togglePick} />
+            {petRows ? (
+              <PetGrid
+                t={t}
+                rows={petRows}
+                icons={icons}
+                owned={owned}
+                isOn={(id) => picked.includes(id)}
+                onPick={togglePick}
+                note={noteOf}
+              />
             ) : (
               <div style={{ fontSize: 12, color: "var(--pm-t3)" }}>{creatures.error ?? t("world.db.loading")}</div>
             )}

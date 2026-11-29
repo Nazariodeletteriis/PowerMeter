@@ -230,5 +230,14 @@
   "world.cubes.allSkipped": "このマップのキューブはすべてスキップ済みです",
   "world.map.follow": "自分の位置を追従",
   "world.map.liveCubeNew": "ヒドゥンキューブ（出現したばかり）",
-  "world.map.liveCubePresent": "ヒドゥンキューブ（出現中）"
+  "world.map.liveCubePresent": "ヒドゥンキューブ（出現中）",
+  "world.petSrc.unknown": "入手元不明",
+  "world.petSrc.instance": "インスタンス：{name}（{type}）",
+  "world.petSrc.L": "天族側：{maps}",
+  "world.petSrc.D": "魔族側：{maps}",
+  "world.petSrc.A": "アビス：{maps}",
+  "world.petSrc.hero": "ミニボス",
+  "world.petSrc.elite": "エリート",
+  "world.petSrc.here": "現在地",
+  "world.petSrc.inInstance": "{name}にいます：ここのペットが先頭に表示されます。"
 }

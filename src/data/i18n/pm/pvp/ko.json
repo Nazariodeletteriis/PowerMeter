@@ -1,0 +1,19 @@
+{
+  "pvp.kills": "PvP 처치",
+  "pvp.apPending": "AP: 준비 중",
+  "pvp.recent": "최근 처치",
+  "pvp.empty": "아직 PvP 처치가 없습니다.",
+  "pvp.emptyHint": "이 창을 연 뒤로 나와 내 소환수가 플레이어에게 넣은 마지막 일격을 셉니다.",
+  "pvp.reset": "세션 초기화",
+  "pvp.resetConfirm": "한 번 더 누르면 초기화",
+  "pvp.unlock": "위치 잠금 해제",
+  "pvp.assist": "어시스트",
+  "pvp.rank": "어비스 계급",
+  "pvp.rankPos": "순위 {pos} / {total}",
+  "pvp.rankNext": "{tier}까지 {n} RP 남음 (순위 {pos})",
+  "pvp.rankAhead": "마지막 확인 기준 {tier}(순위 {pos})에 필요한 RP를 이미 보유: 계급은 순위 갱신 때 반영됩니다.",
+  "pvp.rankNote": "기준점은 같은 클래스의 다른 플레이어에 따라 변합니다. 마지막으로 순위 창을 열었을 때의 데이터입니다.",
+  "pvp.rankTop": "최고 계급.",
+  "pvp.rankHint": "게임에서 순위 창을 열면 순위와 부족한 RP가 표시됩니다.",
+  "pvp.rankNone": "다음 지역 이동 후 계급이 표시됩니다."
+}

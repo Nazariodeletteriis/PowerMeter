@@ -1,0 +1,19 @@
+{
+  "pvp.kills": "PvPキル",
+  "pvp.apPending": "AP：近日対応",
+  "pvp.recent": "最近のキル",
+  "pvp.empty": "PvPキルはまだありません。",
+  "pvp.emptyHint": "このウィンドウを開いてから、自分と召喚獣がプレイヤーに与えたとどめを数えます。",
+  "pvp.reset": "セッションをリセット",
+  "pvp.resetConfirm": "もう一度押すとリセット",
+  "pvp.unlock": "位置のロックを解除",
+  "pvp.assist": "アシスト",
+  "pvp.rank": "アビス階級",
+  "pvp.rankPos": "順位 {pos} / {total}",
+  "pvp.rankNext": "{tier}まであと {n} RP（{pos}位）",
+  "pvp.rankAhead": "前回の読み取りで{tier}（{pos}位）に必要なRPに到達済み：階級はランキング更新で反映されます。",
+  "pvp.rankNote": "基準値は同じクラスの他プレイヤーによって変動します。最後にランキング画面を開いた時点のデータです。",
+  "pvp.rankTop": "最高階級。",
+  "pvp.rankHint": "ゲーム内でランキング画面を開くと、順位と不足RPが表示されます。",
+  "pvp.rankNone": "次のゾーン移動後に階級が表示されます。"
+}

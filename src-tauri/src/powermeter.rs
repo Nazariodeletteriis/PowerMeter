@@ -57,12 +57,13 @@ struct Lock {
     on: AtomicBool,
 }
 
-static LOCKS: [Lock; 4] = [
+static LOCKS: [Lock; 5] = [
     Lock { label: "main", event: "pm-click-through", on: AtomicBool::new(false) },
     Lock { label: "controls", event: "pm-controls-click-through", on: AtomicBool::new(false) },
     // Widget windows: the event is pm-<label>-click-through (Minimap.tsx useLock).
     Lock { label: "map", event: "pm-map-click-through", on: AtomicBool::new(false) },
     Lock { label: "cubes", event: "pm-cubes-click-through", on: AtomicBool::new(false) },
+    Lock { label: "pvpmod", event: "pm-pvpmod-click-through", on: AtomicBool::new(false) },
 ];
 static METER: &Lock = &LOCKS[0];
 
@@ -336,6 +337,13 @@ pub async fn open_cube_window(app: tauri::AppHandle) -> Result<(), String> {
     open_widget_window(&app, "cubes", "cubeFinder", "PowerMeter — Cube Finder", (380.0, 380.0), (280.0, 280.0))
 }
 
+/// The PVP MOD window (PvpMod.tsx): the players you kill this session (lib.rs's tick sends `pvp-kill`), switched on
+/// from Options. Its place and size are remembered under `window.pvpMod.*`.
+#[tauri::command]
+pub async fn open_pvp_window(app: tauri::AppHandle) -> Result<(), String> {
+    open_widget_window(&app, "pvpmod", "pvpMod", "PowerMeter — PVP MOD", (300.0, 380.0), (240.0, 220.0))
+}
+
 /// The Options window (Controls.tsx, label "controls"; its place under `window.options.*`, as the 0.5.64-0.5.65
 /// Controls card was smaller): the meter's preferences, its counters, the dummy test, a
 /// switch per PowerMeter window that can float over the game and the grid to line them up.
@@ -491,9 +499,9 @@ fn show_no_activate(window: &tauri::WebviewWindow) {
 }
 
 /// Windows the Controls window can close (the meter hides instead: hide_overlay).
-const CLOSABLE: [&str; 3] = ["history", "map", "cubes"];
+const CLOSABLE: [&str; 4] = ["history", "map", "cubes", "pvpmod"];
 /// Windows that line up on the grid while it is on.
-const SNAPPING: [&str; 7] = ["main", "details", "history", "map", "cubes", "controls", "petmarket"];
+const SNAPPING: [&str; 8] = ["main", "details", "history", "map", "cubes", "controls", "petmarket", "pvpmod"];
 
 static GRID_ON: AtomicBool = AtomicBool::new(false);
 static GRID_HIDDEN: AtomicBool = AtomicBool::new(false);
@@ -513,6 +521,7 @@ pub fn overlay_state(app: tauri::AppHandle) -> serde_json::Value {
         "history": up("history"),
         "map": up("map"),
         "cubes": up("cubes"),
+        "pvpmod": up("pvpmod"),
         "grid": GRID_ON.load(Ordering::SeqCst),
         "gridHidden": GRID_HIDDEN.load(Ordering::SeqCst),
         "gridStep": GRID_STEP.load(Ordering::SeqCst),

@@ -1,0 +1,19 @@
+{
+  "pvp.kills": "PvP kills",
+  "pvp.apPending": "AP: coming soon",
+  "pvp.recent": "Recent kills",
+  "pvp.empty": "No PvP kills yet.",
+  "pvp.emptyHint": "Your final hits on players, and your summons', count from when this window opens.",
+  "pvp.reset": "Reset session",
+  "pvp.resetConfirm": "Press again to reset",
+  "pvp.unlock": "Unlock position",
+  "pvp.assist": "Assist",
+  "pvp.rank": "Abyss rank",
+  "pvp.rankPos": "Position {pos} / {total}",
+  "pvp.rankNext": "{n} RP to {tier} (position {pos})",
+  "pvp.rankAhead": "You already have the RP for {tier} (position {pos}) as last read: the grade follows the ranking update.",
+  "pvp.rankNote": "The threshold moves with the other players of your class: read when you last opened the Rank window.",
+  "pvp.rankTop": "Highest grade.",
+  "pvp.rankHint": "Open the Rank window in game to see your position and the RP you need.",
+  "pvp.rankNone": "Your grade shows after your next zone change."
+}

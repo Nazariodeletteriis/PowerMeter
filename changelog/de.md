@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.74
+
+- Hinzugefügt: PVP MOD (Optionen → Fenster): deine PvP-Kills, die Abyss-Punkte jedes Kills oder Assists, dein Abyss-Rang, deine Rangpunkte, dein Platz in der Rangliste deiner Klasse und wie viele Rangpunkte dir zum nächsten Rang fehlen (öffne das Rangfenster im Spiel, um Platz und Ziel zu aktualisieren).
+- Hinzugefügt: Karte → Begleiter und das Schwarzmarkt-Panel zeigen, woher jeder Begleiter kommt: Instanz, Miniboss oder Elite, Elyos-Seite, Asmodier-Seite oder Abyss. In einer Instanz stehen ihre Begleiter oben, markiert mit "Du bist hier".
+- Behoben: Das Schwarzmarkt-Panel öffnet sich auch, wenn PowerMeter bei bereits laufendem Spiel gestartet wurde, und aktualisiert die Begleiter-Stufen, sobald das Spiel sie sendet.
+
 ## 0.5.73
 
 - Geändert: In einer Abyss-Streitmacht oder einer Schlachtfeld-Seite zeigt das Meter deine Streitmacht, deine Gruppe und dich, nicht mehr die Fremden am selben Boss. Die Anteile beziehen sich auf den Schaden deiner Streitmacht.

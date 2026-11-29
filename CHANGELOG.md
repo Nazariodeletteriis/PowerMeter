@@ -4,6 +4,12 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.5.74
+
+- Added: PVP MOD (Options → Windows): your PvP kills, the Abyss Points each kill or assist gave, your Abyss rank, your Rank Points, your place in your class's ranking and how many Rank Points you still need for the next rank (open the game's Rank window to update place and target).
+- Added: Map → Pets and the Black Market panel show where each pet comes from: instance, miniboss or elite, Elyos side, Asmodian side or Abyss. Inside an instance its pets come first, marked "You are here".
+- Fixed: The Black Market panel opens also when PowerMeter was started with the game already running, and updates the pet levels as soon as the game sends them.
+
 ## 0.5.73
 
 - Changed: In an Abyss force or on a battlefield side, the meter shows your force, your party and you, no longer the strangers fighting the same boss. Shares are of your force's damage.

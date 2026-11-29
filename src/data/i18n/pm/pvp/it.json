@@ -1,0 +1,19 @@
+{
+  "pvp.kills": "Kill PvP",
+  "pvp.apPending": "AP: in arrivo",
+  "pvp.recent": "Kill recenti",
+  "pvp.empty": "Ancora nessuna kill PvP.",
+  "pvp.emptyHint": "Contano i colpi finali tuoi e delle tue evocazioni sui giocatori, da quando questa finestra è aperta.",
+  "pvp.reset": "Azzera sessione",
+  "pvp.resetConfirm": "Premi di nuovo per azzerare",
+  "pvp.unlock": "Sblocca posizione",
+  "pvp.assist": "Assist",
+  "pvp.rank": "Grado Abisso",
+  "pvp.rankPos": "Posizione {pos} / {total}",
+  "pvp.rankNext": "Mancano {n} RP a {tier} (posizione {pos})",
+  "pvp.rankAhead": "Hai già gli RP per {tier} (posizione {pos}) all'ultima lettura: il grado segue l'aggiornamento della classifica.",
+  "pvp.rankNote": "La soglia si muove con gli altri giocatori della tua classe: letta all'ultima apertura della finestra Rank.",
+  "pvp.rankTop": "Grado massimo.",
+  "pvp.rankHint": "Apri la finestra Rank in gioco per vedere posizione e RP mancanti.",
+  "pvp.rankNone": "Il grado compare al prossimo cambio zona."
+}

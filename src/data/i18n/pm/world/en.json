@@ -230,5 +230,14 @@
   "world.cubes.allSkipped": "Every cube on this map is skipped",
   "world.map.follow": "Follow my position",
   "world.map.liveCubeNew": "Hidden cube, just appeared",
-  "world.map.liveCubePresent": "Hidden cube, standing"
+  "world.map.liveCubePresent": "Hidden cube, standing",
+  "world.petSrc.unknown": "Source unknown",
+  "world.petSrc.instance": "Instance: {name} ({type})",
+  "world.petSrc.L": "Elyos side: {maps}",
+  "world.petSrc.D": "Asmodian side: {maps}",
+  "world.petSrc.A": "Abyss: {maps}",
+  "world.petSrc.hero": "Miniboss",
+  "world.petSrc.elite": "Elite",
+  "world.petSrc.here": "You are here",
+  "world.petSrc.inInstance": "You are in {name}: its pets come first."
 }

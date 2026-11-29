@@ -502,6 +502,11 @@ impl StreamProcessor {
             let victim = read_varint(packet, offset + 2);
             if victim.length > 0 && self.is_player_id(victim.value) {
                 self.data_storage.mark_entity_dead(victim.value);
+                // The killer after the skill code: a player you (or your summon) killed counts for the PvP popup.
+                let killer = read_varint(packet, offset + 2 + victim.length as usize + 4);
+                if killer.length > 0 {
+                    self.data_storage.note_player_kill(victim.value, killer.value);
+                }
             }
             return;
         }
@@ -3127,6 +3132,32 @@ mod stagger_tests {
         // A mob's `04 8D` is left to its flag 3.
         sp.consume_stream(&hex("1f048df7dc0192971200d61600000000000000e6cd8d01000000000102"));
         assert!(!storage.is_entity_dead(11895));
+    }
+
+    /// packets_20261126_204704, 20:47:07.050: Abyss, player 12347 killed by player 9918 ("Kuiyo", the killer's name
+    /// and legion follow) with skill 18060340. As 9918, or as the owner of summon 9918, that is a PvP kill, once; as
+    /// anyone else it is not.
+    #[test]
+    fn a_player_you_kill_counts_for_pvp() {
+        const KILL: &str = "2c048dbb6034941301be4d0009054b7569796f0c3230696e556e627566666564020000000000000101";
+        let (storage, mut sp) = processor();
+        storage.append_nickname_authoritative(12347, "Foe");
+        storage.set_local_player_id(Some(9918));
+        sp.consume_stream(&hex(KILL));
+        sp.consume_stream(&hex(KILL));
+        let kills = storage.take_pvp_kills();
+        assert_eq!(kills.iter().map(|k| (k.victim_id, k.name.as_deref())).collect::<Vec<_>>(), vec![(12347, Some("Foe"))]);
+        assert!(storage.take_pvp_kills().is_empty());
+
+        let (storage, mut sp) = processor();
+        storage.append_nickname_authoritative(12347, "Foe");
+        storage.set_local_player_id(Some(500));
+        sp.consume_stream(&hex(KILL));
+        assert!(storage.take_pvp_kills().is_empty());
+        storage.register_confirmed_summon_by_id(9918, 500);
+        storage.append_nickname_authoritative(12348, "Foe2");
+        sp.consume_stream(&hex("2c048dbc6034941301be4d0009054b7569796f0c3230696e556e627566666564020000000000000101"));
+        assert_eq!(storage.take_pvp_kills().len(), 1);
     }
 
     /// A known player's own `8D <id> 02 01 00 <hp>` record must not land in the

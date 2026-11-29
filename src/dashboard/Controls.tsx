@@ -9,7 +9,7 @@ import { errorText, initialLanguage, LANGUAGE_SETTING, translator } from "./i18n
 import "./controls.css";
 
 /** overlay_state (powermeter.rs). */
-type State = { main: boolean; history: boolean; map: boolean; cubes: boolean; grid: boolean; gridHidden: boolean; gridStep: number };
+type State = { main: boolean; history: boolean; map: boolean; cubes: boolean; pvpmod: boolean; grid: boolean; gridHidden: boolean; gridStep: number };
 /** What the meter says about itself (pmWidget.js emitMeterState): the dummy test running, the Compact layout. */
 type MeterState = { dummy: boolean; compact: boolean };
 const STEPS = [8, 16, 32];
@@ -185,6 +185,7 @@ export function Controls() {
     },
     { id: "map", label: t("overlays.map"), open: () => invoke("open_map_window"), close: () => invoke("close_overlay_window", { label: "map" }) },
     { id: "cubes", label: t("overlays.cubes"), open: () => invoke("open_cube_window"), close: () => invoke("close_overlay_window", { label: "cubes" }) },
+    { id: "pvpmod", label: t("overlays.pvp"), open: () => invoke("open_pvp_window"), close: () => invoke("close_overlay_window", { label: "pvpmod" }) },
   ];
 
   return (

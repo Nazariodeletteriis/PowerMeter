@@ -245,6 +245,12 @@ fn get_player_position(state: tauri::State<'_, AppState>) -> serde_json::Value {
     })
 }
 
+/// Your Abyss rank as last read (the PVP MOD when it opens; later changes come as `abyss-rank`).
+#[tauri::command]
+fn get_abyss_rank() -> Option<crate::capture::equip_parser::AbyssRank> {
+    crate::capture::equip_parser::abyss_rank()
+}
+
 #[tauri::command]
 fn seed_captured_pets(pets: Vec<crate::capture::equip_parser::CapturedPet>) {
     crate::capture::equip_parser::seed_pets(pets)
@@ -1799,8 +1805,24 @@ pub fn run() {
                             // The Black Market panel re-reads its counts on them, popup on or off.
                             let _ = handle.emit_to("petmarket", "pet-kill", &kills);
                         }
+                        // Taken every tick, window open or not, so opening it later does not show a backlog.
+                        let pvp_kills = state.data_storage.take_pvp_kills();
+                        if !pvp_kills.is_empty() {
+                            let _ = handle.emit_to("pvpmod", "pvp-kill", &pvp_kills);
+                        }
+                        if let Some((total, login)) = crate::capture::equip_parser::take_abyss_points() {
+                            let _ = handle.emit_to("pvpmod", "abyss-points", serde_json::json!({ "total": total, "login": login }));
+                        }
+                        if let Some(rank) = crate::capture::equip_parser::take_abyss_rank() {
+                            let _ = handle.emit_to("pvpmod", "abyss-rank", &rank);
+                        }
                         // The meter steps aside for the game's menu (Esc) and the Black Market.
                         powermeter::pointer_hide_tick(&handle);
+                        // The game's own collection came (the meter may have started on a kept one): the open
+                        // Black Market panel re-reads its counts.
+                        if crate::capture::equip_parser::take_collection_read() {
+                            let _ = handle.emit_to("petmarket", "pet-collection", ());
+                        }
                         if let Some(items) = crate::capture::equip_parser::take_market() {
                             crate::platform::window_detector::game_menu_opened();
                             if state.settings.get("petMarket.enabled").is_none_or(|v| v != "false") {
@@ -1832,7 +1854,7 @@ pub fn run() {
                                 let aion_fg = platform::window_detector::is_aion2_foreground();
                                 // The widget windows are over the game too: using them must not hide the meter.
                                 let is_self_fg = window.is_focused().unwrap_or(false)
-                                    || ["map", "cubes"].iter().any(|l| handle.get_webview_window(l).is_some_and(|m| m.is_focused().unwrap_or(false)));
+                                    || ["map", "cubes", "pvpmod"].iter().any(|l| handle.get_webview_window(l).is_some_and(|m| m.is_focused().unwrap_or(false)));
                                 let is_visible = window.is_visible().unwrap_or(true);
                                 let is_minimized = window.is_minimized().unwrap_or(false);
                                 if tick_count % 4 == 0 {
@@ -2000,6 +2022,7 @@ pub fn run() {
             game_pointer_free,
             game_pointer_locked,
             seed_captured_pets,
+            get_abyss_rank,
             get_player_position,
             set_target_mode,
             set_character_name,
@@ -2074,6 +2097,7 @@ pub fn run() {
             powermeter::open_dashboard_window,
             powermeter::open_map_window,
             powermeter::open_cube_window,
+            powermeter::open_pvp_window,
             powermeter::open_controls_window,
             free_party_names,
             name_party_member,

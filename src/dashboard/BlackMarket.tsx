@@ -7,7 +7,7 @@ import { usePetWindow } from "./PetPopup";
 import { startMove } from "./pages/world/Minimap";
 import { GameIcon } from "./pages/world/db";
 import { petExpMax, petsFromGame, type PetSet } from "./pages/characters/calc";
-import { loadPoints, petSpots, type MapPoints } from "./pages/world/points";
+import { loadPoints, petSource, petSpots, type MapPoints } from "./pages/world/points";
 import PET_IDS from "../data/pet_ids.json";
 import PET_ITEMS from "../data/pet_items.json";
 import PET_GENUS from "../data/pet_genus_effects.json";
@@ -29,7 +29,7 @@ const GENUS_COLOR: Record<string, string> = { Intellect: "#3d8bff", Feral: "#e53
 const GENUS = (PET_GENUS as { genus: Record<string, string> }).genus;
 const ALL_MAX_MS = 4000; // the "all at MAX" line goes sooner, like the kill card
 const LEAVE_MS = 150; // .bmPanel.isLeaving / .bmRow.isLeaving transition
-const MAX_ROWS = 10; // 10 rows of 42px fit in the 360x480 window (powermeter.rs pet_overlay)
+const MAX_ROWS = 10; // rows of 42px or more (the lines of where the pet comes from); the window takes the panel's height (ResizeObserver below)
 
 const ITEM_PET = PET_ITEMS as Record<string, string>;
 const spotCount = (points: MapPoints, code: string) => Object.values(petSpots(points, code)).reduce((n, s) => n + s.length, 0);
@@ -65,10 +65,12 @@ export function BlackMarket() {
       refresh();
       loadPoints().then(setPoints, () => {});
     });
-    // A purchase adds exp to the pet bought, a kill to some pet: the counts stay current while the panel is up.
+    // A purchase adds exp to the pet bought, a kill to some pet, and the game's own collection replaces a kept one
+    // (the meter started with the game already in): the counts stay current while the panel is up.
     const stopKills = listen("pet-kill", () => shown.current && refresh());
+    const stopCollection = listen("pet-collection", () => shown.current && refresh());
     return () => {
-      for (const stop of [stopMarket, stopKills])
+      for (const stop of [stopMarket, stopKills, stopCollection])
         stop.then(
           (f) => f(),
           () => {},
@@ -172,12 +174,15 @@ export function BlackMarket() {
             <ul className="bmList">
               {pets.slice(0, MAX_ROWS).map((p, i) => {
                 const row = creatures?.find((r) => r.id === p.code);
+                const src = petSource(t, p.code);
+                const where = [src.rank, ...src.lines].filter(Boolean).join(" · ");
                 return (
                   <li key={p.code} className={`bmRow${p.gone ? " isLeaving" : ""}`} style={{ "--i": i } as CSSProperties}>
                     <GameIcon url={row?.icon ? icons[row.icon] : undefined} grade={row?.grade} size={32} glyph={<PawPrintIcon />} />
                     <span className="bmText">
                       <span className="bmName">{row?.name ?? t("characters.builder.tab.pet")}</span>
                       {p.hard && <span className="bmHard">{t("widgetset.petHard")}</span>}
+                      <span className="bmWhere">{where}</span>
                     </span>
                     <span className="bmLevel">
                       {p.lvl ? (

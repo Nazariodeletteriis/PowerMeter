@@ -1,0 +1,19 @@
+{
+  "pvp.kills": "Abates JxJ",
+  "pvp.apPending": "PA: em breve",
+  "pvp.recent": "Abates recentes",
+  "pvp.empty": "Ainda nenhum abate JxJ.",
+  "pvp.emptyHint": "Contam os seus golpes finais em jogadores, e os das suas invocações, desde que esta janela abriu.",
+  "pvp.reset": "Reiniciar sessão",
+  "pvp.resetConfirm": "Pressione de novo para reiniciar",
+  "pvp.unlock": "Desbloquear posição",
+  "pvp.assist": "Assistência",
+  "pvp.rank": "Patente do Abismo",
+  "pvp.rankPos": "Posição {pos} / {total}",
+  "pvp.rankNext": "Faltam {n} RP para {tier} (posição {pos})",
+  "pvp.rankAhead": "Você já tem os RP para {tier} (posição {pos}) na última leitura: a patente segue a atualização do ranking.",
+  "pvp.rankNote": "O limite muda com os outros jogadores da sua classe: lido na última vez que a janela Rank foi aberta.",
+  "pvp.rankTop": "Patente mais alta.",
+  "pvp.rankHint": "Abra a janela Rank no jogo para ver sua posição e os RP que faltam.",
+  "pvp.rankNone": "Sua patente aparece na próxima troca de zona."
+}

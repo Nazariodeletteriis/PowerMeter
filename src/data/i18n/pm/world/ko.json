@@ -230,5 +230,14 @@
   "world.cubes.allSkipped": "이 지도의 큐브를 모두 건너뛰었습니다",
   "world.map.follow": "내 위치 따라가기",
   "world.map.liveCubeNew": "히든 큐브, 방금 나타남",
-  "world.map.liveCubePresent": "히든 큐브, 이미 있음"
+  "world.map.liveCubePresent": "히든 큐브, 이미 있음",
+  "world.petSrc.unknown": "출처 불명",
+  "world.petSrc.instance": "인스턴스: {name} ({type})",
+  "world.petSrc.L": "천족 지역: {maps}",
+  "world.petSrc.D": "마족 지역: {maps}",
+  "world.petSrc.A": "어비스: {maps}",
+  "world.petSrc.hero": "미니보스",
+  "world.petSrc.elite": "정예",
+  "world.petSrc.here": "현재 위치",
+  "world.petSrc.inInstance": "{name}에 있습니다: 이곳의 펫이 맨 위에 표시됩니다."
 }

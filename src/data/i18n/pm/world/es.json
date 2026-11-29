@@ -230,5 +230,14 @@
   "world.cubes.allSkipped": "Has saltado todos los cubos de este mapa",
   "world.map.follow": "Seguir mi posición",
   "world.map.liveCubeNew": "Cubo oculto, recién aparecido",
-  "world.map.liveCubePresent": "Cubo oculto, ya presente"
+  "world.map.liveCubePresent": "Cubo oculto, ya presente",
+  "world.petSrc.unknown": "Origen desconocido",
+  "world.petSrc.instance": "Instancia: {name} ({type})",
+  "world.petSrc.L": "Lado Elyos: {maps}",
+  "world.petSrc.D": "Lado Asmodian: {maps}",
+  "world.petSrc.A": "Abismo: {maps}",
+  "world.petSrc.hero": "Minijefe",
+  "world.petSrc.elite": "Élite",
+  "world.petSrc.here": "Estás aquí",
+  "world.petSrc.inInstance": "Estás en {name}: sus mascotas van primero."
 }

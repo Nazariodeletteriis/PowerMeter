@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.74
+
+- Añadido: PVP MOD (Opciones → Ventanas): tus muertes JcJ, los puntos del Abismo de cada muerte o asistencia, tu rango del Abismo, tus puntos de rango, tu puesto en la clasificación de tu clase y cuántos puntos de rango te faltan para el siguiente rango (abre la ventana Rango del juego para actualizar puesto y objetivo).
+- Añadido: Mapa → Mascotas y el panel del Mercado Negro muestran de dónde sale cada mascota: instancia, minijefe o élite, lado elyos, lado asmodiano o Abismo. Dentro de una instancia sus mascotas salen primero, marcadas "Estás aquí".
+- Corregido: El panel del Mercado Negro se abre también cuando PowerMeter se inició con el juego ya abierto, y actualiza los niveles de las mascotas en cuanto el juego los envía.
+
 ## 0.5.73
 
 - Cambiado: En una fuerza del Abismo o en un bando de campo de batalla, el medidor muestra tu fuerza, tu grupo y a ti, ya no a los desconocidos que luchan contra el mismo jefe. Los porcentajes son sobre el daño de tu fuerza.

@@ -518,6 +518,29 @@
   background: var(--pm-s2);
   color: var(--pm-t1);
 }
+/* In an instance (get_player_position map): its pets come first in the grid. */
+.wPetHere {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--pm-red) 14%, transparent);
+  color: var(--pm-t1);
+  font-size: 12px;
+}
+/* Where a picked pet comes from: one line each. */
+.wPetSrc {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--pm-t2);
+}
+.wPetSrcHere,
+.wPetSrcRank {
+  font-weight: 600;
+}
+.wPetSrcHere {
+  color: var(--pm-redt);
+}
 .wPetPicked {
   list-style: none;
   margin: 0;

@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.74
+
+- Aggiunto: PVP MOD (Opzioni → Finestre): le tue kill PvP, gli Abyss Points dati da ogni kill o assist, il tuo grado Abyss, i Rank Points, la posizione nella classifica della tua classe e quanti Rank Points mancano al grado successivo (apri la finestra Rank del gioco per aggiornare posizione e obiettivo).
+- Aggiunto: Mappa → Pet e il pannello Black Market mostrano dove si trova ogni pet: istanza, miniboss o elite, lato Elyos, lato Asmodian o Abyss. Dentro un'istanza i suoi pet compaiono per primi, segnati "Sei qui".
+- Corretto: Il pannello Black Market si apre anche quando PowerMeter è stato avviato con il gioco già aperto, e aggiorna i livelli dei pet appena il gioco li manda.
+
 ## 0.5.73
 
 - Cambiato: In un force dell'Abyss o in una squadra del battlefield il meter mostra il tuo force, il tuo party e te, non più gli sconosciuti che combattono lo stesso boss. Le percentuali sono sul danno del tuo force.

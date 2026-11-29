@@ -1,4 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { T } from "../../i18n";
+import PET_SOURCES from "../../../data/map/pet_sources.json";
 
 // Gathering nodes and pet monsters on the map (scripts/build-map-points.mjs, Taiwan v105 datamine).
 // Loaded on demand: 300 KB that only the map and the pets' location need.
@@ -32,6 +34,44 @@ export function petSpots(points: MapPoints, code: string) {
   for (const [map, { monsters }] of Object.entries(points.maps))
     for (let i = 0; i < monsters.length; i += 3) if (ids.has(monsters[i])) (out[map] ??= []).push([monsters[i], monsters[i + 1], monsters[i + 2]]);
   return out;
+}
+
+/**
+ * Where each pet comes from (scripts/build-pet-sources.mjs): the instances whose bosses give it (map ids of their
+ * versions), the world maps of its monsters by side (L Elyos, D Asmodian, A Abyss), and whether they are named
+ * bosses (hero) or elites. A pet with no entry: source unknown (events, shops), never guessed.
+ */
+type PetWhere = ["instance", name: string, type: string, maps: number[]] | ["world", name: string, side: "L" | "D" | "A"];
+type PetSource = { rank?: "hero" | "elite"; where: PetWhere[] };
+const SOURCES = PET_SOURCES as unknown as Record<string, PetSource>;
+
+/** This source is the instance whose versions include the map id (get_player_position `map`). */
+const isInstanceOf = (w: PetWhere, mapId: number | null | undefined) => mapId != null && w[0] === "instance" && w[3].includes(mapId);
+
+/** The instance of this map id, if any. */
+export function instanceAt(mapId: number | null | undefined) {
+  for (const { where } of Object.values(SOURCES)) for (const w of where) if (isInstanceOf(w, mapId)) return w[1];
+  return undefined;
+}
+
+/**
+ * A pet's source as text: its rank (Miniboss, Elite), one line per instance, one per side with its maps; `here`: it
+ * drops in the instance of `mapId`. Names, maps and instance types are the game's, never translated.
+ */
+export function petSource(t: T, code: string, mapId?: number | null) {
+  const src = SOURCES[code];
+  if (!src) return { lines: [t("world.petSrc.unknown")], here: false };
+  const lines: string[] = [];
+  const sides: Record<string, string[]> = {};
+  for (const w of src.where)
+    if (w[0] === "instance") lines.push(t("world.petSrc.instance", { name: w[1], type: w[2] }));
+    else (sides[w[2]] ??= []).push(w[1]);
+  for (const side of ["L", "D", "A"]) if (sides[side]) lines.push(t(`world.petSrc.${side}`, { maps: sides[side].join(", ") }));
+  return {
+    rank: src.rank && t(`world.petSrc.${src.rank}`),
+    lines,
+    here: src.where.some((w) => isInstanceOf(w, mapId)),
+  };
 }
 
 /**

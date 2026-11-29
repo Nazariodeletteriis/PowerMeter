@@ -1,0 +1,19 @@
+{
+  "pvp.kills": "PvP 擊殺",
+  "pvp.apPending": "AP：即將支援",
+  "pvp.recent": "最近擊殺",
+  "pvp.empty": "還沒有 PvP 擊殺。",
+  "pvp.emptyHint": "自此視窗開啟起，統計你和你的召喚物對玩家的最後一擊。",
+  "pvp.reset": "重設本次工作階段",
+  "pvp.resetConfirm": "再按一次以重設",
+  "pvp.unlock": "解鎖位置",
+  "pvp.assist": "助攻",
+  "pvp.rank": "深淵軍階",
+  "pvp.rankPos": "排名 {pos} / {total}",
+  "pvp.rankNext": "距 {tier} 還差 {n} RP（第 {pos} 名）",
+  "pvp.rankAhead": "依上次讀取，已達到 {tier}（第 {pos} 名）所需的 RP：軍階隨排名更新變化。",
+  "pvp.rankNote": "門檻會隨同職業其他玩家變化：資料來自上次開啟排名視窗時。",
+  "pvp.rankTop": "最高軍階。",
+  "pvp.rankHint": "在遊戲中開啟排名視窗即可查看排名與所差 RP。",
+  "pvp.rankNone": "下次切換區域後顯示軍階。"
+}

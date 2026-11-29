@@ -36,6 +36,14 @@ pub struct Death {
     pub damage: i64,
 }
 
+/// A player you killed (the killing blow yours or your summon's), for the PvP popup: who, their name when known, when (ms).
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct PvpKill {
+    pub victim_id: i32,
+    pub name: Option<String>,
+    pub ts: i64,
+}
+
 fn now_ms() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -283,6 +291,8 @@ struct Inner {
     dead_entity_ids: HashSet<i32>,
     /// Players' deaths since the last flush, in order (see `mark_entity_dead`).
     deaths: Vec<Death>,
+    /// Your PvP kills since the last `take_pvp_kills`; kept apart from combat, which a zone change resets.
+    pvp_kills: Vec<PvpKill>,
     /// The last hit a mob landed on each player: (mob, skill, damage). Becomes the death's killing blow.
     last_hit_on: HashMap<i32, (i32, i32, i64)>,
     /// Boss entity IDs identified from NPC DB boss flags
@@ -339,6 +349,7 @@ impl DataStorage {
                 battle_team: HashMap::new(),
                 dead_entity_ids: HashSet::new(),
                 deaths: Vec::new(),
+                pvp_kills: Vec::new(),
                 last_hit_on: HashMap::new(),
                 boss_entity_ids: HashSet::new(),
                 heal_received: HashMap::new(),
@@ -874,6 +885,27 @@ impl DataStorage {
         }
         append_nickname_inner(&mut inner, id, name);
         true
+    }
+
+    /// A `04 8D` death of a player and its killer: yours when the killer is you or a summon of yours. The same death
+    /// in a second record counts once.
+    pub fn note_player_kill(&self, victim: i32, killer: i32) {
+        let mut inner = self.inner.write();
+        let Some(me) = inner.local_player_id else { return };
+        if victim as i64 == me || crate::entity::summon_resolver::resolve(killer, &inner.summon_storage) as i64 != me {
+            return;
+        }
+        let ts = now_ms();
+        if inner.pvp_kills.iter().rev().any(|k| k.victim_id == victim && ts - k.ts < 3_000) {
+            return;
+        }
+        let name = inner.nickname_storage.get(&victim).cloned();
+        inner.pvp_kills.push(PvpKill { victim_id: victim, name, ts });
+    }
+
+    /// The PvP kills since the last call (lib.rs's tick, for the PvP popup).
+    pub fn take_pvp_kills(&self) -> Vec<PvpKill> {
+        std::mem::take(&mut self.inner.write().pvp_kills)
     }
 
     pub fn get_deaths(&self) -> Vec<Death> {

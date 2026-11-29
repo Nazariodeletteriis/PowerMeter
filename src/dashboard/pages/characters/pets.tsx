@@ -310,6 +310,7 @@ export function PetGrid({
   owned,
   isOn,
   onPick,
+  note,
 }: {
   t: T;
   rows: ListRow[];
@@ -317,6 +318,8 @@ export function PetGrid({
   owned: PetSet;
   isOn: (id: string) => boolean;
   onPick: (id: string) => void;
+  /** A line under the name (the Map's pet panel: where the pet comes from), also read out with the card. */
+  note?: (id: string) => { lines: string[]; here?: boolean };
 }) {
   const [genus, setGenus] = useState("");
   const grid = useRef<HTMLDivElement>(null);
@@ -357,6 +360,7 @@ export function PetGrid({
         {shown.map((r) => {
           const p = owned[r.id];
           const url = r.icon ? icons[r.icon] : undefined;
+          const n = note?.(r.id);
           return (
             <button
               key={r.id}
@@ -365,7 +369,7 @@ export function PetGrid({
               data-owned={p ? "" : undefined}
               data-eq={p?.eq ? "" : undefined}
               aria-pressed={isOn(r.id)}
-              aria-label={`${r.name ?? r.id}: ${statusOf(p)}`}
+              aria-label={`${r.name ?? r.id}: ${statusOf(p)}${n ? `. ${n.lines.join(". ")}` : ""}`}
               tabIndex={r.id === tabStop ? 0 : -1}
               onClick={() => onPick(r.id)}
             >
@@ -374,6 +378,13 @@ export function PetGrid({
                 {p?.eq && <span className="petEq">{t("characters.builder.pets.equipped")}</span>}
               </span>
               <span className="petName">{r.name ?? r.id}</span>
+              {n && (
+                <span className="petNote" data-here={n.here ? "" : undefined}>
+                  {n.lines.map((line) => (
+                    <span key={line}>{line}</span>
+                  ))}
+                </span>
+              )}
               <span className="petFoot">
                 {p ? (
                   <>

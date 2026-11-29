@@ -230,5 +230,14 @@
   "world.cubes.allSkipped": "Tous les cubes de cette carte sont passés",
   "world.map.follow": "Suivre ma position",
   "world.map.liveCubeNew": "Cube caché, vient d'apparaître",
-  "world.map.liveCubePresent": "Cube caché, déjà présent"
+  "world.map.liveCubePresent": "Cube caché, déjà présent",
+  "world.petSrc.unknown": "Source inconnue",
+  "world.petSrc.instance": "Instance : {name} ({type})",
+  "world.petSrc.L": "Côté Elyséens : {maps}",
+  "world.petSrc.D": "Côté Asmodiens : {maps}",
+  "world.petSrc.A": "Abysse : {maps}",
+  "world.petSrc.hero": "Mini-boss",
+  "world.petSrc.elite": "Élite",
+  "world.petSrc.here": "Vous êtes ici",
+  "world.petSrc.inInstance": "Vous êtes dans {name} : ses familiers passent en premier."
 }

@@ -230,5 +230,14 @@
   "world.cubes.allSkipped": "本地圖的方塊已全部跳過",
   "world.map.follow": "跟隨我的位置",
   "world.map.liveCubeNew": "隱藏方塊，剛剛出現",
-  "world.map.liveCubePresent": "隱藏方塊，已存在"
+  "world.map.liveCubePresent": "隱藏方塊，已存在",
+  "world.petSrc.unknown": "來源未知",
+  "world.petSrc.instance": "副本：{name}（{type}）",
+  "world.petSrc.L": "天族一側：{maps}",
+  "world.petSrc.D": "魔族一側：{maps}",
+  "world.petSrc.A": "深淵：{maps}",
+  "world.petSrc.hero": "小頭目",
+  "world.petSrc.elite": "精英",
+  "world.petSrc.here": "你在這裡",
+  "world.petSrc.inInstance": "你在{name}：這裡的寵物排在最前。"
 }

@@ -1,0 +1,19 @@
+{
+  "pvp.kills": "PvP-Kills",
+  "pvp.apPending": "AP: folgt bald",
+  "pvp.recent": "Letzte Kills",
+  "pvp.empty": "Noch keine PvP-Kills.",
+  "pvp.emptyHint": "Deine letzten Treffer auf Spieler und die deiner Beschwörungen zählen ab dem Öffnen dieses Fensters.",
+  "pvp.reset": "Sitzung zurücksetzen",
+  "pvp.resetConfirm": "Zum Zurücksetzen erneut drücken",
+  "pvp.unlock": "Position entsperren",
+  "pvp.assist": "Assist",
+  "pvp.rank": "Abyss-Rang",
+  "pvp.rankPos": "Position {pos} / {total}",
+  "pvp.rankNext": "Noch {n} RP bis {tier} (Position {pos})",
+  "pvp.rankAhead": "Du hast laut letzter Lesung schon die RP für {tier} (Position {pos}): der Rang folgt dem Ranglisten-Update.",
+  "pvp.rankNote": "Die Schwelle verschiebt sich mit den anderen Spielern deiner Klasse: gelesen beim letzten Öffnen des Rangfensters.",
+  "pvp.rankTop": "Höchster Rang.",
+  "pvp.rankHint": "Öffne im Spiel das Rangfenster, um Position und fehlende RP zu sehen.",
+  "pvp.rankNone": "Dein Rang erscheint beim nächsten Zonenwechsel."
+}

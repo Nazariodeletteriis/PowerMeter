@@ -197,6 +197,8 @@ struct State {
     unlock: Vec<(u32, u32)>,
     /// The collection (and `unlock`) was read from the game's `00 90` since the login, not seeded by the dashboard.
     collection_read: bool,
+    /// A `00 90` came since the last `take_collection_read`: the Black Market panel re-reads its counts.
+    collection_fresh: bool,
     /// Kills counted by `0D 90` since the last `take_pet_kills`, for the pet popup.
     pet_kills: Vec<PetKill>,
     /// The Black Market's pet items on sale: (tab, slot, item id), from the tabs opened on this visit to the shop.
@@ -205,6 +207,27 @@ struct State {
     market_changed: bool,
     /// When the last tab list came.
     market_at: Option<std::time::Instant>,
+    /// Your Abyss Points, when they changed since the last `take_abyss_points`: (total, a login's snapshot rather
+    /// than a gain or a spend).
+    abyss_points: Option<(u64, bool)>,
+    /// Your Abyss rank: (class, position, of how many) in your class's ranking, when its window was opened.
+    rank_place: Option<(u8, u32, u32)>,
+    /// Your Rank Points and applied tier (every zone load's `57 8D`).
+    rank_points: Option<(u64, u32)>,
+    /// Your class's ranking as last opened, (class, rows of (position, Rank Points, applied tier)).
+    rank_list: Option<(u8, Vec<(u32, u64, u32)>)>,
+    rank_changed: bool,
+}
+
+/// Your Abyss rank for the PVP MOD. `pos`/`total`: your place in your class's ranking (known once its window was
+/// opened); `next`: the tier above yours, the last place that holds it and its Rank Points (from that ranking).
+#[derive(Serialize, Clone, PartialEq, Debug)]
+pub struct AbyssRank {
+    pub tier: u32,
+    pub points: u64,
+    pub pos: Option<u32>,
+    pub total: Option<u32>,
+    pub next: Option<(u32, u32, u64)>,
 }
 
 /// One kill that counted for a pet, as it stands after it: `lvl` 0 is a pet not unlocked yet, its `exp` the unlock
@@ -230,11 +253,87 @@ static STATE: Mutex<State> = Mutex::new(State {
     pet_effects: Vec::new(),
     unlock: Vec::new(),
     collection_read: false,
+    collection_fresh: false,
     pet_kills: Vec::new(),
     market: Vec::new(),
     market_changed: false,
     market_at: None,
+    abyss_points: None,
+    rank_place: None,
+    rank_points: None,
+    rank_list: None,
+    rank_changed: false,
 });
+
+/// A row of the Abyss rank (packets_20261129_231712, 23:25:59, NanaMaIefica: Sorcerer 124th of 2970, 3465924 Rank
+/// Points, tier 9): `<position u32> <character id u32> 00 00 <server u16> <len u8> <name> <len u8> <legion> 02 00 <level
+/// u8> <7 zero bytes> <class u8> <Rank Points u64> <len varint> <K/D/A json> <position change i64> <tier u32> <applied
+/// tier u32>`. The applied tier is the one the game shows (by class): 1 Supreme Commander, 2 Commander, 3 Marshal, 4
+/// General, 5-9 5-Star to 1-Star Officer, 10-14 First- to Fifth-Class Soldier (the Sorcerers' list: places 1, 2, 3-4,
+/// 5-6, 7-20, 21-40, 41-70, 71-100, 101-150, 151-200, 201-250, 251-300, 301-400, 401-500). Returns it and where the
+/// next byte is.
+fn read_rank_row(b: &[u8], at: usize) -> Option<((u32, u64, u32), usize)> {
+    let pos = u32_at(b, at)?;
+    let mut o = at + 12;
+    for _ in 0..2 {
+        o += 1 + *b.get(o)? as usize; // name, legion
+    }
+    o += 11; // 02 00, level, 7 zero bytes, class
+    let points = u64_at(b, o)?;
+    let json = read_varint(b, o + 8);
+    if json.length <= 0 || json.value < 0 {
+        return None;
+    }
+    o += 8 + json.length as usize + json.value as usize + 8;
+    let tier = u32_at(b, o + 4)?;
+    (pos > 0 && (1..=30).contains(&tier) && points < 1_000_000_000_000).then_some(((pos, points, tier), o + 8))
+}
+
+/// `55 8D`, your class's Abyss ranking when its window opens: `00 00 01 <class u8> <count varint>` and the rows (the
+/// first 500), then the time and how many there are.
+fn parse_rank_list(b: &[u8]) {
+    let Some(&class) = b.get(3) else { return };
+    let count = read_varint(b, 4);
+    if count.length <= 0 || count.value <= 0 {
+        return;
+    }
+    let mut rows = Vec::new();
+    let mut o = 4 + count.length as usize;
+    for _ in 0..count.value {
+        let Some((row, next)) = read_rank_row(b, o) else { break };
+        rows.push(row);
+        o = next;
+    }
+    if class != 0 && !rows.is_empty() {
+        let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
+        s.rank_list = Some((class, rows));
+        s.rank_changed = true;
+    }
+}
+
+/// `57 8D`, your own row: `00 00 01 <class u8>`, the row, `<of how many u32>`. Class 0 (each zone load): the whole
+/// faction's ranking, whose place is not the game's tier; your class's (with its window): your place in it.
+fn parse_my_rank(b: &[u8]) {
+    let Some(&class) = b.get(3) else { return };
+    let Some(((pos, points, tier), o)) = read_rank_row(b, 4) else { return };
+    let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
+    s.rank_points = Some((points, tier));
+    if class != 0 {
+        s.rank_place = u32_at(b, o).map(|total| (class, pos, total));
+    }
+    s.rank_changed = true;
+}
+
+/// The Abyss Points currency (item AbyssPoint): a row `<uid u64> <item u32> <quantity u64>` in the login inventory
+/// (`11 56`) and in each `1B 56` that changes it. packets_20261129_231712 (NanaMaIefica, Abyss): 222178 at login
+/// (23:18:43), then 222275 (assist), 223188 and 223204 (kill), 223366, 223576 (kills), 223920 (assist), 224560,
+/// 224565, 224568, each about 60 ms after the `04 8D` of the death that gave them.
+const ABYSS_POINTS: u32 = 930_100_003;
+
+/// The Abyss Points at `b` (the item id), when the quantity after it reads as one.
+fn abyss_points_at(b: &[u8], at: usize) -> Option<u64> {
+    (u32_at(b, at)? == ABYSS_POINTS).then(|| u64_at(b, at + 4)).flatten().filter(|&n| n < 10_000_000_000)
+}
 
 /// Your own item level and combat power: a `now`/`best` pair whose best is kept. Out of range or now above best:
 /// not a pair of these, leave the last good values. Ranges as for the party roster (stream_processor).
@@ -337,6 +436,8 @@ pub fn parse(packet: &[u8]) {
         (0x0D, 0x90) => parse_pet_progress(body),
         (0x91, 0x56) => parse_shop_list(body),
         (0x95, 0x56) => parse_shop_buy(body),
+        (0x55, 0x8D) => parse_rank_list(body),
+        (0x57, 0x8D) => parse_my_rank(body),
         (0x45, 0x36) => parse_spawn_gear(body),
         (0x33, 0x36) => {
             parse_spawn_gear(body);
@@ -419,6 +520,10 @@ fn item_extras(b: &[u8], slot_at: usize) -> ItemExtras {
 }
 
 fn parse_item(b: &[u8]) {
+    if let Some(total) = abyss_points_at(b, 11) {
+        STATE.lock().unwrap_or_else(|e| e.into_inner()).abyss_points = Some((total, false));
+        return;
+    }
     if let (Some(uid), Some(item)) = (u64_at(b, 3), u32_at(b, 11)) {
         let extras = if b.get(23) == Some(&0x0B) { item_extras(b, 24) } else { ItemExtras::default() };
         STATE.lock().unwrap_or_else(|e| e.into_inner()).items.insert(uid, (item, enchant_at(b, 24), extras));
@@ -428,6 +533,10 @@ fn parse_item(b: &[u8]) {
 fn parse_inventory(b: &[u8]) {
     const WORN_TAIL: [u8; 9] = [1, 0, 0, 0, 0, 0, 0, 0, 0x0B];
     let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
+    let id = ABYSS_POINTS.to_le_bytes();
+    if let Some(total) = b.windows(4).position(|w| w == id).and_then(|at| abyss_points_at(b, at)) {
+        s.abyss_points = Some((total, true));
+    }
     let mut worn = Vec::new();
     for p in 12..b.len().saturating_sub(WORN_TAIL.len()) {
         if b[p..p + WORN_TAIL.len()] != WORN_TAIL {
@@ -450,6 +559,10 @@ fn parse_inventory(b: &[u8]) {
         s.pets.clear();
         s.unlock.clear();
         s.collection_read = false;
+        // Another character, maybe: its rank comes again with the zone load.
+        s.rank_place = None;
+        s.rank_points = None;
+        s.rank_list = None;
     }
 }
 
@@ -558,6 +671,7 @@ fn parse_pets(b: &[u8]) {
     s.pets = pets;
     s.unlock = unlock;
     s.collection_read = true;
+    s.collection_fresh = true;
     // A tail out of shape keeps the last good effects.
     if let Some(effects) = effects {
         s.pet_effects = effects;
@@ -645,14 +759,18 @@ fn parse_shop_list(b: &[u8]) {
         let (Some(slot), Some(item), Some(qty), Some(list), Some(price)) =
             (u32_at(b, o), u32_at(b, o + 4), u64_at(b, o + 8), u64_at(b, o + 18), u64_at(b, o + 26))
         else {
-            return; // cut short: keep the last good list
+            // Cut short: keep the last good list. Logged: a panel that never opens is told by these lines.
+            return tracing::info!("Black Market tab {tab:#x}: cut at product {i} of {count} ({} bytes)", b.len());
         };
         if !(100_000_000..1_000_000_000).contains(&item) || !(1..1000).contains(&qty) || price > list {
-            return; // not a product: not this layout
+            // Not a product: not this layout.
+            return tracing::info!("Black Market tab {tab:#x}: product {i} of {count} out of shape (item {item}, qty {qty}, list {list}, price {price})");
         }
         o += 34;
         if i % 4 == 0 {
-            let Some(&byte) = b.get(o) else { return };
+            let Some(&byte) = b.get(o) else {
+                return tracing::info!("Black Market tab {tab:#x}: cut at the state byte of product {i}");
+            };
             state = byte;
             o += 1;
         }
@@ -689,13 +807,41 @@ fn parse_shop_buy(b: &[u8]) {
     s.market_changed |= s.market.len() != before;
 }
 
-/// The pet item ids on sale, when they changed since the last call (the Black Market panel, lib.rs's tick). Only
-/// once the game's own collection came this login (`collection_read`, as the kill popup): before it, the panel's
-/// levels would be a kept collection's, maybe stale or another character's (Nazario, 2026-11-19: no panel then).
+/// The pet item ids on sale, when they changed since the last call (the Black Market panel, lib.rs's tick). Also
+/// before the game's own collection came (the meter started with the game already in): the panel shows the kept
+/// collection's levels until the next `00 90` (a teleport, a zone change), then re-reads them (Nazario, 2026-11-29).
 pub fn take_market() -> Option<Vec<u32>> {
     let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
-    let changed = std::mem::take(&mut s.market_changed);
-    (changed && s.collection_read).then(|| s.market.iter().map(|m| m.2).collect())
+    std::mem::take(&mut s.market_changed).then(|| s.market.iter().map(|m| m.2).collect())
+}
+
+/// Your Abyss Points when they changed since the last call (lib.rs's tick, for the PVP MOD): the total, and whether
+/// it is a login's snapshot (a new baseline, not points gained).
+pub fn take_abyss_points() -> Option<(u64, bool)> {
+    STATE.lock().unwrap_or_else(|e| e.into_inner()).abyss_points.take()
+}
+
+/// Your Abyss rank when it changed since the last call (lib.rs's tick, for the PVP MOD).
+pub fn take_abyss_rank() -> Option<AbyssRank> {
+    let changed = std::mem::take(&mut STATE.lock().unwrap_or_else(|e| e.into_inner()).rank_changed);
+    changed.then(abyss_rank).flatten()
+}
+
+/// Your Abyss rank as last read (the PVP MOD when it opens).
+pub fn abyss_rank() -> Option<AbyssRank> {
+    let s = STATE.lock().unwrap_or_else(|e| e.into_inner());
+    let (points, tier) = s.rank_points?;
+    let place = s.rank_place;
+    // The last place of the tier above, in your class's ranking.
+    let next = s.rank_list.as_ref().filter(|(class, _)| place.is_none_or(|p| p.0 == *class)).and_then(|(_, rows)| {
+        rows.iter().filter(|r| r.2 + 1 == tier).max_by_key(|r| r.0).map(|r| (r.2, r.0, r.1))
+    });
+    Some(AbyssRank { tier, points, pos: place.map(|p| p.1), total: place.map(|p| p.2), next })
+}
+
+/// A `00 90` came since the last call: the collection the panels count from is the game's own now.
+pub fn take_collection_read() -> bool {
+    std::mem::take(&mut STATE.lock().unwrap_or_else(|e| e.into_inner()).collection_fresh)
 }
 
 /// The kills counted since the last call (the pet popup, lib.rs's tick).
@@ -1081,13 +1227,19 @@ mod tests {
     fn reads_the_black_market_pets() {
         let _g = global();
         take_market();
-        // No collection from the game yet (a login without its `00 90`): no panel.
+        take_collection_read();
+        // No collection from the game yet (a login without its `00 90`): the panel shows anyway, on the kept one.
         parse_inventory(&hex(include_str!("testdata/inventory_1156_20261013_031655.hex").trim()));
         parse(&hex(include_str!("testdata/shop_9156_20261118_231054.hex").trim()));
-        assert_eq!(take_market(), None);
-        parse_pets(&hex(include_str!("testdata/pets_0090_20261013_031702.hex").trim()));
-        parse(&hex(include_str!("testdata/shop_9156_20261118_231054.hex").trim()));
         let on_sale = [534760014, 534760094, 534760115, 534760109, 534760144, 534760173, 534760063, 534760041, 534760024, 534760075];
+        assert_eq!(take_market().as_deref(), Some(&on_sale[..]));
+        assert!(!take_collection_read());
+        // The game's own collection then comes: the panel re-reads its counts, the list is not sent again.
+        parse_pets(&hex(include_str!("testdata/pets_0090_20261013_031702.hex").trim()));
+        assert!(take_collection_read());
+        assert!(!take_collection_read());
+        assert_eq!(take_market(), None);
+        parse(&hex(include_str!("testdata/shop_9156_20261118_231054.hex").trim()));
         assert_eq!(take_market().as_deref(), Some(&on_sale[..]));
         assert_eq!(take_market(), None);
         // 534760024 (slot 0x35b72) and 534760063 (slot 0x35b9b) bought; another tab's slot changes nothing.
@@ -1106,6 +1258,45 @@ mod tests {
         let market = take_market().unwrap();
         assert_eq!(market[market.len() - 2..], [534760003, 534760140]);
         assert!(![534760202, 534760038, 534760067].iter().any(|i| market.contains(i)));
+    }
+
+    /// packets_20261129_231712: the Abyss Points at login (23:18:43.380, `11 56` page) and after a kill (23:21:04.580,
+    /// `1B 56`); another item's `1B 56` is not them.
+    #[test]
+    fn reads_the_abyss_points() {
+        let _g = global();
+        take_abyss_points();
+        parse_inventory(&hex("0000000000000000fe4b020000e8000023337037e263030000000000010200000000000000"));
+        assert_eq!(take_abyss_points(), Some((222178, true)));
+        assert_eq!(take_abyss_points(), None);
+        parse(&hex("2f1b56010100fe4b020000e8000023337037e4670300000000000102000000000000000000000000000b0000"));
+        assert_eq!(take_abyss_points(), Some((223204, false)));
+        parse(&hex("2f1b56010100fe4b020000e8000024337037e4670300000000000102000000000000000000000000000b0000"));
+        assert_eq!(take_abyss_points(), None);
+    }
+
+    /// packets_20261129_231712: NanaMaIefica's own row at a zone load (23:25:48, the whole faction's ranking: 1169th,
+    /// tier 9), then the Rank window (23:25:59): the Sorcerers' 500 first, and her row in it, 124th of 2970. The tier
+    /// above hers (8, 2-Star Officer) ends at 100th, with 3888906 Rank Points.
+    #[test]
+    fn reads_the_abyss_rank() {
+        let _g = global();
+        take_abyss_rank();
+        let own = |head: &str, tail: &str| {
+            hex(&format!(
+                "9801578d{head}bf5e03000000ff080c4e616e614d614965666963610c4e76616c6964546172676574\
+                 02002d0000000000000007c4e2340000000000387b226b696c6c5f636f756e74223a3733352c2264656174685f636f756e74223a3739\
+                 392c226173736973745f636f756e74223a313432397d{tail}3bd99129a2010000"
+            ))
+        };
+        parse(&own("0000010091040000", "1400000000000000120000000900000010270000"));
+        assert_eq!(take_abyss_rank(), Some(AbyssRank { tier: 9, points: 3465924, pos: None, total: None, next: None }));
+        assert_eq!(take_abyss_rank(), None);
+        parse(&hex(include_str!("testdata/rank_558d_20261129_232559.hex").trim()));
+        parse(&own("000001077c000000", "07000000000000000900000009000000\
+                                         9a0b0000"));
+        let next = Some((8, 100, 3888906));
+        assert_eq!(take_abyss_rank(), Some(AbyssRank { tier: 9, points: 3465924, pos: Some(124), total: Some(2970), next }));
     }
 
     /// packets_20261013_031645, 03:17:02.495: Allalon's full `00 90` (body), 31 insight options; the 7 on stat ids

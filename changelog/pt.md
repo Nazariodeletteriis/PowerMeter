@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.74
+
+- Adicionado: PVP MOD (Opções → Janelas): os teus abates PvP, os Pontos do Abismo de cada abate ou assistência, o teu posto do Abismo, os teus pontos de posto, a tua posição na classificação da tua classe e quantos pontos de posto faltam para o posto seguinte (abre a janela Posto do jogo para atualizar posição e objetivo).
+- Adicionado: Mapa → Mascotes e o painel do Mercado Negro mostram de onde vem cada mascote: instância, minichefe ou elite, lado Elyos, lado Asmodiano ou Abismo. Dentro de uma instância os seus mascotes aparecem primeiro, marcados "Estás aqui".
+- Corrigido: O painel do Mercado Negro abre também quando o PowerMeter foi iniciado com o jogo já aberto, e atualiza os níveis dos mascotes assim que o jogo os envia.
+
 ## 0.5.73
 
 - Alterado: Numa força do Abismo ou num lado de campo de batalha, o medidor mostra a tua força, o teu grupo e tu, já não os desconhecidos que lutam contra o mesmo chefe. As percentagens são sobre o dano da tua força.

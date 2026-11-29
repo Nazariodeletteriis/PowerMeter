@@ -1,0 +1,19 @@
+{
+  "pvp.kills": "Kills JcJ",
+  "pvp.apPending": "PA : bientôt",
+  "pvp.recent": "Kills récents",
+  "pvp.empty": "Aucun kill JcJ pour l'instant.",
+  "pvp.emptyHint": "Vos coups de grâce sur des joueurs, et ceux de vos invocations, comptent depuis l'ouverture de cette fenêtre.",
+  "pvp.reset": "Réinitialiser la session",
+  "pvp.resetConfirm": "Appuyez encore pour réinitialiser",
+  "pvp.unlock": "Déverrouiller la position",
+  "pvp.assist": "Assistance",
+  "pvp.rank": "Grade de l'Abysse",
+  "pvp.rankPos": "Position {pos} / {total}",
+  "pvp.rankNext": "Encore {n} RP pour {tier} (position {pos})",
+  "pvp.rankAhead": "Vous avez déjà les RP pour {tier} (position {pos}) à la dernière lecture : le grade suit la mise à jour du classement.",
+  "pvp.rankNote": "Le seuil bouge avec les autres joueurs de votre classe : lu à la dernière ouverture de la fenêtre Rang.",
+  "pvp.rankTop": "Grade le plus élevé.",
+  "pvp.rankHint": "Ouvrez la fenêtre Rang en jeu pour voir votre position et les RP manquants.",
+  "pvp.rankNone": "Votre grade s'affiche au prochain changement de zone."
+}
