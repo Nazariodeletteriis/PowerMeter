@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.76
+
+- Corrigé : Carte → Familiers : un familier sélectionné qui atteint le niveau 3 quitte maintenant aussi la liste en haut du panneau, pas seulement la carte, plus besoin de le fermer à la main.
+
 ## 0.5.75
 
 - Corrigé : Carte → Familiers et le panneau Marché noir : chaque monstre mène désormais au familier dont il lâche vraiment l'âme. Les variantes qui se ressemblent étaient confondues : Aberrant Odyle Spider affichait des emplacements, mais il ne vient que des coffres ; ses monstres donnent Mutated Aberrant Odyle Spider.

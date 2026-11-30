@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.76
+
+- 수정: 지도 → 펫: 선택한 펫이 3레벨에 도달하면 지도뿐 아니라 패널 위쪽의 선택 목록에서도 사라집니다. 이제 직접 닫을 필요가 없습니다.
+
 ## 0.5.75
 
 - 수정: 지도 → 펫과 암시장 패널: 각 몬스터가 실제로 영혼을 떨어뜨리는 펫으로 연결됩니다. 비슷하게 생긴 변종이 뒤섞여 있었습니다: Aberrant Odyle Spider에 출현 지점이 표시됐지만 상자에서만 나오며, 그 몬스터들은 Mutated Aberrant Odyle Spider를 줍니다.

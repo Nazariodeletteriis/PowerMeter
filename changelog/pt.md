@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.76
+
+- Corrigido: Mapa → Mascotes: um mascote selecionado que chega ao nível 3 agora sai também da lista no topo do painel, não só do mapa, então já não é preciso fechá-lo à mão.
+
 ## 0.5.75
 
 - Corrigido: Mapa → Mascotes e o painel do Mercado Negro: cada monstro agora leva ao mascote cuja alma ele realmente dropa. Variantes parecidas eram confundidas: Aberrant Odyle Spider mostrava locais, mas só vem de caixas; os seus monstros dão Mutated Aberrant Odyle Spider.

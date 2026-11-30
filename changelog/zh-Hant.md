@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.76
+
+- 修正：地圖 → 寵物：已選擇的寵物達到 3 級後，不僅會從地圖上消失，也會從面板頂部的已選列表中移除，無需再手動關閉。
+
 ## 0.5.75
 
 - 修正：地圖 → 寵物與黑市面板：每個怪物現在都對應它真正掉落靈魂的寵物。外觀相似的變種曾被混淆：Aberrant Odyle Spider 顯示了出沒地點，但它只能從寶箱取得；它的怪物掉落的是 Mutated Aberrant Odyle Spider。

@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.76
+
+- 修复：地图 → 宠物：已选择的宠物达到 3 级后，不仅会从地图上消失，也会从面板顶部的已选列表中移除，无需再手动关闭。
+
 ## 0.5.75
 
 - 修复：地图 → 宠物和黑市面板：每个怪物现在都对应它真正掉落灵魂的宠物。外观相似的变种曾被混淆：Aberrant Odyle Spider 显示了出没地点，但它只能从宝箱获得；它的怪物掉落的是 Mutated Aberrant Odyle Spider。

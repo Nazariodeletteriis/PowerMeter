@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.76
+
+- Corretto: Mappa → Pet: un pet selezionato che arriva al livello 3 ora sparisce anche dalla lista in cima al pannello, non solo dalla mappa, così non serve più chiuderlo a mano.
+
 ## 0.5.75
 
 - Corretto: Mappa → Pet e il pannello Black Market: ogni mostro porta al pet di cui droppa davvero l'anima. Le varianti simili erano scambiate: Aberrant Odyle Spider mostrava degli spot, ma esce solo dalle casse; i suoi mostri danno Mutated Aberrant Odyle Spider.

@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.5.76
+
+- Fixed: Map → Pets: a picked pet that reaches level 3 now leaves the picked list at the top of the panel too, not just the map, so you no longer have to close it by hand.
+
 ## 0.5.75
 
 - Fixed: Map → Pets and the Black Market panel: each monster now leads to the pet whose soul it really drops. Variants that look alike were mixed up: Aberrant Odyle Spider showed spots, but it only comes from boxes; its monsters give Mutated Aberrant Odyle Spider.

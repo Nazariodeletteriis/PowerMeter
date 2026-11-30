@@ -287,6 +287,11 @@ export function MapExplorer({
   const [followed, setFollowed] = useState<string>();
   const owned = char ? ownedPets(readPets(settings[PETS_KEY])[char]?.owned ?? {}, readPets(settings[CAPTURED_PETS_KEY])[char]?.owned) : {};
   const done = (code: string) => owned[code]?.lvl === 3;
+  // A picked pet that reaches level 3 leaves the picked list too, not just the map: forgotten ones piled up there.
+  const pickedDone = picked.filter(done).join("|");
+  useEffect(() => {
+    if (pickedDone) setPicked(picked.filter((c) => !done(c)));
+  }, [pickedDone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const creatures = useGd(() => gd.list("creature"), "creature");
   const nameOf = (code: string) => creatures.data?.find((r) => r.id === code)?.name ?? code;

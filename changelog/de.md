@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.76
+
+- Behoben: Karte → Begleiter: Ein ausgewählter Begleiter, der Stufe 3 erreicht, verschwindet jetzt auch aus der Auswahlliste oben im Panel, nicht nur von der Karte – du musst ihn nicht mehr von Hand schließen.
+
 ## 0.5.75
 
 - Behoben: Karte → Begleiter und das Schwarzmarkt-Panel: Jedes Monster führt jetzt zu dem Begleiter, dessen Seele es wirklich fallen lässt. Ähnlich aussehende Varianten wurden verwechselt: Aberrant Odyle Spider zeigte Fundorte, kommt aber nur aus Kisten; seine Monster geben Mutated Aberrant Odyle Spider.

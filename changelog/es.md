@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.76
+
+- Corregido: Mapa → Mascotas: una mascota seleccionada que llega al nivel 3 ahora sale también de la lista de arriba del panel, no solo del mapa, así ya no hay que cerrarla a mano.
+
 ## 0.5.75
 
 - Corregido: Mapa → Mascotas y el panel del Mercado Negro: cada monstruo lleva ahora a la mascota cuya alma suelta de verdad. Las variantes parecidas se confundían: Aberrant Odyle Spider mostraba puntos, pero solo sale de cofres; sus monstruos dan Mutated Aberrant Odyle Spider.
