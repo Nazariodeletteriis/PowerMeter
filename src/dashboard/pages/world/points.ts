@@ -54,11 +54,18 @@ export function instanceAt(mapId: number | null | undefined) {
   return undefined;
 }
 
+// The Special family (Aion2Data, 13 pets): sold only in the cash shop at 16.99 €, but Wandering Merchant Lugi, bought
+// for 3,600 Shugo tokens (the owner, 2026-11-30).
+const SHUGO_PET = "ShugoBeast_02";
+const SHOP_PETS = new Set(["BlackDragon_01", "ShugoBeast_01", "Pagati_01", "Rabbit_01", "Hamster_01", "Showcase_01", "Cat_01", "Cat_02", "Gumiho_01", "Balloon_01", "Ghost_01", "Pumpkin_01"]);
+
 /**
  * A pet's source as text: its rank (Miniboss, Elite), one line per instance, one per side with its maps; `here`: it
  * drops in the instance of `mapId`. Names, maps and instance types are the game's, never translated.
  */
 export function petSource(t: T, code: string, mapId?: number | null) {
+  if (code === SHUGO_PET) return { lines: [t("world.petSrc.shugo", { n: 3600 })], here: false };
+  if (SHOP_PETS.has(code)) return { lines: [t("world.petSrc.shop", { price: "16,99 €" })], here: false };
   const src = SOURCES[code];
   if (!src) return { lines: [t("world.petSrc.unknown")], here: false };
   const lines: string[] = [];

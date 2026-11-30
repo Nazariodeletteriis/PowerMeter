@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.77
+
+- Hinzugefügt: Dungeon → Sanctuary: der Event-Raid Corroded Decontamination Facility (bis 16. Dezember): Stufe 45, Gegenstandsstufe 2.100, 10 Spieler, 7 Durchgänge pro Woche, 10.000 Corroded Coin einmal pro Woche, Reset am Mittwoch, mit seinen Bossen.
+- Hinzugefügt: Sechs neue Special-Begleiter aus dem Shop: Babymeow, Prissypaws, Azure Flame Kumiho, Glossy Pink Puppy, Little Ghost und Pumpkin Carriage, in den Begleiterlisten, auf der Karte und im Schwarzmarkt-Panel.
+- Behoben: Special-Begleiter zeigen jetzt, woher sie wirklich kommen: aus dem Shop für 16,99 €, Wandering Merchant Lugi für 3.600 Shugo-Token.
+
 ## 0.5.76
 
 - Behoben: Karte → Begleiter: Ein ausgewählter Begleiter, der Stufe 3 erreicht, verschwindet jetzt auch aus der Auswahlliste oben im Panel, nicht nur von der Karte – du musst ihn nicht mehr von Hand schließen.

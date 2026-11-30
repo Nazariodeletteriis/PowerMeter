@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.77
+
+- Añadido: Mazmorras → Sanctuary: la raid de evento Corroded Decontamination Facility (hasta el 16 de diciembre): nivel 45, nivel de objeto 2.100, 10 jugadores, 7 partidas por semana, 10.000 Corroded Coin una vez por semana, reinicio el miércoles, con sus jefes.
+- Añadido: seis nuevas mascotas Special de la tienda: Babymeow, Prissypaws, Azure Flame Kumiho, Glossy Pink Puppy, Little Ghost y Pumpkin Carriage, en las listas de mascotas, el Mapa y el panel del Mercado Negro.
+- Corregido: las mascotas Special ahora indican de dónde salen de verdad: la tienda a 16,99 €, y Wandering Merchant Lugi por 3.600 fichas Shugo.
+
 ## 0.5.76
 
 - Corregido: Mapa → Mascotas: una mascota seleccionada que llega al nivel 3 ahora sale también de la lista de arriba del panel, no solo del mapa, así ya no hay que cerrarla a mano.

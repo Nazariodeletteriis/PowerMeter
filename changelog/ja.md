@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.77
+
+- 追加: ダンジョン → Sanctuary:イベントレイド Corroded Decontamination Facility(12月16日まで):レベル 45、アイテムレベル 2,100、10人、週7回、Corroded Coin 10,000(週1回)、水曜日リセット、ボス一覧付き。
+- 追加: ショップの新しい Special ペット6種:Babymeow、Prissypaws、Azure Flame Kumiho、Glossy Pink Puppy、Little Ghost、Pumpkin Carriage。ペット一覧、マップ、闇市場パネルに表示。
+- 修正: Special ペットに実際の入手先を表示:ショップ(16,99 €)、Wandering Merchant Lugi は Shugo トークン 3,600。
+
 ## 0.5.76
 
 - 修正: マップ → ペット:選択したペットがレベル 3 に達すると、マップだけでなくパネル上部の選択リストからも消えるようになりました。手動で閉じる必要はありません。

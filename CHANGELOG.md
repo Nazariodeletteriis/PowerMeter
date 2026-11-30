@@ -4,6 +4,12 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.5.77
+
+- Added: Dungeon → Sanctuary: the event raid Corroded Decontamination Facility (until December 16): level 45, item level 2,100, 10 players, 7 runs a week, 10,000 Corroded Coin once a week, reset on Wednesday, with its bosses.
+- Added: Six new Special pets of the shop: Babymeow, Prissypaws, Azure Flame Kumiho, Glossy Pink Puppy, Little Ghost and Pumpkin Carriage, in the pet lists, the Map and the Black Market panel.
+- Fixed: Special pets now say where they really come from: the shop at 16.99 €, and Wandering Merchant Lugi for 3,600 Shugo tokens.
+
 ## 0.5.76
 
 - Fixed: Map → Pets: a picked pet that reaches level 3 now leaves the picked list at the top of the panel too, not just the map, so you no longer have to close it by hand.

@@ -12,6 +12,8 @@ import draupnir from "../../assets/dungeons/draupnir.webp";
 import vakron from "../../assets/dungeons/vakron.webp";
 import ferocious from "../../assets/dungeons/ferocious.webp";
 import ludra from "../../assets/dungeons/ludra.webp";
+import corroded from "../../assets/dungeons/corroded.webp";
+import corrodedCoin from "../../assets/dungeons/corroded-coin.webp";
 import "./organizer/organizer.css";
 import "./world/world.css";
 
@@ -46,6 +48,23 @@ const TRANSCENDENCE = [
 // Final Boss Kill Count 1/1 (the archive says 2), cube 40; Hard (item level 3,000) is not in the archive.
 const RAID = { name: "Abyssal Forge: Ludra", art: ludra, id: "600082", players: "10", entries: 1, cube: 40, hardItemLevel: 3000 };
 const IDS = [...EXPEDITIONS.flatMap((e) => e.ids), ...TRANSCENDENCE.flatMap((d) => d.ids), RAID.id];
+// Event Sanctuary, 2026-11-25 → 2026-12-16 (the owner's in-game window: Lv 45, item level 2,100, 10 players, Final Boss
+// Kill Count x/7, 10,000 Corroded Coin once a week). The archive has a level 99 / 3,500 version of it, not this one: the
+// card is written here and leaves on its own after the last day. Bosses from the game files (Aion2Data); reset Wednesday.
+const EVENT_RAID_END = Date.parse("2026-12-17T00:00:00");
+const EVENT_RAID = {
+  id: "event-corroded",
+  name: "Corroded Decontamination Facility",
+  art: corroded,
+  players: "10",
+  entries: 7,
+  coins: 10000,
+  until: new Date(2026, 11, 16),
+  rec: {
+    dungeon: { minLevel: 45, itemLevel: 2100, resetDay: "Wednesday" },
+    bosses: [{ name: "Black Blood Blatt" }, { name: "Terminator Bargott" }, { name: "Devouring Klawfly" }, { name: "Surveillance Device" }],
+  },
+};
 // "Play Count x17, Odyle Energy Cube Kina Gain 20%": the same on every Exploration dungeon.
 const RUNS = 17;
 const CUBE_KINAH = 20;
@@ -72,7 +91,22 @@ const loadDungeons = () =>
 
 /** A further level of the same dungeon, shown as a lock line under the card. */
 type Level = { label?: string; itemLevel?: number; bossLv?: number };
-type Card = { id: string; name: string; art?: string; rec: Rec; badge?: string; players?: string; kinah?: number; cube?: number; entries?: number; levels?: Level[] };
+type Card = {
+  id: string;
+  name: string;
+  art?: string;
+  rec: Rec;
+  badge?: string;
+  players?: string;
+  kinah?: number;
+  cube?: number;
+  entries?: number;
+  levels?: Level[];
+  /** An event card: written here, not in the archive (no dungeon card to open), shown until that day. */
+  until?: Date;
+  /** Corroded Coin of the event, once a week. */
+  coins?: number;
+};
 
 const byItemLevel = (a: Card, b: Card) => (a.rec.dungeon.itemLevel ?? 0) - (b.rec.dungeon.itemLevel ?? 0);
 
@@ -97,16 +131,19 @@ function cardsFor(mode: Mode, recs: Record<string, Rec | undefined>, t: T): Card
         }),
       );
     case "raid":
-      return card({
-        id: RAID.id,
-        name: RAID.name,
-        art: RAID.art,
-        badge: t("world.dungeon.normal"),
-        players: RAID.players,
-        cube: RAID.cube,
-        entries: RAID.entries,
-        levels: [{ label: t("world.dungeon.hard"), itemLevel: RAID.hardItemLevel }],
-      });
+      return [
+        ...card({
+          id: RAID.id,
+          name: RAID.name,
+          art: RAID.art,
+          badge: t("world.dungeon.normal"),
+          players: RAID.players,
+          cube: RAID.cube,
+          entries: RAID.entries,
+          levels: [{ label: t("world.dungeon.hard"), itemLevel: RAID.hardItemLevel }],
+        }),
+        ...(Date.now() < EVENT_RAID_END ? [{ ...EVENT_RAID, badge: t("world.dungeon.event") }] : []),
+      ];
   }
 }
 
@@ -192,7 +229,7 @@ function DungeonTile({ t, lang, card, explore, icons, gs, open }: { t: T; lang: 
       {badge && <span className="dgTier">{badge}</span>}
       <div className="dgBody">
         <h3 className="dgName">
-          {unlocked ? (
+          {unlocked && !card.until ? (
             <button type="button" onClick={open}>
               {card.name}
             </button>
@@ -230,6 +267,23 @@ function DungeonTile({ t, lang, card, explore, icons, gs, open }: { t: T; lang: 
               </span>
             </p>
           </div>
+        )}
+
+        {card.coins != null && (
+          <div>
+            <h4 className="wLabel dgLabel">{t("world.dungeon.weeklyReward")}</h4>
+            <p className="dgText dgKinah">
+              <img src={corrodedCoin} alt="" width={20} height={20} />
+              {t("world.dungeon.coinsOnce", { n: num(card.coins) })}
+            </p>
+          </div>
+        )}
+
+        {card.until && (
+          <p className="dgText">
+            <CalendarBlankIcon aria-hidden="true" />
+            {t("world.dungeon.eventUntil", { date: card.until.toLocaleDateString(lang, { day: "numeric", month: "long" }) })}
+          </p>
         )}
 
         {!!rec.rewards?.length && (

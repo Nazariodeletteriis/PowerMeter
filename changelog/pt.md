@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.77
+
+- Adicionado: Masmorras → Sanctuary: a raid de evento Corroded Decontamination Facility (até 16 de dezembro): nível 45, nível de item 2.100, 10 jogadores, 7 partidas por semana, 10.000 Corroded Coin uma vez por semana, reset na quarta-feira, com os seus chefes.
+- Adicionado: seis novos mascotes Special da loja: Babymeow, Prissypaws, Azure Flame Kumiho, Glossy Pink Puppy, Little Ghost e Pumpkin Carriage, nas listas de mascotes, no Mapa e no painel do Mercado Negro.
+- Corrigido: os mascotes Special agora indicam de onde vêm realmente: a loja a 16,99 €, e Wandering Merchant Lugi por 3.600 fichas Shugo.
+
 ## 0.5.76
 
 - Corrigido: Mapa → Mascotes: um mascote selecionado que chega ao nível 3 agora sai também da lista no topo do painel, não só do mapa, então já não é preciso fechá-lo à mão.

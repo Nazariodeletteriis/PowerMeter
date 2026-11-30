@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.77
+
+- 추가: 던전 → Sanctuary: 이벤트 레이드 Corroded Decontamination Facility(12월 16일까지): 레벨 45, 아이템 레벨 2,100, 10인, 주 7회, Corroded Coin 10,000 주 1회, 수요일 초기화, 보스 목록 포함.
+- 추가: 상점의 새 Special 펫 6종: Babymeow, Prissypaws, Azure Flame Kumiho, Glossy Pink Puppy, Little Ghost, Pumpkin Carriage. 펫 목록, 지도, 암시장 패널에 표시됩니다.
+- 수정: Special 펫이 실제 획득처를 보여줍니다: 상점 16,99 €, Wandering Merchant Lugi는 Shugo 토큰 3,600.
+
 ## 0.5.76
 
 - 수정: 지도 → 펫: 선택한 펫이 3레벨에 도달하면 지도뿐 아니라 패널 위쪽의 선택 목록에서도 사라집니다. 이제 직접 닫을 필요가 없습니다.

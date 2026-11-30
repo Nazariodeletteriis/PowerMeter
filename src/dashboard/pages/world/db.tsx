@@ -7,6 +7,7 @@ import type { T } from "../../i18n";
 import { EmptyState } from "../../ui";
 import type { PageProps } from "../types";
 import type { TwGearRow } from "../characters/calc";
+import { EXTRA_ICONS, withExtraCreatures } from "../../../data/db/extraPets";
 import "./world.css";
 
 // Game data archive (src-tauri/src/gamedata.rs): shared pieces of the Database pages.
@@ -15,7 +16,8 @@ import "./world.css";
 export const gd = {
   get: (category: Category, id: string) => invoke<GameRecord | null>("gamedata_get", { category, id }),
   search: (query: string, category?: Category) => invoke<SearchHit[]>("gamedata_search", { query, category, limit: 200 }),
-  list: (category: Category) => invoke<ListRow[]>("gamedata_list", { category }),
+  list: (category: Category) =>
+    invoke<ListRow[]>("gamedata_list", { category }).then((rows) => (category === "creature" ? withExtraCreatures(rows) : rows)),
   counts: () => invoke<CategoryCount[]>("gamedata_counts"),
   rows: <R,>(table: string, column: string, value: string) => invoke<R[]>("gamedata_rows", { table, column, value }),
   icons: (icons: string[]) => invoke<IconUrls>("gamedata_icons", { icons }),
@@ -103,7 +105,8 @@ export function useIcons(names: (string | null | undefined)[]): IconUrls {
   const found = useGd(() => (list.length ? gd.icons(list) : Promise.resolve({})), list.join("|")).data ?? {};
   // Skill icons the archive has no image for: the game CDN by name, as the meter and the Skill Planner show them.
   const cdn = Object.fromEntries(list.filter((n) => /^ICON_[A-Z]+_SKILL_/i.test(n)).map((n) => [n, `${ICON_BASE}${n}.png`]));
-  return { ...cdn, ...found };
+  const extra = Object.fromEntries(list.filter((n) => EXTRA_ICONS[n]).map((n) => [n, EXTRA_ICONS[n]]));
+  return { ...cdn, ...extra, ...found };
 }
 
 /** Icon in a square outlined with the grade color; our CDN image, else a glyph. */

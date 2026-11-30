@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.77
+
+- 新增：副本 → Sanctuary：活動團隊副本 Corroded Decontamination Facility（至 12 月 16 日）：等級 45、物品等級 2,100、10 人、每週 7 次、每週一次 10,000 Corroded Coin、週三重置，並列出其首領。
+- 新增：商城的六隻新 Special 寵物：Babymeow、Prissypaws、Azure Flame Kumiho、Glossy Pink Puppy、Little Ghost 和 Pumpkin Carriage，顯示在寵物列表、地圖與黑市面板中。
+- 修正：Special 寵物現在顯示真實來源：商城 16,99 €，Wandering Merchant Lugi 需 3,600 個 Shugo 代幣。
+
 ## 0.5.76
 
 - 修正：地圖 → 寵物：已選擇的寵物達到 3 級後，不僅會從地圖上消失，也會從面板頂部的已選列表中移除，無需再手動關閉。

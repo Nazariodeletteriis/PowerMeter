@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.77
+
+- Ajouté : Donjons → Sanctuary : le raid d'événement Corroded Decontamination Facility (jusqu'au 16 décembre) : niveau 45, niveau d'objet 2 100, 10 joueurs, 7 parties par semaine, 10 000 Corroded Coin une fois par semaine, réinitialisation le mercredi, avec ses boss.
+- Ajouté : six nouveaux familiers Special de la boutique : Babymeow, Prissypaws, Azure Flame Kumiho, Glossy Pink Puppy, Little Ghost et Pumpkin Carriage, dans les listes de familiers, la Carte et le panneau Marché noir.
+- Corrigé : les familiers Special indiquent maintenant d'où ils viennent vraiment : la boutique à 16,99 €, et Wandering Merchant Lugi pour 3 600 jetons Shugo.
+
 ## 0.5.76
 
 - Corrigé : Carte → Familiers : un familier sélectionné qui atteint le niveau 3 quitte maintenant aussi la liste en haut du panneau, pas seulement la carte, plus besoin de le fermer à la main.

@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.77
+
+- Aggiunto: Dungeon → Sanctuary: il raid evento Corroded Decontamination Facility (fino al 16 dicembre): livello 45, livello oggetti 2.100, 10 giocatori, 7 run a settimana, 10.000 Corroded Coin una volta a settimana, reset il mercoledì, con i suoi boss.
+- Aggiunto: sei nuovi pet Special dello shop: Babymeow, Prissypaws, Azure Flame Kumiho, Glossy Pink Puppy, Little Ghost e Pumpkin Carriage, negli elenchi pet, nella Mappa e nel pannello Black Market.
+- Corretto: i pet Special ora dicono da dove arrivano davvero: lo shop a 16,99 €, e Wandering Merchant Lugi per 3.600 Shugo token.
+
 ## 0.5.76
 
 - Corretto: Mappa → Pet: un pet selezionato che arriva al livello 3 ora sparisce anche dalla lista in cima al pannello, non solo dalla mappa, così non serve più chiuderlo a mano.
