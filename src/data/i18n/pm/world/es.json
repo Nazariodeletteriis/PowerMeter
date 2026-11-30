@@ -231,7 +231,7 @@
   "world.map.follow": "Seguir mi posición",
   "world.map.liveCubeNew": "Cubo oculto, recién aparecido",
   "world.map.liveCubePresent": "Cubo oculto, ya presente",
-  "world.petSrc.unknown": "Origen desconocido",
+  "world.petSrc.unknown": "Solo cofres o Mercado Negro",
   "world.petSrc.instance": "Instancia: {name} ({type})",
   "world.petSrc.L": "Lado Elyos: {maps}",
   "world.petSrc.D": "Lado Asmodian: {maps}",

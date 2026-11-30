@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.75
+
+- Corretto: Mappa → Pet e il pannello Black Market: ogni mostro porta al pet di cui droppa davvero l'anima. Le varianti simili erano scambiate: Aberrant Odyle Spider mostrava degli spot, ma esce solo dalle casse; i suoi mostri danno Mutated Aberrant Odyle Spider.
+- Corretto: i pet che nessun mostro droppa ora dicono "Solo casse o Black Market" invece di "Fonte sconosciuta", e 27 pet indicano anche Chaotic Middle Reshanta, dove vivono i loro mostri.
+
 ## 0.5.74
 
 - Aggiunto: PVP MOD (Opzioni → Finestre): le tue kill PvP, gli Abyss Points dati da ogni kill o assist, il tuo grado Abyss, i Rank Points, la posizione nella classifica della tua classe e quanti Rank Points mancano al grado successivo (apri la finestra Rank del gioco per aggiornare posizione e obiettivo).

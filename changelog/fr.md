@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.75
+
+- Corrigé : Carte → Familiers et le panneau Marché noir : chaque monstre mène désormais au familier dont il lâche vraiment l'âme. Les variantes qui se ressemblent étaient confondues : Aberrant Odyle Spider affichait des emplacements, mais il ne vient que des coffres ; ses monstres donnent Mutated Aberrant Odyle Spider.
+- Corrigé : les familiers qu'aucun monstre ne lâche affichent maintenant "Coffres ou Marché noir uniquement" au lieu de "Source inconnue", et 27 familiers indiquent aussi Chaotic Middle Reshanta, où vivent leurs monstres.
+
 ## 0.5.74
 
 - Ajouté: PVP MOD (Options → Fenêtres) : tes kills JcJ, les points d'Abysse donnés par chaque kill ou assistance, ton rang d'Abysse, tes points de rang, ta place dans le classement de ta classe et combien de points de rang il te manque pour le rang suivant (ouvre la fenêtre Rang du jeu pour mettre à jour place et objectif).

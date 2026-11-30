@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.75
+
+- Behoben: Karte → Begleiter und das Schwarzmarkt-Panel: Jedes Monster führt jetzt zu dem Begleiter, dessen Seele es wirklich fallen lässt. Ähnlich aussehende Varianten wurden verwechselt: Aberrant Odyle Spider zeigte Fundorte, kommt aber nur aus Kisten; seine Monster geben Mutated Aberrant Odyle Spider.
+- Behoben: Begleiter, die kein Monster fallen lässt, zeigen jetzt "Nur Kisten oder Schwarzmarkt" statt "Quelle unbekannt", und 27 Begleiter nennen auch Chaotic Middle Reshanta, wo ihre Monster leben.
+
 ## 0.5.74
 
 - Hinzugefügt: PVP MOD (Optionen → Fenster): deine PvP-Kills, die Abyss-Punkte jedes Kills oder Assists, dein Abyss-Rang, deine Rangpunkte, dein Platz in der Rangliste deiner Klasse und wie viele Rangpunkte dir zum nächsten Rang fehlen (öffne das Rangfenster im Spiel, um Platz und Ziel zu aktualisieren).

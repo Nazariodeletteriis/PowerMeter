@@ -231,7 +231,7 @@
   "world.map.follow": "Follow my position",
   "world.map.liveCubeNew": "Hidden cube, just appeared",
   "world.map.liveCubePresent": "Hidden cube, standing",
-  "world.petSrc.unknown": "Source unknown",
+  "world.petSrc.unknown": "Boxes or Black Market only",
   "world.petSrc.instance": "Instance: {name} ({type})",
   "world.petSrc.L": "Elyos side: {maps}",
   "world.petSrc.D": "Asmodian side: {maps}",

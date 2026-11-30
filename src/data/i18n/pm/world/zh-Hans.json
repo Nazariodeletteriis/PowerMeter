@@ -231,7 +231,7 @@
   "world.map.follow": "跟随我的位置",
   "world.map.liveCubeNew": "隐藏方块，刚刚出现",
   "world.map.liveCubePresent": "隐藏方块，已存在",
-  "world.petSrc.unknown": "来源未知",
+  "world.petSrc.unknown": "仅限宝箱或黑市",
   "world.petSrc.instance": "副本：{name}（{type}）",
   "world.petSrc.L": "天族一侧：{maps}",
   "world.petSrc.D": "魔族一侧：{maps}",

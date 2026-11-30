@@ -7,8 +7,8 @@
 // (default: %APPDATA%/com.letrionlabs.powermeter/gamedata/gamedata.sqlite, opened read-only).
 //
 // Sources, both already used by the app:
-// - the game data archive (dataset global_204): monsters linked to their pet by portrait
-//   (UT_Vehicle_Portrait_<code>), their subType (HeroMonster = named boss, EliteMonster), locations and regions,
+// - the game data archive (dataset global_204): monsters (linked to their pet in points.json by the soul they
+//   drop), their subType (HeroMonster = named boss, EliteMonster), locations and regions,
 //   the maps (name, race), the dungeons and their bosses (by monster id or by name);
 // - the Taiwan v105 datamine (tools/datamine/import/csv/tw_105, local and gitignored): the pet ↔ monster link
 //   (src/data/map/points.json, scripts/build-map-points.mjs) and the monsters' map ids (map_points.csv), which also
@@ -68,9 +68,8 @@ for (const { data_json } of rows(`SELECT data_json FROM records WHERE category =
   m.name = j.monster.name;
   m.sub = j.monster.subType;
   for (const l of j.locations ?? []) m.maps.add(String(l.id));
-  const code = (j.monster.portrait ?? "").replace("UT_Vehicle_Portrait_", "");
-  petMonsters.get(code)?.add(id);
 }
+// A monster gives the pet whose soul it drops, never by portrait (variants share one): see build-map-points.mjs.
 for (const r of rows(`SELECT monster_id, map_id FROM monster_regions WHERE ${G}`)) monster(r.monster_id).maps.add(r.map_id);
 for (const [code, list] of Object.entries(points.pets))
   for (const [id, name] of list) {

@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.75
+
+- Corregido: Mapa → Mascotas y el panel del Mercado Negro: cada monstruo lleva ahora a la mascota cuya alma suelta de verdad. Las variantes parecidas se confundían: Aberrant Odyle Spider mostraba puntos, pero solo sale de cofres; sus monstruos dan Mutated Aberrant Odyle Spider.
+- Corregido: las mascotas que no suelta ningún monstruo ahora indican "Solo cofres o Mercado Negro" en vez de "Origen desconocido", y 27 mascotas también indican Chaotic Middle Reshanta, donde viven sus monstruos.
+
 ## 0.5.74
 
 - Añadido: PVP MOD (Opciones → Ventanas): tus muertes JcJ, los puntos del Abismo de cada muerte o asistencia, tu rango del Abismo, tus puntos de rango, tu puesto en la clasificación de tu clase y cuántos puntos de rango te faltan para el siguiente rango (abre la ventana Rango del juego para actualizar puesto y objetivo).

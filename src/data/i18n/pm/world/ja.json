@@ -231,7 +231,7 @@
   "world.map.follow": "自分の位置を追従",
   "world.map.liveCubeNew": "ヒドゥンキューブ（出現したばかり）",
   "world.map.liveCubePresent": "ヒドゥンキューブ（出現中）",
-  "world.petSrc.unknown": "入手元不明",
+  "world.petSrc.unknown": "箱または闇市場のみ",
   "world.petSrc.instance": "インスタンス：{name}（{type}）",
   "world.petSrc.L": "天族側：{maps}",
   "world.petSrc.D": "魔族側：{maps}",

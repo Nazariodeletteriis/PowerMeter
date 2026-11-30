@@ -60,19 +60,22 @@ const RESOURCE = {
 const maps = JSON.parse(readFileSync(join(ROOT, "src/data/map/maps.json"), "utf8")).maps;
 const size = Object.fromEntries(maps.map((m) => [m.id, [m.tiles[0] * m.tile, m.tiles[1] * m.tile]]));
 
-// Pet → monsters: a monster gives the creature whose portrait it shows.
+// Pet → monsters: a monster gives the creature whose soul it drops ("Soul: <creature> (Bound)", the item's icon
+// Icon_Item_Vehicle_A_<code>). Not its portrait: variants share one (Unstable Ashen Spider shows Aberrant Odyle
+// Spider's and drops Mutated Aberrant Odyle Spider's soul), which put box-only pets on the map.
 const db = new DatabaseSync(DB, { readOnly: true });
-const creatureOf = new Map(); // portrait icon → creature code
-for (const r of db.prepare("SELECT id, data_json FROM records WHERE category = 'creature'").all()) {
-  const c = JSON.parse(r.data_json).creature;
-  if (c?.icon) creatureOf.set(c.icon, String(r.id));
-}
 const pets = {}; // creature code → [monster id, English name, level][]
 const petMonster = new Set();
-for (const r of db.prepare("SELECT id, name, data_json FROM records WHERE category = 'monster'").all()) {
-  const m = JSON.parse(r.data_json).monster ?? {};
-  const code = creatureOf.get(m.portrait);
-  if (!code) continue;
+for (const r of db
+  .prepare(
+    `SELECT DISTINCT d.monster_id AS id, i.data_json AS item, m.name, m.data_json AS monster FROM monster_drops d
+     JOIN records i ON i.category = 'item' AND i.id = d.item_code
+     JOIN records m ON m.category = 'monster' AND m.id = d.monster_id
+     WHERE d.item_code LIKE 'VehicleSoul%'`,
+  )
+  .all()) {
+  const code = (JSON.parse(r.item).item?.icon ?? "").replace("Icon_Item_Vehicle_A_", "");
+  const m = JSON.parse(r.monster).monster ?? {};
   (pets[code] ??= []).push([Number(r.id), r.name ?? m.name ?? String(r.id), m.level ?? null]);
   petMonster.add(String(r.id));
 }

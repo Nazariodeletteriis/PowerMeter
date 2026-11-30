@@ -4,6 +4,11 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.5.75
+
+- Fixed: Map → Pets and the Black Market panel: each monster now leads to the pet whose soul it really drops. Variants that look alike were mixed up: Aberrant Odyle Spider showed spots, but it only comes from boxes; its monsters give Mutated Aberrant Odyle Spider.
+- Fixed: Pets no monster drops now read "Boxes or Black Market only" instead of "Source unknown", and 27 pets also list Chaotic Middle Reshanta, where their monsters live.
+
 ## 0.5.74
 
 - Added: PVP MOD (Options → Windows): your PvP kills, the Abyss Points each kill or assist gave, your Abyss rank, your Rank Points, your place in your class's ranking and how many Rank Points you still need for the next rank (open the game's Rank window to update place and target).

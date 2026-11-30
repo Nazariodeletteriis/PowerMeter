@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.75
+
+- 修复：地图 → 宠物和黑市面板：每个怪物现在都对应它真正掉落灵魂的宠物。外观相似的变种曾被混淆：Aberrant Odyle Spider 显示了出没地点，但它只能从宝箱获得；它的怪物掉落的是 Mutated Aberrant Odyle Spider。
+- 修复：没有怪物掉落的宠物现在显示“仅限宝箱或黑市”而不是“来源未知”，另有 27 种宠物也会列出其怪物所在的 Chaotic Middle Reshanta。
+
 ## 0.5.74
 
 - 新增: PVP MOD(选项 → 窗口):你的 PvP 击杀、每次击杀或助攻获得的深渊点数、深渊军衔、军衔积分、在本职业排行中的名次,以及距下一军衔还差多少军衔积分(在游戏中打开排行窗口以更新名次和目标)。

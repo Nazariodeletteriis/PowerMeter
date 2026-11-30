@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.75
+
+- Corrigido: Mapa → Mascotes e o painel do Mercado Negro: cada monstro agora leva ao mascote cuja alma ele realmente dropa. Variantes parecidas eram confundidas: Aberrant Odyle Spider mostrava locais, mas só vem de caixas; os seus monstros dão Mutated Aberrant Odyle Spider.
+- Corrigido: os mascotes que nenhum monstro dropa agora mostram "Apenas caixas ou Mercado Negro" em vez de "Origem desconhecida", e 27 mascotes também indicam Chaotic Middle Reshanta, onde vivem os seus monstros.
+
 ## 0.5.74
 
 - Adicionado: PVP MOD (Opções → Janelas): os teus abates PvP, os Pontos do Abismo de cada abate ou assistência, o teu posto do Abismo, os teus pontos de posto, a tua posição na classificação da tua classe e quantos pontos de posto faltam para o posto seguinte (abre a janela Posto do jogo para atualizar posição e objetivo).

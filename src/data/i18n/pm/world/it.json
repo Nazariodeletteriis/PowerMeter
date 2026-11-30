@@ -231,7 +231,7 @@
   "world.map.follow": "Segui la mia posizione",
   "world.map.liveCubeNew": "Cubo nascosto, appena comparso",
   "world.map.liveCubePresent": "Cubo nascosto, già presente",
-  "world.petSrc.unknown": "Fonte sconosciuta",
+  "world.petSrc.unknown": "Solo casse o Black Market",
   "world.petSrc.instance": "Istanza: {name} ({type})",
   "world.petSrc.L": "Lato Elyos: {maps}",
   "world.petSrc.D": "Lato Asmodian: {maps}",

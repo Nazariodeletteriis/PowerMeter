@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.75
+
+- 수정: 지도 → 펫과 암시장 패널: 각 몬스터가 실제로 영혼을 떨어뜨리는 펫으로 연결됩니다. 비슷하게 생긴 변종이 뒤섞여 있었습니다: Aberrant Odyle Spider에 출현 지점이 표시됐지만 상자에서만 나오며, 그 몬스터들은 Mutated Aberrant Odyle Spider를 줍니다.
+- 수정: 어떤 몬스터도 떨어뜨리지 않는 펫은 이제 "출처 불명" 대신 "상자 또는 암시장 전용"으로 표시되고, 27종의 펫에는 몬스터가 사는 Chaotic Middle Reshanta도 표시됩니다.
+
 ## 0.5.74
 
 - 추가: PVP MOD (옵션 → 창): PvP 처치, 처치나 어시스트마다 얻은 어비스 포인트, 어비스 계급, 계급 포인트, 클래스 순위에서의 위치, 다음 계급까지 남은 계급 포인트 (위치와 목표는 게임의 순위 창을 열면 갱신됩니다).

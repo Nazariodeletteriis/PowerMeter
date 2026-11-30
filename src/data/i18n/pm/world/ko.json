@@ -231,7 +231,7 @@
   "world.map.follow": "내 위치 따라가기",
   "world.map.liveCubeNew": "히든 큐브, 방금 나타남",
   "world.map.liveCubePresent": "히든 큐브, 이미 있음",
-  "world.petSrc.unknown": "출처 불명",
+  "world.petSrc.unknown": "상자 또는 암시장 전용",
   "world.petSrc.instance": "인스턴스: {name} ({type})",
   "world.petSrc.L": "천족 지역: {maps}",
   "world.petSrc.D": "마족 지역: {maps}",
