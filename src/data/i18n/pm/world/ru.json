@@ -1,5 +1,6 @@
 {
   "world.map.zone": "Зона",
+  "world.map.unknown": "Карта не определена: выберите свою карту",
   "world.map.layers": "Слои",
   "world.map.monolithsFound": "Найдено монолитов",
   "world.map.search": "Поиск по карте",

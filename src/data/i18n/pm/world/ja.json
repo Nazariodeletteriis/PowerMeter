@@ -1,5 +1,6 @@
 {
   "world.map.zone": "ゾーン",
+  "world.map.unknown": "マップを検出できません：今いるマップを選んでください",
   "world.map.layers": "レイヤー",
   "world.map.monolithsFound": "発見したモノリス",
   "world.map.search": "マップを検索",

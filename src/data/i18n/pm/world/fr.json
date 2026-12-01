@@ -1,5 +1,6 @@
 {
   "world.map.zone": "Zone",
+  "world.map.unknown": "Carte non détectée : choisissez votre carte",
   "world.map.layers": "Calques",
   "world.map.monolithsFound": "Monolithes trouvés",
   "world.map.search": "Rechercher sur la carte",

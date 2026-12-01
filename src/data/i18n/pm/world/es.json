@@ -1,5 +1,6 @@
 {
   "world.map.zone": "Zona",
+  "world.map.unknown": "Mapa no detectado: elige tu mapa",
   "world.map.layers": "Capas",
   "world.map.monolithsFound": "Monolitos encontrados",
   "world.map.search": "Buscar en el mapa",

@@ -173,12 +173,14 @@ function You({
   map,
   onMap,
   onMapId,
+  onLost,
   onAt,
 }: {
   t: T;
   map: MapData;
   onMap: (id?: string) => void;
   onMapId: (id?: number) => void;
+  onLost: (lost: boolean) => void;
   onAt: (px?: [number, number]) => void;
 }) {
   const at = usePoll(getPlayerPosition, POSITION_POLL_MS).data;
@@ -194,6 +196,9 @@ function You({
   }, [live]);
   const mapId = live ?? lastMap();
   useEffect(() => onMapId(mapId), [mapId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The game's map unknown while your position is known: not before the first poll (no flash at open), not with the game closed.
+  const lost = !!at?.pos && mapId === undefined;
+  useEffect(() => onLost(lost), [lost]); // eslint-disable-line react-hooks/exhaustive-deps
   // The map the game says you are on ("" = one we can't draw on); none seen yet: your faction's.
   const where = mapId === undefined ? undefined : (GAME_MAPS[mapId]?.[0] ?? "");
   useEffect(() => onMap(where || undefined), [where]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -300,6 +305,8 @@ export function MapExplorer({
   // The map to follow: the one the game says you are on, else the active character's faction world.
   const [gameMap, setGameMap] = useState<string>();
   const [gameMapId, setGameMapId] = useState<number>();
+  // The game's map unknown (meter restarted where no zone loads): asks you to pick yours; a pick by hand clears it.
+  const [lost, setLost] = useState(false);
   const faction = chars.find((c) => c.id === active)?.faction;
   const home = faction && HOME_MAP[faction];
   const follow = gameMap ?? home;
@@ -506,6 +513,10 @@ export function MapExplorer({
     setFollowed(follow);
     if (follow) pickZone(follow);
   }
+  const chooseZone = (id: string) => {
+    pickZone(id);
+    setLost(false);
+  };
   const credit = (
     <>
       {t("world.map.credit")}{" "}
@@ -589,7 +600,7 @@ export function MapExplorer({
                 ))}
               </svg>
             )}
-            <You t={t} map={map} onMap={setGameMap} onMapId={setGameMapId} onAt={setMe} />
+            <You t={t} map={map} onMap={setGameMap} onMapId={setGameMapId} onLost={setLost} onAt={setMe} />
             {tip && (
               <div className="wTip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">
                 {tip.name}
@@ -630,7 +641,8 @@ export function MapExplorer({
                 label={cubes ? "cubes" : "map"}
                 zone={mapId}
                 zones={MAPS}
-                onZone={pickZone}
+                onZone={chooseZone}
+                lost={lost}
                 layers={[
                   ...layerRows,
                   ...(map.regions.length > 0
@@ -678,13 +690,16 @@ export function MapExplorer({
         ) : (
           <>
             <div className="wPanel">
-              <select value={mapId} onChange={(e) => pickZone(e.target.value)} aria-label={t("world.map.zone")}>
+              <select value={mapId} onChange={(e) => chooseZone(e.target.value)} aria-label={t("world.map.zone")} aria-describedby="wMapNote">
                 {MAPS.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name}
                   </option>
                 ))}
               </select>
+              <p id="wMapNote" className="wMapNote" role="status">
+                {lost ? t("world.map.unknown") : ""}
+              </p>
               <div className="wPanelHead" style={{ ...label, marginTop: 4 }}>
                 <span>{t("world.map.layers")}</span>
                 <AllNone t={t} rows={layerRows} set={(on) => setLayers(layerRows, on)} />

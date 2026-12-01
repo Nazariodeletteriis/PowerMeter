@@ -1,5 +1,6 @@
 {
   "world.map.zone": "Zona",
+  "world.map.unknown": "Mapa não detectado: escolha o seu mapa",
   "world.map.layers": "Camadas",
   "world.map.monolithsFound": "Monólitos encontrados",
   "world.map.search": "Buscar no mapa",

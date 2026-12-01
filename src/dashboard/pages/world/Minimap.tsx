@@ -2,7 +2,20 @@ import { useEffect, useState, type ButtonHTMLAttributes, type CSSProperties, typ
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow, PhysicalPosition } from "@tauri-apps/api/window";
-import { ArrowsOutCardinalIcon, ArrowsOutIcon, CaretDownIcon, CrosshairIcon, EyeSlashIcon, FunnelIcon, GearSixIcon, LockSimpleIcon, LockSimpleOpenIcon, PawPrintIcon, XIcon } from "@phosphor-icons/react";
+import {
+  ArrowsOutCardinalIcon,
+  ArrowsOutIcon,
+  CaretDownIcon,
+  CrosshairIcon,
+  EyeSlashIcon,
+  FunnelIcon,
+  GearSixIcon,
+  LockSimpleIcon,
+  LockSimpleOpenIcon,
+  MapTrifoldIcon,
+  PawPrintIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import "@fontsource/noto-sans/600.css";
 import type { T } from "../../i18n";
 
@@ -87,7 +100,8 @@ export type Opacity = { label: string; hint?: string; value: number; min: number
 /**
  * The minimap's controls over the map: the icon column on the right (close, move, filter, pets, follow, full screen,
  * options, then `rail`: the hidden cube compass's Next cube), zoom on the wheel only. The filter holds the two
- * dropdowns, Gathering and Layers; the options the lock, hiding in game menus, the opacities (map, icons, compass) and the zone.
+ * dropdowns, Gathering and Layers; the options the lock, hiding in game menus and the opacities (map, icons, compass).
+ * The zone is its own button, bottom right, always in sight; `lost` (the game's map unknown) asks you to pick it there.
  * Locked, the window can't be moved; its controls keep working. `label`: the window's, for its lock (powermeter.rs LOCKS).
  */
 export function MiniChrome({
@@ -97,6 +111,7 @@ export function MiniChrome({
   zone,
   zones,
   onZone,
+  lost,
   layers,
   setLayers,
   gather,
@@ -118,6 +133,7 @@ export function MiniChrome({
   zone: string;
   zones: { id: string; name: string }[];
   onZone: (id: string) => void;
+  lost: boolean;
   layers: LayerRow[];
   setLayers: (on: boolean) => void;
   gather: GatherGroup[];
@@ -268,16 +284,26 @@ export function MiniChrome({
             <span className="mmRowName">{t("world.map.hideInMenus")}</span>
           </label>
           {opacities.map(slider)}
-          <label className="mmZone">
-            <span>{t("world.map.zone")}</span>
-            <select value={zone} onChange={(e) => onZone(e.target.value)}>
+        </div>
+      )}
+
+      {/* The zone: a native select laid over the button (keyboard and list for free), the name without its faction. */}
+      {!pets && (
+        <div className="mmMap">
+          <p id="mmMapNote" className="mmMapNote" role="status">
+            {lost ? t("world.map.unknown") : ""}
+          </p>
+          <label className="mmMapBtn" title={t("world.map.zone")}>
+            <MapTrifoldIcon aria-hidden="true" />
+            <span>{zones.find((z) => z.id === zone)?.name.replace(/ \(.*\)$/, "")}</span>
+            <CaretDownIcon aria-hidden="true" />
+            <select value={zone} onChange={(e) => onZone(e.target.value)} aria-label={t("world.map.zone")} aria-describedby="mmMapNote">
               {zones.map((z) => (
                 <option key={z.id} value={z.id}>
                   {z.name}
                 </option>
               ))}
             </select>
-            <CaretDownIcon aria-hidden="true" />
           </label>
         </div>
       )}

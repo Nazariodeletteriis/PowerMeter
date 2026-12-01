@@ -1,5 +1,6 @@
 {
   "world.map.zone": "Zona",
+  "world.map.unknown": "Mappa non rilevata: scegli la tua mappa",
   "world.map.layers": "Livelli",
   "world.map.monolithsFound": "Monolith trovati",
   "world.map.search": "Cerca sulla mappa",

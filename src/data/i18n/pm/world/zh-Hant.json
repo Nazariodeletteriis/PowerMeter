@@ -1,5 +1,6 @@
 {
   "world.map.zone": "區域",
+  "world.map.unknown": "未偵測到地圖：請選擇你所在的地圖",
   "world.map.layers": "圖層",
   "world.map.monolithsFound": "已尋獲的巨石",
   "world.map.search": "搜尋地圖",

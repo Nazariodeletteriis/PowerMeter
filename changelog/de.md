@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.80
+
+- Hinzugefügt: Minikarte und Cube Finder: eine Karten-Schaltfläche unten rechts, immer sichtbar, um die Karte von Hand zu wählen; sie folgt weiterhin von selbst der Karte des Spiels. Die Zonenwahl ist nicht mehr im Optionsmenü.
+- Hinzugefügt: Karte: Weiß der Meter nicht, auf welcher Karte du bist (Neustart dort, wo du dich nicht teleportieren oder ausloggen kannst), bittet dich ein Hinweis, deine Karte zu wählen.
+
 ## 0.5.79
 
 - Behoben: Karte und Cube Finder: Ein versteckter Würfel verschwindet 5 Minuten nach seinem Erscheinen von der Karte, wie im Spiel, statt als roter Punkt zu bleiben.

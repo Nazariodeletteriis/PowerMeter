@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.80
+
+- Ajouté : Mini-carte et Cube Finder : un bouton de carte en bas à droite, toujours visible, pour choisir la carte à la main ; elle suit toujours d'elle-même la carte du jeu. Le choix de la zone a quitté le menu Options.
+- Ajouté : Carte : quand le meter ne sait pas sur quelle carte vous êtes (redémarré là où vous ne pouvez ni vous téléporter ni vous déconnecter), un message vous demande de choisir votre carte.
+
 ## 0.5.79
 
 - Corrigé : Carte et Cube Finder : un cube caché disparaît de la carte 5 minutes après son apparition, comme en jeu, au lieu de rester en point rouge.

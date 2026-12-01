@@ -1,5 +1,6 @@
 {
   "world.map.zone": "Zone",
+  "world.map.unknown": "Karte nicht erkannt: wähle deine Karte",
   "world.map.layers": "Ebenen",
   "world.map.monolithsFound": "Monolith gefunden",
   "world.map.search": "Karte durchsuchen",

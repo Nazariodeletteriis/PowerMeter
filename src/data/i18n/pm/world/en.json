@@ -1,5 +1,6 @@
 {
   "world.map.zone": "Zone",
+  "world.map.unknown": "Map not detected: pick your map",
   "world.map.layers": "Layers",
   "world.map.monolithsFound": "Monoliths found",
   "world.map.search": "Search the map",

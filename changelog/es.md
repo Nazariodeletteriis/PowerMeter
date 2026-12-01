@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.80
+
+- Añadido: Minimapa y Cube Finder: un botón de mapa abajo a la derecha, siempre visible, para elegir el mapa a mano; sigue el mapa del juego por sí solo como antes. La elección de zona ya no está en el menú Opciones.
+- Añadido: Mapa: cuando el meter no sabe en qué mapa estás (reiniciado donde no puedes teletransportarte ni salir), un aviso te pide que elijas tu mapa.
+
 ## 0.5.79
 
 - Corregido: Mapa y Cube Finder: un cubo oculto desaparece del mapa 5 minutos después de aparecer, como en el juego, en lugar de quedarse como punto rojo.

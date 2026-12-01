@@ -1,5 +1,6 @@
 {
   "world.map.zone": "区域",
+  "world.map.unknown": "未检测到地图：请选择你所在的地图",
   "world.map.layers": "图层",
   "world.map.monolithsFound": "已发现的巨石碑",
   "world.map.search": "搜索地图",

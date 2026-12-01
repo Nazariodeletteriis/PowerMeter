@@ -4,6 +4,11 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.5.80
+
+- Added: Minimap and Cube Finder: a map button, bottom right, always in sight, to pick the map by hand; it still follows the game's map by itself as before. The zone choice left the Options menu.
+- Added: Map: when the meter can't tell which map you are on (restarted where you can't teleport or log out), a note asks you to pick your map.
+
 ## 0.5.79
 
 - Fixed: Map and Cube Finder: a hidden cube leaves the map 5 minutes after it appeared, as it does in game, instead of staying as a red dot.

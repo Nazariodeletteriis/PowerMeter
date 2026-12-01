@@ -1,5 +1,6 @@
 {
   "world.map.zone": "지역",
+  "world.map.unknown": "맵을 감지하지 못했습니다: 현재 맵을 선택하세요",
   "world.map.layers": "레이어",
   "world.map.monolithsFound": "발견한 모놀리스",
   "world.map.search": "지도 검색",
