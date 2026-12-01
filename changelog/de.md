@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.79
+
+- Behoben: Karte und Cube Finder: Ein versteckter Würfel verschwindet 5 Minuten nach seinem Erscheinen von der Karte, wie im Spiel, statt als roter Punkt zu bleiben.
+
 ## 0.5.78
 
 - Behoben: Karte: Startest du den Meter dort neu, wo du dich nicht teleportieren oder ausloggen kannst (die Elyos-Seite eines Risses), merkt sich die Karte eine Stunde lang, wo du warst, und deine Position erscheint auf der geöffneten Karte.

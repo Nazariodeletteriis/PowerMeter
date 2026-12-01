@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.79
+
+- Corregido: Mapa y Cube Finder: un cubo oculto desaparece del mapa 5 minutos después de aparecer, como en el juego, en lugar de quedarse como punto rojo.
+
 ## 0.5.78
 
 - Corregido: Mapa: si reinicias el meter donde no puedes teletransportarte ni salir (el lado Elyos de una grieta), el mapa recuerda dónde estabas durante una hora y tu posición aparece en el mapa que abras.

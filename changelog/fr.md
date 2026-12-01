@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.79
+
+- Corrigé : Carte et Cube Finder : un cube caché disparaît de la carte 5 minutes après son apparition, comme en jeu, au lieu de rester en point rouge.
+
 ## 0.5.78
 
 - Corrigé : Carte : si vous redémarrez le meter là où vous ne pouvez ni vous téléporter ni vous déconnecter (le côté Elyos d'une faille), la carte se souvient d'où vous étiez pendant une heure et votre position s'affiche sur la carte ouverte.

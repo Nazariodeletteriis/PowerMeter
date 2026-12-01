@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.79
+
+- Corretto: Mappa e Cube Finder: un cubo nascosto sparisce dalla mappa 5 minuti dopo essere apparso, come nel gioco, invece di restare come pallino rosso.
+
 ## 0.5.78
 
 - Corretto: Mappa: se riavvii il meter dove non puoi teletrasportarti né uscire (il lato Elyos di un rift), la mappa ricorda dove eri per un'ora e la tua posizione compare sulla mappa che apri.

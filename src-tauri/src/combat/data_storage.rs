@@ -25,6 +25,9 @@ const STAGGER_BREAK_MS: i64 = 5_000;
 
 /// Cubes the game shows this soon after a zone load were standing before you came (DataStorage::add_cube).
 const CUBE_ON_LOAD_MS: i64 = 10_000;
+/// A hidden cube vanishes 5 minutes after it spawns (Nazario), with no packet when you are out of its sight: off the
+/// guide 5 minutes after it was first seen (one standing before you came may go sooner).
+const CUBE_LIFE_MS: i64 = 300_000;
 
 /// A player's death: who, when (ms), and the killing blow (mob entity, skill code, damage; 0 when no mob hit was seen).
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -468,6 +471,8 @@ impl DataStorage {
         // The packet is the same for a cube that just spawned and for one already standing that came into range: those
         // shown with the zone load (a teleport, a loading screen) were there before you.
         let on_load = now - inner.map_loaded_ms < CUBE_ON_LOAD_MS;
+        // An expired cube's entity id may come back as a new cube: it starts its 5 minutes again.
+        inner.cubes.retain(|_, c| now - c.1 < CUBE_LIFE_MS);
         inner.cubes.entry(entity).or_insert((pos, now, on_load)).0 = pos;
     }
 
@@ -476,12 +481,13 @@ impl DataStorage {
     }
 
     pub fn cubes(&self) -> Vec<[f32; 3]> {
-        self.inner.read().cubes.values().map(|c| c.0).collect()
+        self.cubes_seen().into_iter().map(|c| c.0).collect()
     }
 
     /// The cubes with when each was first seen (ms) and whether it came with the zone load.
     pub fn cubes_seen(&self) -> Vec<([f32; 3], i64, bool)> {
-        self.inner.read().cubes.values().copied().collect()
+        let now = now_ms();
+        self.inner.read().cubes.values().copied().filter(|c| now - c.1 < CUBE_LIFE_MS).collect()
     }
 
     /// Fallback for the local player when the game's self record was missed. `33 36` comes
@@ -2012,5 +2018,23 @@ mod guess_local_tests {
         hit(&s, 200);
         s.guess_local_player(Some(("Me", JobClass::Gladiator)));
         assert_eq!(s.local_player_id(), None);
+    }
+}
+
+#[cfg(test)]
+mod cube_tests {
+    use super::*;
+
+    #[test]
+    fn a_cube_leaves_the_guide_after_five_minutes() {
+        let s = DataStorage::new();
+        s.add_cube(1, [1.0, 2.0, 3.0]);
+        s.add_cube(2, [4.0, 5.0, 6.0]);
+        // Cube 1 seen 5 minutes ago: gone (no packet when it vanishes out of your sight); cube 2 still there.
+        s.inner.write().cubes.get_mut(&1).unwrap().1 -= CUBE_LIFE_MS;
+        assert_eq!(s.cubes(), vec![[4.0, 5.0, 6.0]]);
+        // Its entity id back as a new cube: shown again, with 5 new minutes.
+        s.add_cube(1, [7.0, 8.0, 9.0]);
+        assert_eq!(s.cubes_seen().len(), 2);
     }
 }

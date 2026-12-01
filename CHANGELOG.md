@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.5.79
+
+- Fixed: Map and Cube Finder: a hidden cube leaves the map 5 minutes after it appeared, as it does in game, instead of staying as a red dot.
+
 ## 0.5.78
 
 - Fixed: Map: if you restart the meter where you can't teleport or log out (the Elyos side of a rift), the map now remembers where you were for an hour, and your position shows on the map you open.
