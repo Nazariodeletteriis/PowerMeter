@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.78
+
+- Behoben: Karte: Startest du den Meter dort neu, wo du dich nicht teleportieren oder ausloggen kannst (die Elyos-Seite eines Risses), merkt sich die Karte eine Stunde lang, wo du warst, und deine Position erscheint auf der geöffneten Karte.
+- Behoben: Pet-Popup: Nach einem Neustart des Meters im Spiel zeigen die Kills deiner Sammlungs-Pets wieder ihre Karte, ohne zur Charakterauswahl zurückzukehren.
+
 ## 0.5.77
 
 - Hinzugefügt: Dungeon → Sanctuary: der Event-Raid Corroded Decontamination Facility (bis 16. Dezember): Stufe 45, Gegenstandsstufe 2.100, 10 Spieler, 7 Durchgänge pro Woche, 10.000 Corroded Coin einmal pro Woche, Reset am Mittwoch, mit seinen Bossen.

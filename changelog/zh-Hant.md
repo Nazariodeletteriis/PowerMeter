@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.78
+
+- 修復：地圖：在無法傳送或登出的地方（裂縫的天族一側）重啟計量器後，地圖會記住你一小時內所在的位置，你的位置會顯示在開啟的地圖上。
+- 修復：寵物彈窗：在遊戲中重啟計量器後，收藏寵物的擊殺會再次顯示卡片，無需返回角色選擇。
+
 ## 0.5.77
 
 - 新增：副本 → Sanctuary：活動團隊副本 Corroded Decontamination Facility（至 12 月 16 日）：等級 45、物品等級 2,100、10 人、每週 7 次、每週一次 10,000 Corroded Coin、週三重置，並列出其首領。

@@ -730,12 +730,10 @@ fn parse_pet_progress(b: &[u8]) {
             };
             PetKill { id, lvl: 0, exp }
         };
-        // Only on the game's own numbers: a collection kept by the dashboard (the meter started in game) may be
-        // stale or another character's, and its counts went wrong, even to a MAX, until the next `00 90` (each
-        // teleport or zone change: packets_20261118_235928, 00:02:40 and 00:08:14) set them right again.
-        if s.collection_read {
-            s.pet_kills.push(kill);
-        }
+        // Also on the collection kept by the dashboard (the meter restarted in game): its counts may be a little stale
+        // until the next `00 90`, but a meter restarted inside a rift gets no `00 90` for the whole hour (no logout,
+        // no teleport) and the card stayed silent. An unowned pet still needs the game's numbers (skipped above).
+        s.pet_kills.push(kill);
     }
 }
 
@@ -1163,10 +1161,10 @@ mod tests {
         parse(&hex("0f0d9001c104000001000000"));
         let pets: Vec<(u32, u8, u8)> = snapshot().pets.iter().map(|p| (p.id, p.lvl, p.exp)).collect();
         assert_eq!(pets, [(1217, 2, 56)]);
-        // Before this login's `00 90` no popup: the kept counts may be stale or another character's; an unowned pet's
-        // count is unknown.
+        // Before this login's `00 90` the kept collection's pets show their card (a meter restarted in a rift gets no
+        // `00 90` for the hour); an unowned pet's count is unknown: no card.
         parse(&hex("0f0d90010a04000001000000"));
-        assert!(take_pet_kills().is_empty());
+        assert_eq!(take_pet_kills(), [kill(1217, 2, 56)]);
         let eq = snapshot().equipment;
         assert_eq!(eq.len(), 19);
         let at = |slot: u8| eq.iter().find(|e| e.item.slot == slot).unwrap().extras.clone();

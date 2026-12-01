@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.78
+
+- Corretto: Mappa: se riavvii il meter dove non puoi teletrasportarti né uscire (il lato Elyos di un rift), la mappa ricorda dove eri per un'ora e la tua posizione compare sulla mappa che apri.
+- Corretto: Popup pet: dopo aver riavviato il meter in gioco, le uccisioni dei pet della tua collezione mostrano di nuovo la scheda, senza tornare alla selezione del personaggio.
+
 ## 0.5.77
 
 - Aggiunto: Dungeon → Sanctuary: il raid evento Corroded Decontamination Facility (fino al 16 dicembre): livello 45, livello oggetti 2.100, 10 giocatori, 7 run a settimana, 10.000 Corroded Coin una volta a settimana, reset il mercoledì, con i suoi boss.

@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.78
+
+- Corrigé : Carte : si vous redémarrez le meter là où vous ne pouvez ni vous téléporter ni vous déconnecter (le côté Elyos d'une faille), la carte se souvient d'où vous étiez pendant une heure et votre position s'affiche sur la carte ouverte.
+- Corrigé : Popup des familiers : après un redémarrage du meter en jeu, les éliminations des familiers de votre collection affichent de nouveau leur carte, sans repasser par la sélection du personnage.
+
 ## 0.5.77
 
 - Ajouté : Donjons → Sanctuary : le raid d'événement Corroded Decontamination Facility (jusqu'au 16 décembre) : niveau 45, niveau d'objet 2 100, 10 joueurs, 7 parties par semaine, 10 000 Corroded Coin une fois par semaine, réinitialisation le mercredi, avec ses boss.

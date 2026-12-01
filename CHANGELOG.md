@@ -4,6 +4,11 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.5.78
+
+- Fixed: Map: if you restart the meter where you can't teleport or log out (the Elyos side of a rift), the map now remembers where you were for an hour, and your position shows on the map you open.
+- Fixed: Pet popup: after restarting the meter in game, the kills of your collection pets show their card again, without going back to character select.
+
 ## 0.5.77
 
 - Added: Dungeon → Sanctuary: the event raid Corroded Decontamination Facility (until December 16): level 45, item level 2,100, 10 players, 7 runs a week, 10,000 Corroded Coin once a week, reset on Wednesday, with its bosses.

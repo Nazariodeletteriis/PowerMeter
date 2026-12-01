@@ -57,6 +57,17 @@ const CUBE_LAYERS = new Set(["hiddenCube", "teleport", "village"]);
 const FOLLOW_PAUSE_MS = 10_000;
 /** Your dot asks for the position this often: a new one shows at once (each glides there, world.css .wYou). */
 const POSITION_POLL_MS = 250;
+/** The game's map id last seen and when: a meter restarted inside a rift gets no zone load for the hour. */
+const LAST_MAP_KEY = "pm.map.last";
+const LAST_MAP_MS = 3_600_000;
+function lastMap(): number | undefined {
+  try {
+    const [id, at] = JSON.parse(localStorage.getItem(LAST_MAP_KEY) ?? "[]");
+    return typeof id === "number" && Date.now() - at < LAST_MAP_MS ? id : undefined;
+  } catch {
+    return undefined;
+  }
+}
 /** A cube the game shows is new to you (yellow) this long, then it has been standing (red). */
 const CUBE_NEW_MS = 60_000;
 /** Pets picked in the pet panel (creature codes), and "every pet I'm missing" when none is picked. */
@@ -160,28 +171,36 @@ function PetSourceLines({ note }: { note: ReturnType<typeof petNote> }) {
 function You({
   t,
   map,
-  home,
   onMap,
   onMapId,
   onAt,
 }: {
   t: T;
   map: MapData;
-  home?: string;
   onMap: (id?: string) => void;
   onMapId: (id?: number) => void;
   onAt: (px?: [number, number]) => void;
 }) {
   const at = usePoll(getPlayerPosition, POSITION_POLL_MS).data;
   // The game's own map id, a dungeon's too (none of the drawn maps): the pet panel puts that instance's pets first.
-  const mapId = at?.map ?? undefined;
+  const live = at?.map ?? undefined;
+  useEffect(() => {
+    if (live === undefined) return;
+    try {
+      localStorage.setItem(LAST_MAP_KEY, JSON.stringify([live, Date.now()]));
+    } catch {
+      /* storage off: no memory across restarts */
+    }
+  }, [live]);
+  const mapId = live ?? lastMap();
   useEffect(() => onMapId(mapId), [mapId]); // eslint-disable-line react-hooks/exhaustive-deps
   // The map the game says you are on ("" = one we can't draw on); none seen yet: your faction's.
-  const where = at?.map == null ? undefined : (GAME_MAPS[at.map]?.[0] ?? "");
+  const where = mapId === undefined ? undefined : (GAME_MAPS[mapId]?.[0] ?? "");
   useEffect(() => onMap(where || undefined), [where]); // eslint-disable-line react-hooks/exhaustive-deps
   const pos = at?.pos;
   const half = HALF[map.id];
-  const here = !!half && (where ?? home ?? map.id) === map.id;
+  // Map unknown: you on the map you are looking at (your faction's opens first; the Elyos side of a rift is a click away).
+  const here = !!half && (where ?? map.id) === map.id;
   const w = map.tiles[0] * map.tile;
   const h = map.tiles[1] * map.tile;
   // Your dot in map pixels, for the minimap to follow.
@@ -570,7 +589,7 @@ export function MapExplorer({
                 ))}
               </svg>
             )}
-            <You t={t} map={map} home={home} onMap={setGameMap} onMapId={setGameMapId} onAt={setMe} />
+            <You t={t} map={map} onMap={setGameMap} onMapId={setGameMapId} onAt={setMe} />
             {tip && (
               <div className="wTip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">
                 {tip.name}

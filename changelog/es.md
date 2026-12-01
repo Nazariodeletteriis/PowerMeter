@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.78
+
+- Corregido: Mapa: si reinicias el meter donde no puedes teletransportarte ni salir (el lado Elyos de una grieta), el mapa recuerda dónde estabas durante una hora y tu posición aparece en el mapa que abras.
+- Corregido: Ventana de mascotas: tras reiniciar el meter en el juego, las muertes de las mascotas de tu colección vuelven a mostrar su tarjeta, sin volver a la selección de personaje.
+
 ## 0.5.77
 
 - Añadido: Mazmorras → Sanctuary: la raid de evento Corroded Decontamination Facility (hasta el 16 de diciembre): nivel 45, nivel de objeto 2.100, 10 jugadores, 7 partidas por semana, 10.000 Corroded Coin una vez por semana, reinicio el miércoles, con sus jefes.
