@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.81
+
+- Corretto: Mappa → Pet e popup pet: con il meter avviato o riavviato quando sei già in gioco (senza login né cambio zona: dentro un rift), le uccisioni tornano a contare per il personaggio attivo: i pet che arrivano a MAX spariscono dalla mappa e dalla lista pet come devono, invece di restare ai vecchi numeri.
+
 ## 0.5.80
 
 - Aggiunto: Minimappa e Cube Finder: un pulsante mappa in basso a destra, sempre visibile, per scegliere la mappa a mano; continua a seguire da sola la mappa del gioco come prima. La scelta della zona non è più nel menu Opzioni.

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { SaveSetting, Settings } from "./App";
-import { findCharacter, newId, readCharacters, saveCharacters } from "./characters";
+import { ACTIVE_KEY, findCharacter, newId, readCharacters, saveCharacters } from "./characters";
 import PET_IDS from "../data/pet_ids.json";
 import { GAME_SLOTS, petsFromGame, type PetEffect } from "./pages/characters/calc";
 import { BAR_SLOTS, CAPTURED_BAR_KEY, CAPTURED_DAEV_KEY, CAPTURED_GEAR_KEY, CAPTURED_PETS_KEY, readCapturedBar, readCapturedDaev, readCapturedGear, readPets, setMem } from "./pages/characters/shared";
@@ -116,23 +116,27 @@ export function CaptureSync({ settings, save, onError }: { settings: Settings; s
 
   // Pet collection and its owned effects, sent at login after the inventory: same owner rule. No effects read
   // (an older capture): the ones already kept stay.
+  // The game says who you play only at login and on a zone load: a meter (re)started in game, inside a rift for an hour,
+  // never learns it, and the kills were neither seeded nor kept (the map's pets stayed at old counts, MAX ones too).
+  // Then the dashboard's active character: the one whose kept collection seeds the kills, so its counts go back to it.
+  const petChar = char ?? (owner ? undefined : readCharacters(settings).find((c) => c.id === settings[ACTIVE_KEY]));
   const pets = petsFromGame(data?.pets ?? [], PET_IDS);
   const petsAll = readPets(settings[CAPTURED_PETS_KEY]);
   const readFx: PetEffect[] = (data?.petEffects ?? []).map((e) => [e.stat, e.value, false]);
-  const effects = readFx.length ? readFx : (char && petsAll[char.id]?.effects) || [];
+  const effects = readFx.length ? readFx : (petChar && petsAll[petChar.id]?.effects) || [];
   const petsChanged =
-    !!char && Object.keys(pets).length > 0 && JSON.stringify(petsAll[char.id]) !== JSON.stringify({ owned: pets, effects });
+    !!petChar && Object.keys(pets).length > 0 && JSON.stringify(petsAll[petChar.id]) !== JSON.stringify({ owned: pets, effects });
   useEffect(() => {
-    if (petsChanged) save(CAPTURED_PETS_KEY, JSON.stringify({ ...petsAll, [char!.id]: { owned: pets, effects } })).catch(onError);
-  }, [petsChanged, char?.id, JSON.stringify(pets), JSON.stringify(effects)]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (petsChanged) save(CAPTURED_PETS_KEY, JSON.stringify({ ...petsAll, [petChar!.id]: { owned: pets, effects } })).catch(onError);
+  }, [petsChanged, petChar?.id, JSON.stringify(pets), JSON.stringify(effects)]); // eslint-disable-line react-hooks/exhaustive-deps
   // Meter started with the game already in: no `00 90` this run, so the kills count from the kept collection.
-  const kept = char && data && !data.pets.length ? petsAll[char.id]?.owned : undefined;
+  const kept = petChar && data && !data.pets.length ? petsAll[petChar.id]?.owned : undefined;
   useEffect(() => {
     if (!kept) return;
     const ids = Object.entries(PET_IDS as Record<string, string>);
     const seed = Object.entries(kept).flatMap(([code, p]) => ids.filter(([, c]) => c === code).map(([id]) => ({ id: Number(id), lvl: p.lvl, exp: p.exp })));
     if (seed.length) invoke("seed_captured_pets", { pets: seed }).catch(onError);
-  }, [char?.id, !!kept]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [petChar?.id, !!kept]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Item level and combat power, same owner rule: kept on the character, so they stay with the game closed.
   const gs = data?.gearScore ?? undefined;

@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.81
+
+- Behoben: Karte → Pets und Pet-Popup: Wird der Meter gestartet oder neu gestartet, während du schon im Spiel bist (ohne Login oder Zonenwechsel: in einem Riss), zählen deine Kills wieder für deinen aktiven Charakter: Pets auf MAX verschwinden wie vorgesehen von der Karte und aus der Pet-Liste, statt bei alten Werten zu bleiben.
+
 ## 0.5.80
 
 - Hinzugefügt: Minikarte und Cube Finder: eine Karten-Schaltfläche unten rechts, immer sichtbar, um die Karte von Hand zu wählen; sie folgt weiterhin von selbst der Karte des Spiels. Die Zonenwahl ist nicht mehr im Optionsmenü.

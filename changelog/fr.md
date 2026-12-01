@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.81
+
+- Corrigé : Carte → Familiers et popup des familiers : avec le meter lancé ou relancé alors que vous êtes déjà en jeu (sans connexion ni changement de zone : dans une faille), vos éliminations comptent de nouveau pour votre personnage actif : les familiers au MAX quittent la carte et la liste comme prévu, au lieu de rester à d'anciens chiffres.
+
 ## 0.5.80
 
 - Ajouté : Mini-carte et Cube Finder : un bouton de carte en bas à droite, toujours visible, pour choisir la carte à la main ; elle suit toujours d'elle-même la carte du jeu. Le choix de la zone a quitté le menu Options.

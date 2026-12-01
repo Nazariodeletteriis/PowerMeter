@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.81
+
+- Corregido: Mapa → Mascotas y ventana de mascotas: con el meter iniciado o reiniciado estando ya en el juego (sin inicio de sesión ni cambio de zona: dentro de una grieta), tus muertes vuelven a contar para tu personaje activo: las mascotas que llegan a MAX desaparecen del mapa y de la lista como deben, en lugar de quedarse con cifras antiguas.
+
 ## 0.5.80
 
 - Añadido: Minimapa y Cube Finder: un botón de mapa abajo a la derecha, siempre visible, para elegir el mapa a mano; sigue el mapa del juego por sí solo como antes. La elección de zona ya no está en el menú Opciones.

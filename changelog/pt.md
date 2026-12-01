@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.81
+
+- Corrigido: Mapa → Mascotes e popup de mascotes: com o meter iniciado ou reiniciado quando já estás no jogo (sem login nem mudança de zona: dentro de uma fenda), as tuas mortes voltam a contar para a tua personagem ativa: as mascotes que chegam a MAX saem do mapa e da lista como devem, em vez de ficarem com números antigos.
+
 ## 0.5.80
 
 - Adicionado: Minimapa e Cube Finder: um botão de mapa em baixo à direita, sempre visível, para escolher o mapa à mão; continua a seguir sozinho o mapa do jogo como antes. A escolha da zona saiu do menu Opções.

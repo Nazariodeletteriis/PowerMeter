@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.5.81
+
+- Fixed: Map → Pets and the pet popup: with the meter started or restarted while already in game (no login, no zone change: inside a rift), your kills now count for your active character again: pets reaching MAX leave the map and the pet list as they should, instead of staying at old counts.
+
 ## 0.5.80
 
 - Added: Minimap and Cube Finder: a map button, bottom right, always in sight, to pick the map by hand; it still follows the game's map by itself as before. The zone choice left the Options menu.
