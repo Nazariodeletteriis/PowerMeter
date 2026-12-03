@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.82
+
+- Behoben: Meter, Karte und Cube Finder: War der Meter vor dem Spiel geöffnet, konnte ein großer Download auf dem PC den Meter statt des Spiels erfassen; der Meter blieb leer und die Karte ohne deine Position bis zum Neustart. Der Meter ignoriert jetzt Webverkehr und lässt eine Verbindung, die nicht das Spiel ist, innerhalb von 2 Minuten los.
+- Behoben: Widget-Zähler (Daily Dungeon, Shugo-Schlüssel, Nightmare, Odyle...): Sie werden wieder sofort beim Betreten der Welt geladen, statt leer oder veraltet zu bleiben, bis sich jeder einzeln änderte.
+- Behoben: Verlauf: Ein Bosskampf mit einer Pause von 10 Sekunden oder mehr (außer Reichweite, ein Wipe) wird vollständig gespeichert, nicht nur der Teil vor der Pause.
+
 ## 0.5.81
 
 - Behoben: Karte → Pets und Pet-Popup: Wird der Meter gestartet oder neu gestartet, während du schon im Spiel bist (ohne Login oder Zonenwechsel: in einem Riss), zählen deine Kills wieder für deinen aktiven Charakter: Pets auf MAX verschwinden wie vorgesehen von der Karte und aus der Pet-Liste, statt bei alten Werten zu bleiben.

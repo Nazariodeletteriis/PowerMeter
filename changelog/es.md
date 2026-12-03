@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.82
+
+- Corregido: Medidor, Mapa y Cube Finder: con el medidor abierto antes del juego, una descarga grande en el PC podía captar el medidor en lugar del juego, dejando el medidor vacío y el mapa sin tu posición hasta reiniciar. Ahora el medidor ignora el tráfico web y suelta en 2 minutos una conexión que no es el juego.
+- Corregido: Contadores del widget (Daily Dungeon, llaves Shugo, Nightmare, Odyle...): vuelven a cargarse nada más entrar al mundo, en lugar de quedarse vacíos o antiguos hasta que cada uno cambiaba.
+- Corregido: Historial: un combate contra un jefe con una pausa de 10 segundos o más (fuera de alcance, un wipe) se guarda entero, no solo la parte anterior a la pausa.
+
 ## 0.5.81
 
 - Corregido: Mapa → Mascotas y ventana de mascotas: con el meter iniciado o reiniciado estando ya en el juego (sin inicio de sesión ni cambio de zona: dentro de una grieta), tus muertes vuelven a contar para tu personaje activo: las mascotas que llegan a MAX desaparecen del mapa y de la lista como deben, en lugar de quedarse con cifras antiguas.

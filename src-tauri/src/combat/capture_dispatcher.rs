@@ -249,14 +249,13 @@ impl CaptureDispatcher {
                 }
             }
 
-            // Feed to ping tracker — also marks connection alive to prevent stale reset
             // Both ways: the ping is timed from the client's request to the server's answer.
+            // The ping no longer keeps the lock alive: any live TCP conversation changes it, so a lock on the
+            // wrong flow (an HTTPS download, packets_20261202_162614 04:06) held 5 h and the game, back at 09:11,
+            // was never read. The game's record terminator does (it never stops for more than ~1 s in game).
             if let Some(port) = current_port {
-                let had_ping_before = self.ping_tracker.current_ping_ms();
                 self.ping_tracker.on_packet(&cap, cap.dst_port == port);
-                let has_ping_now = self.ping_tracker.current_ping_ms();
-                // If a new ping was received, mark the connection as active
-                if has_ping_now != had_ping_before {
+                if cap.src_port == port && contains_any(&cap.data, &COMBAT_SIGNATURES) {
                     self.port_detector.mark_packet_parsed();
                 }
             }
@@ -277,7 +276,10 @@ impl CaptureDispatcher {
             let unlocked = current_port.is_none();
             let mut signed = true;
             if unlocked {
-                if looks_like_tls(&cap.data) {
+                // HTTPS never carries the game: a TLS record's continuation segments do not look like TLS, and a
+                // fast download holds the 3-byte terminator by chance often enough to reach the lock threshold
+                // (packets_20261202_162614 04:06, 64 KB segments from port 443).
+                if is_https(&cap) {
                     continue;
                 }
                 signed = contains_any(&cap.data, &COMBAT_SIGNATURES);
@@ -289,8 +291,7 @@ impl CaptureDispatcher {
                         game_ports = window_detector::aion2_tcp_ports();
                         game_ports_at_ms = now;
                     }
-                    // ponytail: its HTTPS (packets_20261124_022543 OtherIn:443) is told apart by port only.
-                    if cap.src_port == 443 || !game_ports.contains(&cap.dst_port) {
+                    if !game_ports.contains(&cap.dst_port) {
                         continue;
                     }
                 }
@@ -356,6 +357,10 @@ impl CaptureDispatcher {
     }
 }
 
+fn is_https(cap: &CapturedPayload) -> bool {
+    cap.src_port == 443 || looks_like_tls(&cap.data)
+}
+
 fn looks_like_tls(data: &[u8]) -> bool {
     if data.len() < 3 {
         return false;
@@ -413,5 +418,17 @@ mod tests {
         s.note(&cap("Wi-Fi", &[1, 2, 3]));
         let line = s.report(true, &[]);
         assert!(line.contains("AION2 window found; Wi-Fi: 2 packets, 1 with game markers"), "{line}");
+    }
+
+    #[test]
+    fn https_never_becomes_a_lock_candidate() {
+        // packets_20261202_162614 04:06:03: a TLS continuation segment from port 443 holding the terminator by
+        // chance; a run of them locked the meter on the download and the game was never read again.
+        let mut c = cap("Wi-Fi", &[0xD2, 0x33, 0x42, 0x62, 0x0E, 0x00, 0x36, 0x8E, 0x79]);
+        assert!(contains_any(&c.data, &COMBAT_SIGNATURES));
+        c.src_port = 443;
+        assert!(is_https(&c));
+        c.src_port = 13328;
+        assert!(!is_https(&c));
     }
 }

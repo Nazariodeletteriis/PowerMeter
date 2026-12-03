@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.82
+
+- Corretto: Meter, Mappa e Cube Finder: con il meter aperto prima del gioco, un download pesante sul PC poteva agganciare il meter al posto del gioco, lasciando il meter vuoto e la mappa senza la tua posizione fino al riavvio. Ora il meter ignora il traffico web e lascia entro 2 minuti una connessione che non è il gioco.
+- Corretto: Contatori del widget (Daily Dungeon, chiavi Shugo, Nightmare, Odyle...): si caricano di nuovo appena entri nel mondo, invece di restare vuoti o vecchi finché ognuno non cambiava.
+- Corretto: Storico: un combattimento contro un boss con una pausa di 10 secondi o più (fuori portata, un wipe) viene salvato intero, non solo la parte prima della pausa.
+
 ## 0.5.81
 
 - Corretto: Mappa → Pet e popup pet: con il meter avviato o riavviato quando sei già in gioco (senza login né cambio zona: dentro un rift), le uccisioni tornano a contare per il personaggio attivo: i pet che arrivano a MAX spariscono dalla mappa e dalla lista pet come devono, invece di restare ai vecchi numeri.

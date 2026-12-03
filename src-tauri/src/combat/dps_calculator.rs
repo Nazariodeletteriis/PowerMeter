@@ -91,7 +91,9 @@ pub struct DpsCalculator {
     pub zone_reset: bool,
     all_targets_window_ms: i64,
     nickname_job_cache: HashMap<String, String>,
-    saved_boss_targets: HashSet<i32>,
+    /// Saved fights: target → its last hit when saved. A boss hit again after a pause of 10 s or more
+    /// (packets_20261202_162614 16:52: Talisra, 27 s off then the kill) is saved again under the same id.
+    saved_boss_targets: HashMap<i32, i64>,
     /// Targets behind the last get_dps, for the merged multi-target details.
     current_target_ids: HashSet<i32>,
 }
@@ -116,7 +118,7 @@ impl DpsCalculator {
             zone_reset: false,
             all_targets_window_ms: 120_000,
             nickname_job_cache: HashMap::new(),
-            saved_boss_targets: HashSet::new(),
+            saved_boss_targets: HashMap::new(),
             current_target_ids: HashSet::new(),
         }
     }
@@ -136,8 +138,8 @@ impl DpsCalculator {
 
     pub fn mark_all_targets_saved(&mut self) {
         let combat = self.data_storage.get_combat_snapshot_light();
-        for &tid in combat.keys() {
-            self.saved_boss_targets.insert(tid);
+        for (&tid, td) in &combat {
+            self.saved_boss_targets.insert(tid, td.last_damage_time);
         }
     }
 
@@ -760,11 +762,11 @@ impl DpsCalculator {
         let mut records = Vec::new();
 
         // Boss fights: one record per target, saved 10 s after the last hit.
-        let boss_target_ids: Vec<i32> = combat_data.keys()
-            .filter(|&&tid| {
-                !self.saved_boss_targets.contains(&tid) && self.target_kind(tid, &mob_data, &pvp_ids) == "boss"
+        let boss_target_ids: Vec<i32> = combat_data.iter()
+            .filter(|&(tid, td)| {
+                self.saved_boss_targets.get(tid) != Some(&td.last_damage_time) && self.target_kind(*tid, &mob_data, &pvp_ids) == "boss"
             })
-            .cloned()
+            .map(|(&tid, _)| tid)
             .collect();
 
         for target_id in boss_target_ids {
@@ -797,7 +799,7 @@ impl DpsCalculator {
                 &combat_data,
             ));
             if is_ended {
-                self.saved_boss_targets.insert(target_id);
+                self.saved_boss_targets.insert(target_id, target_data.last_damage_time);
             }
         }
 
@@ -814,7 +816,7 @@ impl DpsCalculator {
                 continue;
             };
             let start = first.first_damage_time;
-            if self.saved_boss_targets.contains(&first_id) {
+            if self.saved_boss_targets.contains_key(&first_id) {
                 continue;
             }
             let battle_time = active_time(session.values());
@@ -853,7 +855,7 @@ impl DpsCalculator {
                 records.push(record);
             }
             if is_ended {
-                self.saved_boss_targets.insert(first_id);
+                self.saved_boss_targets.insert(first_id, last);
             }
         }
 
@@ -2074,4 +2076,21 @@ mod mode_tests {
         assert!(dps.map[&ME].combat_power > 0);
         assert_eq!(dps.map[&ASTRAEVIA].combat_power, 0);
     }
+    #[test]
+    fn a_boss_hit_again_after_its_save_is_saved_whole() {
+        // packets_20261202_162614 16:52: Talisra hit 11 s, 27 s without a hit (saved as ended at 10 s), then
+        // killed in 28 s. The ended mark kept the kill out of the history: 2 M of its 20 M saved.
+        let (s, mut calc) = setup();
+        let t = now() - 60_000;
+        hit_at(&s, ME, BOSS, 1_000, t);
+        hit_at(&s, ME, BOSS, 1_000, t + 11_000);
+        let first = calc.snapshot_boss_fights();
+        assert_eq!(first.iter().filter(|r| r.target_id == BOSS).map(|r| r.total_damage).collect::<Vec<_>>(), vec![2_000]);
+        assert!(calc.snapshot_boss_fights().iter().all(|r| r.target_id != BOSS), "saved once while nothing changes");
+        hit_at(&s, ME, BOSS, 18_000, t + 38_000);
+        let again: Vec<_> = calc.snapshot_boss_fights().into_iter().filter(|r| r.target_id == BOSS).collect();
+        assert_eq!(again.len(), 1);
+        assert_eq!((again[0].id.clone(), again[0].total_damage), (first[0].id.clone(), 20_000), "same record, whole fight");
+    }
+
 }

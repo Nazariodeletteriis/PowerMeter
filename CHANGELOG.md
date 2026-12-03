@@ -4,6 +4,12 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.5.82
+
+- Fixed: Meter, Map and Cube Finder: with the meter open before the game, a large download on your PC could catch the meter instead of the game, leaving the meter empty and the map without your position until a restart. The meter now ignores web traffic and lets go of a connection that is not the game within 2 minutes.
+- Fixed: Widget counters (Daily Dungeon, Shugo keys, Nightmare, Odyle...): they load as soon as you enter the world again, instead of staying empty or old until each one changed.
+- Fixed: History: a boss fight with a pause of 10 seconds or more (out of reach, a wipe) is saved whole, not only the part before the pause.
+
 ## 0.5.81
 
 - Fixed: Map → Pets and the pet popup: with the meter started or restarted while already in game (no login, no zone change: inside a rift), your kills now count for your active character again: pets reaching MAX leave the map and the pet list as they should, instead of staying at old counts.

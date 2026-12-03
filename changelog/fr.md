@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.5.82
+
+- Corrigé : Meter, Carte et Cube Finder : avec le meter ouvert avant le jeu, un gros téléchargement sur le PC pouvait capter le meter à la place du jeu, laissant le meter vide et la carte sans ta position jusqu'au redémarrage. Le meter ignore désormais le trafic web et lâche en 2 minutes une connexion qui n'est pas le jeu.
+- Corrigé : Compteurs du widget (Daily Dungeon, clés Shugo, Nightmare, Odyle...) : ils se chargent de nouveau dès l'entrée dans le monde, au lieu de rester vides ou anciens jusqu'à ce que chacun change.
+- Corrigé : Historique : un combat de boss avec une pause de 10 secondes ou plus (hors de portée, un wipe) est enregistré en entier, pas seulement la partie avant la pause.
+
 ## 0.5.81
 
 - Corrigé : Carte → Familiers et popup des familiers : avec le meter lancé ou relancé alors que vous êtes déjà en jeu (sans connexion ni changement de zone : dans une faille), vos éliminations comptent de nouveau pour votre personnage actif : les familiers au MAX quittent la carte et la liste comme prévu, au lieu de rester à d'anciens chiffres.
