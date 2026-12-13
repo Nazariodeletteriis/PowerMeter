@@ -12,11 +12,10 @@ import "./pvpMod.css";
 
 const RELOAD = 60 * 60e3; // the archive can bring new rules while the app runs
 const RETRY = 60e3; // not downloaded yet or a failed read: retry in a minute, not in an hour
-const MAX_ROWS = 10;
 
 /**
  * Event timer window ("timers", powermeter.rs open_timer_window): the next window of each event of the Timer, events
- * starting together on one row, running ones first. Times only: notices and chime stay in widget/eventAlert.ts.
+ * starting together on one row, running ones first; every event listed (the list scrolls). Times only: notices and chime stay in widget/eventAlert.ts.
  */
 export function TimerWin() {
   const [settings, setSettings] = useState<Settings>({});
@@ -63,17 +62,21 @@ export function TimerWin() {
 
   // One row per start (upcoming) or per end (running, its countdown is to the end): the names sharing it, each once.
   const groups = new Map<string, { w: EventWindow; names: Set<string> }>();
+  // Rules sharing a name (Arena of Tactics morning/evening, Argo) give one row: the running or nearest one.
+  const byName = new Map<string, EventWindow>();
   for (const e of events ?? []) {
     const w = upcomingWindows(e, now, 1)[0];
-    if (!w) continue;
+    const best = byName.get(e.name);
+    if (w && (!best || (w.active && !best.active) || (w.active === best.active && w.start < best.start))) byName.set(e.name, w);
+  }
+  for (const [name, w] of byName) {
     const key = w.active ? `end ${w.end}` : `start ${w.start}`;
     const g = groups.get(key);
-    if (g) g.names.add(e.name);
-    else groups.set(key, { w, names: new Set([e.name]) });
+    if (g) g.names.add(name);
+    else groups.set(key, { w, names: new Set([name]) });
   }
   const rows = [...groups]
-    .sort(([, a], [, b]) => (a.w.active !== b.w.active ? (a.w.active ? -1 : 1) : a.w.active ? a.w.end - b.w.end : a.w.start - b.w.start))
-    .slice(0, MAX_ROWS);
+    .sort(([, a], [, b]) => (a.w.active !== b.w.active ? (a.w.active ? -1 : 1) : a.w.active ? a.w.end - b.w.end : a.w.start - b.w.start));
   const today = dayLabel(now, now, lang);
   const lockLabel = t(locked ? "pvp.unlock" : "world.map.lock");
 
