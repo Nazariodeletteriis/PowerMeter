@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { ArrowCounterClockwiseIcon, ArrowSquareOutIcon, FirstAidIcon, FlagIcon, FloppyDiskIcon, ShieldWarningIcon, SwordIcon, TargetIcon, XIcon } from "@phosphor-icons/react";
+import { addAttempt, goalKey, personalBest, reached, readTrainingStore, series as trainingSeries, TRAINING_V, type Goal, type TrainingStore } from "../training";
 import { EmptyState, fmt } from "../ui";
 import { Av, Chart, classColor, clock, pc, path, rank } from "./combat/parts";
 import { Modal } from "./system/Modal";
@@ -366,11 +367,22 @@ function trainee(d?: Dps) {
 
 /** Seconds of the countdown before the trainer starts measuring. */
 const COUNTDOWN = 3;
+/** Time goals on offer, in seconds. */
+const GOAL_TIMES = [60, 180, 300];
+/** Damage goal proposed the first time Damage is picked. */
+const DEFAULT_DMG_GOAL = 10_000_000;
+/** Series rows visible before the list scrolls. */
+const SERIES_ROWS = 5;
+const SERIES_ROW_H = 24;
+
+type Measure = { dmg: number; dps: number; ms: number };
 
 /**
  * Trainer: a 3-2-1 countdown, then the meter starts from zero on training dummies only and shows the local
  * player's numbers. Stop freezes them, Restart runs the countdown and the reset again; closing puts the meter
  * back in the mode it was in (nothing changes when it closes during the countdown).
+ * With a time or damage goal the attempt stops by itself at the goal; only attempts that reach it (or, on Free,
+ * any stopped one) are saved in the "training" store, with the personal best and this opening's series.
  */
 function Trainer({
   t,
@@ -396,11 +408,28 @@ function Trainer({
   const [n, setN] = useState(COUNTDOWN);
   // Values are read only once the reset is done: before it the meter still holds the previous fight.
   const [ready, setReady] = useState(false);
-  const [frozen, setFrozen] = useState<{ dmg: number; dps: number; ms: number }>();
+  const [frozen, setFrozen] = useState<Measure>();
+  const [best, setBest] = useState(false);
+  // undefined while loading. Written back only when the saved file is readable and ours (like useRuns).
+  const [store, setStore] = useState<TrainingStore>();
+  const writable = useRef(false);
+  // Damage goal being typed; committed on blur or Enter so each digit does not restart the attempt.
+  const [draft, setDraft] = useState<string>();
+  const [opened] = useState(Date.now);
+  // The reset empties the meter until the first hit: keep the last character seen for the record and the series.
+  const [id, setId] = useState<{ who: string; job: string }>();
   // Mount-time values for the timers and the unmount cleanup (props change every dps-update).
   const first = useRef({ prevMode, onReset, onError });
   const started = useRef(false);
 
+  useEffect(() => {
+    invoke<string | null>("pm_store_read", { name: "training" })
+      .then(readTrainingStore, () => null)
+      .then((s) => {
+        writable.current = s !== null;
+        setStore(s ?? { v: TRAINING_V, goal: { kind: "free" }, attempts: [] });
+      });
+  }, []);
   useEffect(() => {
     if (!n) return;
     const id = setTimeout(() => {
@@ -424,8 +453,57 @@ function Trainer({
     },
     [],
   );
+  const who = me?.nickname;
+  const job = me?.job;
+  useEffect(() => {
+    if (who && job) setId({ who, job });
+  }, [who, job]);
 
-  const cur = frozen ?? (ready && me && me.amount > 0 ? { dmg: me.amount, dps: me.dps, ms: battleTime } : undefined);
+  const goal: Goal = store?.goal ?? { kind: "free" };
+  const key = goalKey(goal);
+  const live = ready && me && me.amount > 0 ? { dmg: me.amount, dps: me.dps, ms: battleTime } : undefined;
+  const cur = frozen ?? live;
+  const commit = (next: TrainingStore) => {
+    setStore(next);
+    if (writable.current) invoke("pm_store_write", { name: "training", text: JSON.stringify(next) }).catch(onError);
+  };
+  // Stop and the goal both end here. On a time or damage goal an attempt stopped short is not saved.
+  const finish = (m: Measure) => {
+    setFrozen(m);
+    // `me` is there whenever a measure is (the engine may not know the name yet: then nothing to file it under).
+    if (!store || !me?.nickname || m.dmg <= 0 || (goal.kind !== "free" && !reached(goal, m))) return;
+    const r = addAttempt(store, { at: Date.now(), who: me.nickname, job: me.job, goal: key, dmg: m.dmg, dps: m.dps, ms: m.ms, target });
+    setBest(r.best);
+    commit(r.store);
+  };
+  const atGoal = !frozen && !!live && reached(goal, live);
+  useEffect(() => {
+    if (atGoal) finish(live!);
+    // Fires once, when the goal is reached; finish reads this render's values.
+  }, [atGoal]);
+  const restart = () => {
+    setFrozen(undefined);
+    setBest(false);
+    setReady(false);
+    setN(COUNTDOWN);
+  };
+  const pick = (g: Goal) => {
+    if (!store || goalKey(g) === key) return;
+    commit({ ...store, goal: g });
+    restart();
+  };
+  const commitDraft = () => {
+    const amount = Number(draft);
+    setDraft(undefined);
+    if (amount > 0) pick({ kind: "dmg", amount });
+  };
+
+  // Damage brings back the last damage goal attempted, so its record shows again after a look at another goal.
+  const lastDmg = Number(store?.attempts.filter((a) => a.goal[0] === "d").pop()?.goal.slice(1)) || DEFAULT_DMG_GOAL;
+  const record = store && id ? personalBest(store, id.who, id.job, key) : undefined;
+  const runs = store && id ? trainingSeries(store, id.who, id.job, key, opened) : [];
+  const top = runs.reduce((b, r) => Math.max(b, r.dps), 0);
+  const short = frozen && goal.kind !== "free" && !reached(goal, frozen);
   const stat = (label: string, value: string) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <span style={{ fontSize: 11, color: "var(--pm-t3)" }}>{label}</span>
@@ -437,7 +515,7 @@ function Trainer({
 
   return (
     <Modal
-      width={360}
+      width={380}
       onClose={onClose}
       title={(id) => (
         <div style={{ display: "flex", alignItems: "center" }}>
@@ -450,6 +528,34 @@ function Trainer({
         </div>
       )}
     >
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <span style={{ fontSize: 12, color: "var(--pm-t2)" }}>{t("combat.trainerGoal")}</span>
+        <div className="cbSeg" role="group" aria-label={t("combat.trainerGoal")}>
+          <button type="button" disabled={!store} aria-pressed={goal.kind === "free"} onClick={() => pick({ kind: "free" })}>
+            {t("combat.trainerFree")}
+          </button>
+          {GOAL_TIMES.map((sec) => (
+            <button key={sec} type="button" className="mono" disabled={!store} aria-pressed={goal.kind === "time" && goal.sec === sec} onClick={() => pick({ kind: "time", sec })}>
+              {clock(sec)}
+            </button>
+          ))}
+          <button type="button" disabled={!store} aria-pressed={goal.kind === "dmg"} onClick={() => pick({ kind: "dmg", amount: lastDmg })}>
+            {t("combat.trainerDmg")}
+          </button>
+        </div>
+      </div>
+      {goal.kind === "dmg" && (
+        <input
+          className="input sm mono"
+          inputMode="numeric"
+          autoComplete="off"
+          aria-label={t("combat.trainerDmgGoal")}
+          value={draft === undefined ? fmt(goal.amount, lang) : draft && fmt(Number(draft), lang)}
+          onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 15))}
+          onBlur={commitDraft}
+          onKeyDown={(e) => e.key === "Enter" && commitDraft()}
+        />
+      )}
       {n > 0 ? (
         <div aria-live="polite" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "12px 0 8px" }}>
           {/* Keyed: each number mounts and plays its entrance once. */}
@@ -460,11 +566,27 @@ function Trainer({
         </div>
       ) : (
         <>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-            <span className="mono" style={{ fontSize: 40, lineHeight: 1.1 }}>
-              {cur ? fmt(cur.dps, lang) : "—"}
-            </span>
-            <span style={{ fontSize: 12, color: "var(--pm-t3)" }}>DPS</span>
+          <div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+              <span className="mono" style={{ fontSize: 40, lineHeight: 1.1 }}>
+                {cur ? fmt(cur.dps, lang) : "—"}
+              </span>
+              <span style={{ fontSize: 12, color: "var(--pm-t3)" }}>DPS</span>
+              {/* Mounted before the badge shows, so the new record is announced. */}
+              <span aria-live="polite" style={{ marginLeft: "auto", alignSelf: "center" }}>
+                {best && (
+                  <span className="badge" style={{ borderColor: "color-mix(in srgb, var(--pm-red) 53%, transparent)", color: "var(--pm-redt)" }}>
+                    {t("combat.trainerNewRecord")}
+                  </span>
+                )}
+              </span>
+            </div>
+            {/* Unknown until the character is seen: no claim about its record before that. */}
+            {id && (
+              <div style={{ fontSize: 12, color: "var(--pm-t3)" }}>
+                {record ? t("combat.trainerRecord", { dps: fmt(record.dps, lang), time: clock(record.ms / 1000) }) : t("combat.trainerNoRecord")}
+              </div>
+            )}
           </div>
           {cur ? (
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -474,18 +596,47 @@ function Trainer({
           ) : (
             <div style={{ fontSize: 12, color: "var(--pm-t2)" }}>{t("combat.trainerHit")}</div>
           )}
-          {cur && target && <div style={{ fontSize: 12, color: "var(--pm-t3)" }}>{target}</div>}
+          {/* One line either way, so the modal still fits 600 px with the series full. */}
+          {short ? (
+            <div style={{ fontSize: 12, color: "var(--pm-t2)" }}>{t("combat.trainerShort")}</div>
+          ) : (
+            cur && target && <div style={{ fontSize: 12, color: "var(--pm-t3)" }}>{target}</div>
+          )}
+          {runs.length > 0 && (
+            <div>
+              <div className="kicker" style={{ marginBottom: 4 }}>
+                {t("combat.trainerSeries")}
+              </div>
+              <ol style={{ listStyle: "none", margin: 0, padding: 0, maxHeight: SERIES_ROWS * SERIES_ROW_H, overflowY: "auto" }}>
+                {/* Newest first: the attempt just made is always in view. */}
+                {[...runs].reverse().map((r, i) => (
+                  <li
+                    key={r.at}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "32px minmax(0,1fr) 56px",
+                      gap: 8,
+                      alignItems: "center",
+                      height: SERIES_ROW_H,
+                      padding: "0 8px",
+                      borderRadius: 4,
+                      fontSize: 12,
+                      background: r.dps === top && runs.length > 1 ? "var(--pm-tint)" : "transparent",
+                      color: r.dps === top ? "var(--pm-t1)" : "var(--pm-t2)",
+                    }}
+                  >
+                    <span className="mono" style={{ color: "var(--pm-t3)" }}>
+                      {runs.length - i}
+                    </span>
+                    <span className="num">{fmt(r.dps, lang)}</span>
+                    <span className="num">{clock(r.ms / 1000)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-            <button
-              type="button"
-              className="btn"
-              style={{ height: 30 }}
-              onClick={() => {
-                setFrozen(undefined);
-                setReady(false);
-                setN(COUNTDOWN);
-              }}
-            >
+            <button type="button" className="btn" style={{ height: 30 }} onClick={restart}>
               {t("combat.trainerRestart")}
             </button>
             {frozen ? (
@@ -493,7 +644,7 @@ function Trainer({
                 {t("window.close")}
               </button>
             ) : (
-              <button type="button" className="btn fill" style={{ height: 30 }} disabled={!cur} onClick={() => setFrozen(cur)}>
+              <button type="button" className="btn fill" style={{ height: 30 }} disabled={!cur} onClick={() => finish(cur!)}>
                 {t("combat.stop")}
               </button>
             )}
