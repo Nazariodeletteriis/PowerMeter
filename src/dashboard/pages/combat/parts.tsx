@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { art, CLASSES } from "../../ui";
 import { findSkill, type GameSkill } from "../../skills";
 import { gd } from "../world/db";
+import { assignRuns, readRunStore, RUNS_V, type Run as RunOf, type RunStore } from "../../runs";
 import "./combat.css";
 
 // ---------- formatting (prototype pc) ----------
@@ -171,34 +172,25 @@ export const getFights = () => invoke<FightSummary[]>("get_fight_history");
 /** Boss-mode fight; records saved before modes existed have no mode (boss, or train if isTrain). */
 export const isBoss = (f: FightSummary) => (f.mode ? f.mode === "boss" : !f.isTrain);
 
-/** Boss fights of one dungeon (by name, all difficulties) with at most RUN_GAP between one and the next, oldest first. */
-export type Run = { key: string; dungeon: string; fights: FightSummary[]; /** bossName → boss_index */ bosses: Record<string, number> };
-const RUN_GAP = 60 * 60e3;
+export type Run = RunOf<FightSummary>;
 
-/** Fight id → its dungeon run, from the game data's dungeon bosses (by monster id, else by name). Empty without game data. */
+/** Fight id → its dungeon run (runs.ts), saved in the "runs" store as runs form. Empty without game data. */
 export function useRuns(fights: FightSummary[]) {
   const [db, setDb] = useState<Awaited<ReturnType<typeof gd.dungeons>>>();
+  // undefined while loading; null when the saved file cannot be used (then nothing is saved over it).
+  const [saved, setSaved] = useState<RunStore | null>();
   useEffect(() => {
     gd.dungeons().then(setDb, () => {});
+    invoke<string | null>("pm_store_read", { name: "runs" }).then((text) => setSaved(readRunStore(text)), () => setSaved(null));
   }, []);
-  const runs = new Map<string, Run>();
-  if (!db) return runs;
-  const names = new Map(db.dungeons.map((d) => [d.dungeon_id, d.name]));
-  let cur: Run | undefined;
-  let end = 0;
-  for (const f of [...fights].reverse()) {
-    if (!isBoss(f)) continue;
-    const b = db.bosses.find((x) => x.monster_id === String(f.mobCode)) ?? db.bosses.find((x) => !x.monster_id && x.name === f.bossName);
-    const dungeon = b && names.get(b.dungeon_id);
-    if (!b || !dungeon) continue;
-    // Fights outside dungeons (trash PVE sessions, field bosses) in between do not break a run.
-    if (!cur || cur.dungeon !== dungeon || f.startTimeMs - end > RUN_GAP) cur = { key: f.id, dungeon, fights: [], bosses: {} };
-    cur.fights.push(f);
-    cur.bosses[f.bossName] = b.boss_index;
-    end = f.startTimeMs + f.durationMs;
-    runs.set(f.id, cur);
-  }
-  return runs;
+  // An empty list is the history still loading: assigning it would drop every saved run.
+  const res = db && saved !== undefined && fights.length ? assignRuns(fights, db, saved ?? { v: RUNS_V, runs: [] }) : undefined;
+  const save = saved && res?.changed ? JSON.stringify(res.store) : "";
+  useEffect(() => {
+    if (!save) return;
+    invoke("pm_store_write", { name: "runs", text: save }).then(() => setSaved(JSON.parse(save)), () => {});
+  }, [save]);
+  return res?.byFight ?? new Map<string, Run>();
 }
 
 /** Full record of fight `id`; undefined while it loads. */

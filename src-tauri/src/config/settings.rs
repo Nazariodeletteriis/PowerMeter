@@ -81,7 +81,7 @@ impl Settings {
         }
         let data = self.values.read();
         if let Ok(json) = serde_json::to_string_pretty(&*data) {
-            let _ = std::fs::write(&self.file_path, json);
+            let _ = crate::history::store::write_atomic(&self.file_path, json.as_bytes());
         }
     }
 

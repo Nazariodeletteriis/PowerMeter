@@ -2012,6 +2012,8 @@ pub fn run() {
             load_fight,
             delete_fight,
             export_fight_json,
+            history::store::pm_store_read,
+            history::store::pm_store_write,
             get_settings,
             update_settings,
             get_ping,
