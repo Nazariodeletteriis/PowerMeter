@@ -68,13 +68,20 @@ export function regionResets(events: GameEvent[], region?: string): GameEvent[] 
 }
 
 // Rules that follow the servers' return after the Wednesday maintenance: the week's windows move as much as the servers
-// came back later (earlier) than USUAL_RETURN after the weekly reset. TO CONFIRM (Nazario): the list and the usual return.
+// came back later (earlier) than usual (usualReturn). The Abyss events (Nazario, 2026-12-13).
 const ANCHORED = new Set([
   "watcher-kaira", "guardian-lord-nahma", "executor-tamasa", "executor-argo", "executor-kaira", "artifact-siege",
   "argo-spirit-king-morning", "argo-spirit-king-evening",
 ]);
-/** Usual time from the weekly reset to the servers' return: the times of the rules assume it. */
-export const USUAL_RETURN = 90 * MIN;
+/**
+ * When the servers usually come back after the weekly reset `reset`: 10:30 server time that day (Nazario, 2026-12-13),
+ * all year (09:30 UTC in winter, 08:30 UTC in summer). Server time: Europe/Berlin for EU, New York for NA.
+ */
+export function usualReturn(reset: number, region?: string) {
+  const zone = region === "us-na" ? "America/New_York" : "Europe/Berlin";
+  const d = parts(reset, zone);
+  return instantAt(d.year, d.month, d.day, 10, 30, zone);
+}
 
 /**
  * The rules as the timers use them: resets on the region's clock (regionResets), the anchored rules moved week by week
@@ -86,9 +93,10 @@ export function timerRules(events: GameEvent[], region?: string, online: ServerO
     .filter((o) => o.region === code)
     .map((o) => {
       const from = lastWeeklyReset(new Date(o.onlineAt), region).getTime();
-      return { from, to: nextWeeklyReset(new Date(from), region).getTime(), ms: o.onlineAt - from - USUAL_RETURN };
+      return { from, to: nextWeeklyReset(new Date(from), region).getTime(), ms: o.onlineAt - usualReturn(from, region), back: o.onlineAt - from };
     })
-    .filter((s) => s.ms !== 0 && s.ms + USUAL_RETURN <= DAY); // a return over a day after the reset is a typo
+    .filter((s) => s.ms !== 0 && s.back <= DAY) // a return over a day after the reset is a typo
+    .map(({ back: _, ...s }) => s);
   return regionResets(events, region).map((e) => (shifts.length && ANCHORED.has(e.event_id) ? { ...e, shifts } : e));
 }
 

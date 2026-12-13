@@ -3,7 +3,7 @@ import type { T } from "./i18n";
 import { useEntitlement } from "./entitlement";
 import { callAdmin, Confirm } from "./pages/admin/lib";
 import { lastWeeklyReset } from "./pages/organizer/resets";
-import { serverOnline, USUAL_RETURN, type ServerOnline } from "./pages/organizer/schedule";
+import { serverOnline, usualReturn, type ServerOnline } from "./pages/organizer/schedule";
 import "./pages/admin/admin.css";
 
 const DAY = 86_400_000;
@@ -37,8 +37,8 @@ export function ServerOnlinePrompt({ t, region }: { t: T; region?: string }) {
   const answered = online?.some((o) => o.region === code && o.onlineAt >= reset);
   const ask = admin && online && !answered && !closed && now - reset < DAY;
   useEffect(() => {
-    if (ask) setValue(localInput(reset + USUAL_RETURN));
-  }, [ask, reset]);
+    if (ask) setValue(localInput(usualReturn(reset, region)));
+  }, [ask, reset, region]);
   if (!ask) return null;
 
   const at = new Date(value).getTime();

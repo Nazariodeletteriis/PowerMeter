@@ -366,7 +366,7 @@ test("reset rows follow the region's reset clock, as the Home timers (4.4)", () 
   assert.equal(upcomingWindows(naD, at("2026-12-14T00:00:00Z"), 1)[0].start, at("2026-12-14T14:00:00Z"));
 });
 
-// 4.6: the servers' return after the Wednesday maintenance moves that week's boss windows (usual: reset 08:00 UTC + 1:30).
+// 4.6: the servers' return after the Wednesday maintenance moves that week's boss windows (usual: 10:30 server time).
 const argo: GameEvent = {
   ...rule("argo-spirit-king-morning", { kind: "daysAtTime", weekdays: [0, 1, 2, 3, 4, 5, 6], hour: 10, minute: 30 }, 30),
   name: "Argo", timezone: "Europe/Berlin",
@@ -427,4 +427,13 @@ test("a moved window never leaves its week, and a later week's window is not ski
   // the new week's 08:30 (no anchor yet) follows.
   const [prev] = timerRules([hourly], "global-eu", back("2026-12-09T11:00:00Z"));
   assert.deepEqual(upcomingWindows(prev, at("2026-12-16T06:00:00Z"), 2).map((w) => w.start), [at("2026-12-16T07:00:00Z"), at("2026-12-16T08:30:00Z")]);
+});
+
+test("the usual return is 10:30 server time all year: 09:30 UTC in winter, 08:30 UTC in summer", () => {
+  const [w] = timerRules([argo], "global-eu", back("2026-07-15T08:30:00Z")); // summer: on time
+  assert.equal(w.shifts, undefined);
+  const [late] = timerRules([argo], "global-eu", back("2026-07-15T08:50:00Z"));
+  assert.equal(upcomingWindows(late, at("2026-07-15T08:00:00Z"), 1)[0].start, at("2026-07-15T08:50:00Z"));
+  const [winter] = timerRules([argo], "global-eu", back("2026-12-16T09:30:00Z"));
+  assert.equal(winter.shifts, undefined);
 });
