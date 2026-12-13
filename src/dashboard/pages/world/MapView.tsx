@@ -14,6 +14,8 @@ const MARKER_MIN = 0.45; // marker size when zoomed out, as a share of full size
 // minimap shows ~360 m around you.
 export const NEAR_SCALE = 1;
 export const MAX_ZOOM = MAX_SCALE;
+/** `reach`: screen pixels kept free past the farthest point, so its marker shows whole. */
+const REACH_PAD = 16;
 
 export const MAPS = DATA.maps;
 export const MAP_TYPES = DATA.types;
@@ -30,7 +32,9 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  * them at screen size); `children` float over the viewport (panels, credits).
  * Opens on the whole map, or on `focus`. Only the tiles that have been in view load. `center` (map pixels) keeps
  * that point in the middle, moving with it, zoomed in to `near` (NEAR_SCALE; the minimap's Zoom option) unless you are closer; a drag, the wheel or the
- * zoom-out button calls `onPan`. `zoomButtons`: false leaves zoom to the wheel (the minimap).
+ * zoom-out button calls `onPan` (`zoom`: true for the wheel). `reach` (map pixels): the zoom keeps that far around
+ * `center` in view, `near` at the closest (Cube Finder's autozoom). `onStep`: the zoom in half-octave steps
+ * (2^(n/2), never above the real one), told only when the step changes. `zoomButtons`: false leaves zoom to the wheel (the minimap).
  */
 export function MapView({
   t,
@@ -42,6 +46,8 @@ export function MapView({
   onPan,
   zoomButtons = true,
   near = NEAR_SCALE,
+  reach,
+  onStep,
   children,
 }: {
   t: T;
@@ -50,9 +56,11 @@ export function MapView({
   world?: ReactNode;
   focus?: MapFocus;
   center?: [number, number];
-  onPan?: () => void;
+  onPan?: (zoom?: boolean) => void;
   zoomButtons?: boolean;
   near?: number;
+  reach?: number;
+  onStep?: (step: number) => void;
   children?: ReactNode;
 }) {
   const [view, setView] = useState<View>({ x: 0, y: 0, s: 0.1 });
@@ -83,6 +91,10 @@ export function MapView({
   centering.current = center;
   const nearing = useRef(near);
   nearing.current = near;
+  const reaching = useRef(reach);
+  reaching.current = reach;
+  // The zoom that keeps `r` map pixels around the center in view (size.current and fit.current set).
+  const zoomFor = (r: number) => clamp((Math.min(size.current.w, size.current.h) / 2 - REACH_PAD) / r, fit.current, Math.max(fit.current, nearing.current));
   const frame = () => {
     const r = box.current!.getBoundingClientRect();
     size.current = { w: r.width, h: r.height };
@@ -90,7 +102,10 @@ export function MapView({
     fit.current = s;
     const f = framing.current?.box;
     const c = centering.current;
-    if (!f && c) return setView(place({ s: nearing.current, x: r.width / 2 - c[0] * nearing.current, y: r.height / 2 - c[1] * nearing.current }));
+    if (!f && c) {
+      const cs = reaching.current ? zoomFor(reaching.current) : nearing.current;
+      return setView(place({ s: cs, x: r.width / 2 - c[0] * cs, y: r.height / 2 - c[1] * cs }));
+    }
     if (!f) return setView({ s, x: (r.width - w * s) / 2, y: (r.height - h * s) / 2 });
     const pad = 120 / MAX_SCALE; // keeps lone spots from zooming in all the way
     const fs = clamp(Math.min(r.width / (f[2] - f[0] + 2 * pad), r.height / (f[3] - f[1] + 2 * pad)), s, MAX_SCALE / 2);
@@ -123,16 +138,16 @@ export function MapView({
   useLayoutEffect(() => {
     if (!center || !size.current.w) return;
     setView((v) => {
-      const s = Math.max(v.s, near);
+      const s = reach ? zoomFor(reach) : Math.max(v.s, near);
       return place({ s, x: size.current.w / 2 - center[0] * s, y: size.current.h / 2 - center[1] * s });
     });
   }, [center?.[0], center?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The zoom picked for following: taken at once, closer or further, still on you.
+  // The zoom picked for following (or its reach): taken at once, closer or further, still on you.
   useLayoutEffect(() => {
     if (!center || !size.current.w) return;
-    const s = Math.max(near, fit.current);
+    const s = reach ? zoomFor(reach) : Math.max(near, fit.current);
     setView(place({ s, x: size.current.w / 2 - center[0] * s, y: size.current.h / 2 - center[1] * s }));
-  }, [near]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [near, reach]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // React's onWheel is passive: preventDefault needs a native listener.
   const panned = useRef(onPan);
@@ -143,7 +158,7 @@ export function MapView({
       if ((e.target as HTMLElement).closest(".wPanel, .wPetPanel, .mmPop")) return; // the panels scroll
       e.preventDefault();
       const r = el.getBoundingClientRect();
-      panned.current?.();
+      panned.current?.(true);
       setView((v) => zoomAt(v, Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top));
     };
     el.addEventListener("wheel", wheel, { passive: false });
@@ -181,6 +196,10 @@ export function MapView({
   // while the map scales under them.
   const k = clamp(view.s * 2, MARKER_MIN, 1) / view.s;
   const pad = (n: number) => String(n).padStart(2, "0");
+  const step = 2 ** (Math.floor(Math.log2(view.s) * 2) / 2);
+  const stepped = useRef(onStep);
+  stepped.current = onStep;
+  useEffect(() => stepped.current?.(step), [step]);
 
   // Tiles in view join the ones already loaded (kept, so panning back doesn't reload them).
   if (seen.current.map !== map.id) seen.current = { map: map.id, tiles: new Set() };

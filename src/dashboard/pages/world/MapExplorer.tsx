@@ -27,7 +27,7 @@ import { PetGrid } from "../characters/pets";
 import { CAPTURED_PETS_KEY, PETS_KEY, readPets } from "../characters/shared";
 import { gd, useGd, useIcons } from "./db";
 import { MAP_TYPES, MAPS, MAX_ZOOM, MapView, NEAR_SCALE, type MapData, type MapFocus } from "./MapView";
-import { GAME_MAPS, toPixel } from "./cubes";
+import { clusters, GAME_MAPS, nearCubes, toPixel } from "./cubes";
 import CUBE_SPOTS from "../../../data/map/cubes.json";
 import { AllNone, MiniChrome, type GatherGroup, type LayerRow } from "./Minimap";
 import { CubeCompass } from "./CubeGuide";
@@ -52,6 +52,23 @@ const FOLLOW_ZOOM_MIN = 0.2;
 const MENU_POLL_MS = 250;
 /** Cube Finder (its widget, opened from the menu): the map's own layers and minimap settings, under pm.cubes.*, opening on these only. */
 const CUBE_LAYERS = new Set(["hiddenCube", "teleport", "village"]);
+/**
+ * Cube Finder's autozoom while it follows you: the zoom widens to keep the cube spots within this many metres of you in
+ * view (all of the radius when none is in it), never closer than the Zoom option (so 100 m on a 380 px window is the
+ * zoom it had before), in REACH_STEP_M steps so it doesn't breathe with every position. The wheel stops it until
+ * Follow is pressed again or a radius is picked.
+ */
+const RADIUS_KEY = "pm.cubes.radius";
+const RADII = [100, 200, 400];
+const REACH_STEP_M = 25;
+/**
+ * Dense markers of these layers merge into one with their count below CLUSTER_UNTIL zoom, when closer than CLUSTER_PX
+ * on screen (at the zoom step: up to 1.4× that); the rest always stand alone. A click frames the group: frame() never
+ * zooms a focus past MAX_SCALE / 2 (0.75, step 0.71), so groups must be gone by then or a click could not open them.
+ */
+const CLUSTERED = new Set(["hiddenCube", "monolithMaterial"]);
+const CLUSTER_PX = 32;
+const CLUSTER_UNTIL = 0.5;
 /** A drag or a zoom by hand on the minimap holds the follow this long; the next position after it brings you back. */
 const FOLLOW_PAUSE_MS = 10_000;
 /** Your dot asks for the position this often: a new one shows at once (each glides there, world.css .wYou). */
@@ -264,6 +281,7 @@ export function MapExplorer({
   const [mapId, setMapId] = useState(MAPS[0].id);
   const map = MAPS.find((m) => m.id === mapId)!;
   const markers = useMemo(() => markersOf(map), [map]);
+  const spots = useMemo(() => markers.filter((m) => m.type === "hiddenCube"), [markers]);
   const [hidden, setHidden] = useStored<Record<string, boolean>>(
     own(HIDDEN_KEY),
     cubes ? Object.fromEntries([...Object.keys(LAYERS), "pet"].filter((id) => !CUBE_LAYERS.has(id)).map((id) => [id, true])) : {},
@@ -275,6 +293,9 @@ export function MapExplorer({
   const [followMe, setFollowMe] = useStored<boolean>(own(FOLLOW_KEY), true);
   const [hideInMenus, setHideInMenus] = useStored<boolean>(own(HIDE_IN_MENUS_KEY), true);
   const [followZoom, setFollowZoom] = useStored<number>(own(FOLLOW_ZOOM_KEY), NEAR_SCALE);
+  const [radius, setRadius] = useStored<number>(RADIUS_KEY, 100);
+  const [autoZoom, setAutoZoom] = useState(true);
+  const [step, setStep] = useState(0.1); // MapView's first view, before it frames
   const [away, setAway] = useState(false);
   const [me, setMe] = useState<[number, number]>();
   const [pausedUntil, setPausedUntil] = useState(0);
@@ -402,6 +423,10 @@ export function MapExplorer({
   const shown = markers.filter(
     (m) => !hidden[m.type] && (!query || `${title(m)} ${m.region} ${t(`world.layer.${m.type}`)}`.toLowerCase().includes(query)),
   );
+  // Recounted when the zoom steps or the markers change, not while panning (this doesn't re-render then).
+  const foundSet = new Set(found);
+  const groups =
+    step <= CLUSTER_UNTIL ? clusters(shown, CLUSTER_PX / step, (m) => (CLUSTERED.has(m.type) ? `${m.type}|${foundSet.has(m.id)}` : undefined)) : shown.map((m) => [m]);
   const monoliths = markers.filter((m) => m.type === "monolithMaterial");
   const monolithsFound = monoliths.filter((m) => found.includes(m.id)).length;
 
@@ -495,6 +520,21 @@ export function MapExplorer({
   const fullLabel = t(full ? "world.map.exitFullscreen" : "world.map.fullscreen");
   const compact = mini && !full;
   const following = !!compact && followMe && Date.now() >= pausedUntil;
+  // Cube Finder's autozoom: map pixels from you to the farthest spot within the radius.
+  const half = HALF[map.id];
+  let reach: number | undefined;
+  if (cubes && autoZoom && following && me && half) {
+    const pos = [(me[0] / w) * 2 * half - half, (me[1] / h) * 2 * half - half];
+    const far = nearCubes(spots, pos, half, w, h, new Set(), radius, Infinity).filter((g) => g.metres <= radius).pop()?.metres ?? radius;
+    reach = (Math.max(1, Math.ceil(far / REACH_STEP_M)) * REACH_STEP_M * 100 * w) / (2 * half);
+  }
+  const zoomFrom = (p: { x: number; y: number }[]) => {
+    if (compact) setPausedUntil(Date.now() + FOLLOW_PAUSE_MS);
+    setMarker(null);
+    const xs = p.map((m) => m.x);
+    const ys = p.map((m) => m.y);
+    setFocus({ key: `group|${Date.now()}`, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+  };
   const pickZone = (id: string) => {
     setMapId(id);
     setMarker(null);
@@ -524,9 +564,18 @@ export function MapExplorer({
         map={map}
         focus={focus}
         center={following ? me : undefined}
-        onPan={compact ? () => setPausedUntil(Date.now() + FOLLOW_PAUSE_MS) : undefined}
+        onPan={
+          compact
+            ? (zoom) => {
+                setPausedUntil(Date.now() + FOLLOW_PAUSE_MS);
+                if (zoom) setAutoZoom(false);
+              }
+            : undefined
+        }
         zoomButtons={!compact}
         near={compact ? followZoom : undefined}
+        reach={reach}
+        onStep={setStep}
         onBareClick={() => setMarker(null)}
         world={
           <>
@@ -548,8 +597,26 @@ export function MapExplorer({
                 const key = points.resources[gather[i]][0];
                 return gathered.has(key) ? <img key={i} className="wGather" src={gatherIcon(key)} alt="" style={{ left: gather[i + 1], top: gather[i + 2] }} /> : null;
               })}
-            {shown.map((m) => {
+            {groups.map((g) => {
+              const m = g[0];
               const [Ic, c] = LAYERS[m.type];
+              if (g.length > 1) {
+                const name = t("world.map.cluster", { n: g.length, layer: t(`world.layer.${m.type}`) });
+                return (
+                  <button
+                    key={`group${m.id}`}
+                    type="button"
+                    className="wMarker wCluster"
+                    data-found={foundSet.has(m.id) || undefined}
+                    title={name}
+                    aria-label={name}
+                    style={{ left: g.reduce((a, p) => a + p.x, 0) / g.length, top: g.reduce((a, p) => a + p.y, 0) / g.length, "--c": c } as CSSProperties}
+                    onClick={() => zoomFrom(g)}
+                  >
+                    {g.length}
+                  </button>
+                );
+              }
               const name = title(m);
               return (
                 <button
@@ -646,13 +713,36 @@ export function MapExplorer({
                     },
                   },
                 ]}
+                options={
+                  cubes && (
+                    <label className="mmSlider" title={t("world.map.radiusHint")}>
+                      <span>{t("world.map.radius")}</span>
+                      <select
+                        value={radius}
+                        onChange={(e) => {
+                          setRadius(Number(e.target.value));
+                          setAutoZoom(true);
+                          setPausedUntil(0);
+                        }}
+                      >
+                        {RADII.map((r) => (
+                          <option key={r} value={r}>
+                            {new Intl.NumberFormat(document.documentElement.lang || "en", { style: "unit", unit: "meter" }).format(r)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )
+                }
                 pets={panel}
                 setPets={setPanel}
                 onFullscreen={() => setFullscreen(true)}
-                follow={following}
+                // Cube Finder: following at a zoom set by hand shows off, so one press brings the autozoom back.
+                follow={following && (!cubes || autoZoom)}
                 setFollow={(on) => {
                   setPausedUntil(0);
                   setFollowMe(on);
+                  if (on) setAutoZoom(true);
                 }}
                 rail={next}
                 hideInMenus={hideInMenus}

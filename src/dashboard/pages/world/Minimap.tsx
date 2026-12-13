@@ -100,7 +100,7 @@ export type Opacity = { label: string; hint?: string; value: number; min: number
 /**
  * The minimap's controls over the map: the icon column on the right (close, move, filter, pets, follow, full screen,
  * options, then `rail`: the hidden cube compass's Next cube), zoom on the wheel only. The filter holds the two
- * dropdowns, Gathering and Layers; the options the lock, hiding in game menus and the opacities (map, icons, compass).
+ * dropdowns, Gathering and Layers; the options the lock, hiding in game menus, the opacities (map, icons, compass) and `options` (Cube Finder's radius).
  * The zone is its own button, bottom right, always in sight; `lost` (the game's map unknown) asks you to pick it there.
  * Locked, the window can't be moved; its controls keep working. `label`: the window's, for its lock (powermeter.rs LOCKS).
  */
@@ -117,6 +117,7 @@ export function MiniChrome({
   gather,
   setGather,
   opacities,
+  options,
   pets,
   setPets,
   onFullscreen,
@@ -138,6 +139,7 @@ export function MiniChrome({
   gather: GatherGroup[];
   setGather: (rows: LayerRow[], on: boolean) => void;
   opacities: Opacity[];
+  options?: ReactNode;
   pets: boolean;
   setPets: (on: boolean) => void;
   onFullscreen: () => void;
@@ -281,6 +283,7 @@ export function MiniChrome({
             <span className="mmRowName">{t("world.map.hideInMenus")}</span>
           </label>
           {opacities.map(slider)}
+          {options}
         </div>
       )}
 

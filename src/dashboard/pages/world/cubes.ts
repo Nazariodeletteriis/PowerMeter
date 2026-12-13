@@ -44,5 +44,25 @@ export function nearCubes(cubes: Cube[], pos: number[], half: number, w: number,
     .slice(0, max);
 }
 
+/**
+ * Markers in the same `cell`×`cell` square (map pixels) with the same `key` as one group, groups in first-seen order;
+ * a marker whose key is undefined stays alone. A grid, not distances: two neighbours across a cell edge stay apart.
+ */
+export function clusters<P extends { x: number; y: number }>(points: P[], cell: number, key: (p: P) => string | undefined): P[][] {
+  const cells = new Map<string, P[]>();
+  const out: P[][] = [];
+  for (const p of points) {
+    const k = key(p);
+    const id = k === undefined ? undefined : `${k}|${Math.floor(p.x / cell)}|${Math.floor(p.y / cell)}`;
+    const group = id === undefined ? undefined : cells.get(id);
+    if (group) group.push(p);
+    else {
+      out.push([p]);
+      if (id !== undefined) cells.set(id, out[out.length - 1]);
+    }
+  }
+  return out;
+}
+
 /** The game's heading (degrees, atan2 of south and east, as its casts carry it) → a compass bearing, 0° = north. */
 export const facing = (heading: number) => (heading + 450) % 360;

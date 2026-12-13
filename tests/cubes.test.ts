@@ -1,7 +1,7 @@
 // Hidden cube guide. Run: node --test tests/cubes.test.ts  (Node 22.18+ strips the types)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { facing, nearCubes, toPixel, type Cube } from "../src/dashboard/pages/world/cubes.ts";
+import { clusters, facing, nearCubes, toPixel, type Cube } from "../src/dashboard/pages/world/cubes.ts";
 
 // Verteron: 8×1024 px spanning ±408000 units, so 1 px = 99.6 units ≈ 1 m. The player stands at the map's centre.
 const HALF = 408000;
@@ -85,4 +85,20 @@ test("facing: the game's heading (atan2 of south and east) as a compass bearing"
   assert.equal(facing(90), 180); // south
   assert.equal(facing(180), 270); // west
   assert.equal(facing(-180), 270);
+});
+
+test("clusters: same key in one cell merge, other keys and keyless markers stay apart, order kept", () => {
+  const p = (id: string, x: number, y: number, type: string) => ({ id, x, y, type });
+  const list = [p("a", 1, 1, "cube"), p("t", 2, 2, "teleport"), p("b", 9, 9, "cube"), p("m", 3, 3, "monolith"), p("c", 12, 1, "cube")];
+  const key = (m: { type: string }) => (m.type === "teleport" ? undefined : m.type);
+  assert.deepEqual(
+    clusters(list, 10, key).map((g) => g.map((m) => m.id)),
+    [["a", "b"], ["t"], ["m"], ["c"]],
+  );
+  // Small cells (zoomed in): every marker alone.
+  assert.deepEqual(
+    clusters(list, 1, key).map((g) => g.length),
+    [1, 1, 1, 1, 1],
+  );
+  assert.deepEqual(clusters([], 10, key), []);
 });
