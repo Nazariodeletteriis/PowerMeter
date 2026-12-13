@@ -59,14 +59,15 @@
 /* First press on Reset or New season: the second one does it. */
 .pvBtn[data-confirm] { background: color-mix(in srgb, var(--pm-red) 24%, transparent); color: var(--pm-redt); }
 @media (hover: hover) and (pointer: fine) {
-  .pvBtn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); color: var(--pm-t1); }
+  /* An armed button keeps its red under the pointer that just pressed it. */
+  .pvBtn:hover:not(:disabled, [data-confirm]) { background: rgba(255, 255, 255, 0.08); color: var(--pm-t1); }
 }
 
-/* Kills, assists, deaths in narrow columns, Abyss Points twice as wide: "+12,345" fits down to 240 px. */
+/* Kills, assists, deaths in narrow columns; Abyss Points wider and never cut, the others' labels give way first. */
 .pvStats {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1.5fr);
   margin: 0;
   padding: 10px 12px 12px;
   gap: 8px;
@@ -142,6 +143,10 @@
   .pvRank { padding-block: 6px; }
   .pvRank .pvRankPos { display: none; }
   .pvRankNext, .pvRank .pvNote { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+/* At the smallest the list keeps the room: the season line goes (Reset and New season stay). */
+@media (max-height: 240px) {
+  .pvSeason { display: none; }
 }
 
 .pvList {

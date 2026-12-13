@@ -175,7 +175,7 @@ export function PvpMod() {
 
       <dl className="pvStats">
         <div>
-          <dt title={t("pvp.kills")}>{t("pvp.kills")}</dt>
+          <dt title={t("pvp.kills")}>{t("pvp.statKills")}</dt>
           <dd className="pvNum" aria-live="polite">
             {num(session.kills)}
           </dd>
