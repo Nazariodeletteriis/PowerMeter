@@ -68,13 +68,13 @@ export interface Respawn {
 
 const KEEP = 24 * 60 * 60e3; // older kills say nothing about the boss today
 
-/** The last kill of each field boss in the fight history (newest first), and when it comes back; soonest first. */
+/** The last kill of each field boss in the fight history (any order), and when it comes back; soonest first. */
 export function fieldBossRespawns(fights: FightSummary[], now: number): Respawn[] {
   const out = new Map<number, Respawn>();
   for (const f of fights) {
     const b = FIELD_BOSSES[f.mobCode];
     const killedAt = f.startTimeMs + f.durationMs;
-    if (!b || !f.killed || out.has(f.mobCode) || now - killedAt > KEEP) continue;
+    if (!b || !f.killed || (out.get(f.mobCode)?.killedAt ?? -Infinity) >= killedAt || now - killedAt > KEEP) continue;
     out.set(f.mobCode, { code: f.mobCode, name: f.bossName, zone: b.zone, every: b.every, killedAt, respawnAt: killedAt + b.every * 60e3 });
   }
   return [...out.values()].sort((a, b) => a.respawnAt - b.respawnAt);

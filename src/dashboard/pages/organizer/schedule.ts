@@ -121,9 +121,23 @@ export function eventNotice(events: GameEvent[], now: number, lead: number, anno
       if (w.start > now && !by.get(w.start)?.includes(e.name)) by.set(w.start, [...(by.get(w.start) ?? []), e.name]);
   const soon = [...by].sort((a, b) => a[0] - b[0]).map(([start, names]) => ({ start, names }));
   for (const s of announced) if (s <= now) announced.delete(s);
-  const fresh = soon.some((s) => !announced.has(s.start));
+  const due = soon.filter((s) => !announced.has(s.start)); // the lines that ring now
   for (const s of soon) announced.add(s.start);
-  return { soon, fresh };
+  return { soon, fresh: due.length > 0, due };
+}
+
+/**
+ * The notice with several leads (ms before a start, e.g. 10 and 3 minutes): each lead rings each start once, with
+ * its own `announced` set in `seen` (by lead). Every start that rings now, earliest first; a start due for two leads
+ * in one tick (the app opened 2 minutes before it) is listed once.
+ */
+export function leadNotice(events: GameEvent[], now: number, leads: number[], seen: Map<number, Set<number>>) {
+  const due = new Map<number, string[]>();
+  for (const lead of leads) {
+    if (!seen.has(lead)) seen.set(lead, new Set());
+    for (const d of eventNotice(events, now, lead, seen.get(lead)!).due) due.set(d.start, d.names);
+  }
+  return [...due].sort((a, b) => a[0] - b[0]).map(([start, names]) => ({ start, names }));
 }
 
 /**

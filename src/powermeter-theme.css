@@ -575,46 +575,8 @@
     padding: 0 0 6px;
   }
   .pmTopRow:not(:has(> :not([hidden]))) { display: none; }
-  /* Event notice (src/widget/eventAlert.ts): red, pulsing until the event starts, so it is seen while playing. */
-  .pmEventStrip {
-    flex: 0 1 auto;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 4px 4px 8px;
-    border-radius: var(--pm-r-btn);
-    background: color-mix(in srgb, var(--pm-red) 55%, #2a0000);
-    box-shadow: inset 0 0 0 1px var(--pm-hot);
-    color: #ffffff;
-    font-weight: 600; font-size: 11px; line-height: 1.4;
-    font-variant-numeric: tabular-nums;
-    animation: pmEventPulse 1.2s ease-in-out infinite alternate;
-  }
-  @keyframes pmEventPulse {
-    from { opacity: 1; }
-    to { opacity: 0.45; }
-  }
-  .pmEventStrip[hidden] { display: none; }
-  .pmEventStrip > svg { width: 13px; height: 13px; flex: none; color: #ffffff; }
-  /* One line per start (\n); a long one (two events starting together) wraps instead of losing its end. */
-  .pmEventText { flex: 1; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
-  .pmEventClose {
-    display: grid; place-items: center;
-    width: 20px; height: 20px; flex: none;
-    padding: 0; border: 0; border-radius: 4px;
-    background: transparent; color: #ffffff;
-    cursor: pointer;
-  }
-  .pmEventClose:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
-  @media (hover: hover) and (pointer: fine) {
-    .pmEventClose:hover { background: rgba(0, 0, 0, 0.25); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pmEventStrip { animation: none; }
-  }
   /* Character bar (src/widget/charBar.ts): class icon and name in the class colour, then the counters. */
-  /* Keeps its width (the name reads whole); the event notice beside it gives way and wraps. */
+  /* Keeps its width (the name reads whole). */
   .pmCharBar {
     flex: none;
     max-width: 60%;
@@ -1843,7 +1805,6 @@
     background: var(--pm-card);
   }
   .meter.slim:has(> .pmTopRow > :not([hidden])) > .header { border-top: 0; border-radius: 0; }
-  .meter.slim .pmEventStrip { flex: 1 1 100%; }
   .meter.slim .pmCharBar {
     flex: 1 1 100%;
     max-width: none;

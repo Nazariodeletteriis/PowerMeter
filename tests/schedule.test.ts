@@ -1,7 +1,7 @@
 // Event timer engine. Run: node --test tests/schedule.test.ts  (Node 22.18+ strips the types)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cadenceText, eventNotice, eventStatus, instantAt, startsBetween, upcomingWindows, type GameEvent } from "../src/dashboard/pages/organizer/schedule.ts";
+import { cadenceText, eventNotice, eventStatus, instantAt, leadNotice, startsBetween, upcomingWindows, type GameEvent } from "../src/dashboard/pages/organizer/schedule.ts";
 import { fieldBossRespawns } from "../src/dashboard/pages/organizer/fieldbosses.ts";
 import { clock } from "../src/dashboard/pages/shugo/events.ts";
 
@@ -190,7 +190,7 @@ test("weekly reset Wednesday 17:00 KST is 08:00 UTC: 09:00 in Rome in winter, 10
 });
 
 // Clock jumps. eventAlert.ts is DOM + Tauri at import, so only the pure part is tested: eventNotice + its `announced` set.
-// Out of reach here: `dismissed` (module state, the X button) and the setInterval/ring side effects.
+// Out of reach here: the setInterval/ring side effects and the popup queue (EventPopup.tsx).
 const t0 = at("2026-10-16T07:00:00Z");
 const m = 60e3;
 const a = boss("a", 0);
@@ -216,7 +216,7 @@ test("clock jumped forward 3 h (sleep): past starts are not announced, only what
   assert.deepEqual([...announced], [t0 + 3 * 3600e3], "the forgotten start is pruned, no past start is kept");
   // Waking just after a start: nothing to say.
   const late = eventNotice([a], t0 + 1000, LEAD, new Set([t0]));
-  assert.deepEqual(late, { soon: [], fresh: false });
+  assert.deepEqual(late, { soon: [], fresh: false, due: [] });
 });
 
 test("every tick leaves only future starts in `announced`, whatever the clock does", () => {
@@ -254,11 +254,39 @@ test("lead raised after a ring: the event already rung stays quiet, a later one 
   assert.equal(wide.fresh, true);
 });
 
-test("two starts becoming fresh in the same tick give one ring with both lines (the popup shows only the last)", () => {
-  // eventAlert.ts rings once and names lines[lines.length - 1] only: the earlier fresh start gets no popup of its own.
+test("two starts becoming fresh in the same tick are both due (one ring, a popup line each)", () => {
   const n = eventNotice([a, boss("b", 1)], t0 - 7 * m, LEAD, new Set());
   assert.equal(n.fresh, true);
-  assert.deepEqual(n.soon.map((s) => s.names), [["a"], ["b"]]);
+  assert.deepEqual(n.due, [{ start: t0, names: ["a"] }, { start: t0 + m, names: ["b"] }]);
+});
+
+// Several leads (Timer page: any of 1, 3, 5, 10; eventAlert.ts calls leadNotice on every tick).
+test("leads 10 and 3: each start rings at both, and a later start can be due before an earlier one", () => {
+  const b = boss("b", 7); // 16:07
+  const seen = new Map<number, Set<number>>();
+  const ticks = [];
+  for (let now = t0 - 12 * m; now < t0 + 8 * m; now += 1000) {
+    const due = leadNotice([a, b], now, [10 * m, 3 * m], seen);
+    if (due.length) ticks.push({ at: now, starts: due.map((d) => d.start) });
+  }
+  assert.deepEqual(ticks, [
+    { at: t0 - 10 * m, starts: [t0] }, // a, 10 min
+    { at: t0 - 3 * m, starts: [t0, t0 + 7 * m] }, // a at 3 min and b at 10 min in the same tick: a is not the last
+    { at: t0 + 4 * m, starts: [t0 + 7 * m] }, // b, 3 min
+  ]);
+});
+
+test("leads 10 and 3, app opened 2 min before a start: it rings once, not twice", () => {
+  assert.deepEqual(leadNotice([a], t0 - 2 * m, [10 * m, 3 * m], new Map()), [{ start: t0, names: ["a"] }]);
+});
+
+test("a lead added at runtime and primed first (eventAlert.ts) does not ring for what is already inside it", () => {
+  const seen = new Map<number, Set<number>>();
+  assert.equal(leadNotice([a], t0 - 9 * m, [10 * m], seen).length, 1);
+  leadNotice([a], t0 - 5 * m, [5 * m], seen); // the priming call: result dropped
+  assert.equal(leadNotice([a], t0 - 4 * m, [10 * m, 5 * m], seen).length, 0);
+  assert.equal(leadNotice([a], t0 - 2 * m, [10 * m, 5 * m, 1 * m], seen).length, 0, "1 min not reached yet");
+  assert.equal(leadNotice([a], t0 - 50e3, [10 * m, 5 * m, 1 * m], seen).length, 1, "1 min was added unprimed: rings at 1 min");
 });
 
 // Simultaneous events.
@@ -288,8 +316,8 @@ test("field boss killed twice: only the newest kill counts", () => {
   assert.equal(rest.length, 0);
   assert.equal(r.killedAt, now - 10 * m);
   assert.equal(r.respawnAt, now + 50 * m);
-  // The history must come newest first (the backend sorts it): handed oldest first, the older kill wins.
-  assert.equal(fieldBossRespawns([kill(KORIN, now - 90 * m), kill(KORIN, now - 10 * m)], now)[0].killedAt, now - 90 * m);
+  // Whatever the order of the history, the newest kill wins.
+  assert.equal(fieldBossRespawns([kill(KORIN, now - 90 * m), kill(KORIN, now - 10 * m)], now)[0].killedAt, now - 10 * m);
 });
 
 test("field boss kills older than 24 h are dropped, wipes and unknown mobs ignored", () => {

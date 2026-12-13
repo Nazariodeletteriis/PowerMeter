@@ -9,7 +9,7 @@ import {
   SkullIcon,
   SpeakerHighIcon,
 } from "@phosphor-icons/react";
-import { chime, LEAD_KEY, leadMinutes, LEADS, SOUND_KEY as SOUND, VOLUME_KEY } from "../chime";
+import { chime, LEAD_KEY, leadList, LEADS, MUTED_KEY, mutedNames, SOUND_KEY as SOUND, VOLUME_KEY } from "../chime";
 import { Card, EmptyState } from "../ui";
 import { getFights, type FightSummary } from "./combat/parts";
 import { fieldBossRespawns, interval } from "./organizer/fieldbosses";
@@ -44,7 +44,9 @@ export default function Timer({ t, lang, settings, save, run, onError }: PagePro
   const [tab, setTab] = useState("all");
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const sound = settings[SOUND] === "1";
-  const lead = leadMinutes(settings[LEAD_KEY]);
+  const leads = leadList(settings[LEAD_KEY]);
+  const lead = leads[0]; // longest: the "soon" highlight starts with the first notice
+  const muted = mutedNames(settings[MUTED_KEY]);
   // Field boss kills: the history saves finished boss fights every 30 s, so read it as often.
   const [fights, setFights] = useState<FightSummary[]>([]);
   useEffect(() => {
@@ -82,6 +84,16 @@ export default function Timer({ t, lang, settings, save, run, onError }: PagePro
   const left = (w: EventWindow) => (w.active ? w.end : w.start) - now;
   const soon = (w: EventWindow) => !w.active && w.start - now <= lead * 60e3;
   const catOf = (id: string) => CATS.find((c) => c.id === id);
+  // One notice chip per event name (an event can have several rules), in tab order then by name.
+  const rank = (id: string) => {
+    const i = CATS.findIndex((c) => c.id === id);
+    return i < 0 ? CATS.length : i; // unknown categories last
+  };
+  const eventNames = [
+    ...new Set(
+      [...(events ?? [])].sort((a, b) => rank(a.category) - rank(b.category) || a.name.localeCompare(b.name)).map((e) => e.name),
+    ),
+  ];
 
   // Tabs pattern (WAI-ARIA APG): one tab stop, arrows move and select.
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -264,13 +276,45 @@ export default function Timer({ t, lang, settings, save, run, onError }: PagePro
               <div role="group" aria-labelledby="evLeadLabel">
                 <div id="evLeadLabel" className="evAlertLabel">{t("events.timer.lead")}</div>
                 <div className="evLeads">
-                  {LEADS.map((n) => (
-                    <button key={n} type="button" className="chChip mono" aria-pressed={n === lead} onClick={() => run(() => save(LEAD_KEY, String(n)))}>
-                      {t("events.timer.leadMin", { n })}
-                    </button>
-                  ))}
+                  {LEADS.map((n) => {
+                    const on = leads.includes(n);
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        className="chChip mono"
+                        aria-pressed={on}
+                        onClick={() => {
+                          if (on && leads.length === 1) return; // at least one notice stays
+                          run(() => save(LEAD_KEY, (on ? leads.filter((x) => x !== n) : [...leads, n]).join(",")));
+                        }}
+                      >
+                        {t("events.timer.leadMin", { n })}
+                      </button>
+                    );
+                  })}
                 </div>
-                <p className="evNote" style={{ marginTop: 6 }}>{t("events.timer.leadHint", { n: lead })}</p>
+                <p className="evNote" style={{ marginTop: 6 }}>{t("events.timer.leadHint", { n: leads.join(", ") })}</p>
+              </div>
+              <div role="group" aria-labelledby="evMuteLabel">
+                <div id="evMuteLabel" className="evAlertLabel">{t("events.timer.muteLabel")}</div>
+                <div className="evLeads" style={{ flexWrap: "wrap" }}>
+                  {eventNames.map((name) => {
+                    const on = !muted.includes(name);
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        className="chChip"
+                        aria-pressed={on}
+                        onClick={() => run(() => save(MUTED_KEY, JSON.stringify(on ? [...muted, name] : muted.filter((x) => x !== name))))}
+                      >
+                        {name}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="evNote" style={{ marginTop: 6 }}>{t("events.timer.muteHint")}</p>
               </div>
               <button type="button" className="btn sm" style={{ alignSelf: "flex-start" }} onClick={() => chime(settings[VOLUME_KEY])}>
                 <SpeakerHighIcon aria-hidden="true" />
