@@ -25,7 +25,20 @@ export interface GameEvent {
   cadence_json: Cadence;
   location: string | null;
   server_verified: 0 | 1;
+  source?: string | null; // where the rule comes from, and the day it was last checked (YYYY-MM-DD): archives from 0.99.0
+  checked_on?: string | null;
 }
+
+/** "Source: wikily.gg, checked 13/12/2026" for a rule that has one, else "". */
+export const sourceText = (e: GameEvent, t: T, lang: string) =>
+  e.source
+    ? [
+        t("events.source", { src: e.source }),
+        e.checked_on && t("events.checked", { date: new Date(e.checked_on).toLocaleDateString(lang, { timeZone: "UTC" }) }),
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : "";
 
 export interface EventWindow {
   event_id: string;

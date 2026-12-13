@@ -363,8 +363,8 @@ pub fn gamedata_planner(state: tauri::State<'_, AppState>, class: String) -> Res
     }))
 }
 
-const EVENTS_SQL: &str = "SELECT event_id, category, name, timezone, duration_minutes, cadence_json, location, server_verified
-     FROM events ORDER BY event_id";
+// Every column: archives from 0.99.0 on add source and checked_on (server migration 018), older ones lack them.
+const EVENTS_SQL: &str = "SELECT * FROM events ORDER BY event_id";
 
 /// Event timer rules (in their own zone, Europe/Berlin for the EU servers; the page shows them in local time).
 #[tauri::command]
@@ -680,6 +680,7 @@ mod tests {
         assert_eq!(ev[0]["name"], "Rift");
         assert_eq!(ev[0]["cadence_json"], json!({"every": "day"}));
         assert_eq!(ev[0]["duration_minutes"], 30);
+        assert!(ev[0].get("source").is_none(), "an archive without source/checked_on still reads");
         let list = gd.query(LIST_SQL, &[&"item"]).unwrap();
         assert_eq!(list[0], json!({"id": "sword", "name": "Sword", "grade": "Rare", "level": null, "kind": "Sword", "icon": "Icon_SW",
             "exchange": null, "race": null, "sources": null}));

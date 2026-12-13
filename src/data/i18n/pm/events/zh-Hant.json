@@ -1,6 +1,8 @@
 {
   "events.endsIn": "結束倒數",
   "events.startsIn": "開始倒數",
+  "events.source": "來源：{src}",
+  "events.checked": "核實於 {date}",
   "events.serverTime": "伺服器時間 {time}（{region}）",
   "events.shugo.nextRound": "下一輪",
   "events.shugo.upcoming": "後續輪次",

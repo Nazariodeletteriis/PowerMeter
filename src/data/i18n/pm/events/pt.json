@@ -1,6 +1,8 @@
 {
   "events.endsIn": "Termina em",
   "events.startsIn": "Começa em",
+  "events.source": "Fonte: {src}",
+  "events.checked": "verificado em {date}",
   "events.serverTime": "Hora do servidor {time} ({region})",
   "events.shugo.nextRound": "Próxima rodada",
   "events.shugo.upcoming": "Próximas rodadas",

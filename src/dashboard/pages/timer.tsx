@@ -13,7 +13,7 @@ import { chime, LEAD_KEY, leadList, LEADS, MUTED_KEY, mutedNames, SOUND_KEY as S
 import { Card, EmptyState } from "../ui";
 import { getFights, type FightSummary } from "./combat/parts";
 import { fieldBossRespawns, interval } from "./organizer/fieldbosses";
-import { cadenceText, upcomingWindows, useGameEvents, type EventWindow } from "./organizer/schedule";
+import { cadenceText, sourceText, upcomingWindows, useGameEvents, type EventWindow } from "./organizer/schedule";
 import { clock, countdown, dayLabel, HOUR, useNow } from "./shugo/events";
 import "./characters/characters.css";
 import "./organizer/organizer.css";
@@ -198,7 +198,7 @@ export default function Timer({ t, lang, settings, save, run, onError }: PagePro
                               {cat ? t(cat.label) : e.category}
                             </span>
                           </span>
-                          <small>{[cadenceText(e, now, t, lang), e.location].filter(Boolean).join(" · ")}</small>
+                          <small>{[cadenceText(e, now, t, lang), e.location, sourceText(e, t, lang)].filter(Boolean).join(" · ")}</small>
                         </span>
                         <span className="evTlLeft" role="timer" data-soon={soon(w)}>
                           {w.active ? (
