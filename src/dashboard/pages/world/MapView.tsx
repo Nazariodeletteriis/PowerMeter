@@ -1,15 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
-// Built by scripts/fetch-map.mjs from aion2-interactive-map (CC BY-NC 4.0).
+// Built by scripts/fetch-map.mjs.
 import DATA from "../../../data/map/maps.json";
 import type { T } from "../../i18n";
 import "./world.css";
 
-// Tiles are game textures hosted by the aion2-interactive-map project, not
-// shipped with the app (see scripts/fetch-map.mjs).
+// Tiles are game textures, not shipped with the app (see scripts/fetch-map.mjs).
 const TILES = "https://aion2-interactive-map.github.io/aion2-interactive-map/UI/Map/WorldMap/";
-export const MAP_SOURCE = "https://github.com/aion2-interactive-map/aion2-interactive-map";
-export const MAP_LICENSE = "https://creativecommons.org/licenses/by-nc/4.0/";
 const MAX_SCALE = 1.5; // 1 = native tile pixels
 const ZOOM_STEP = 1.6;
 const MARKER_MIN = 0.45; // marker size when zoomed out, as a share of full size

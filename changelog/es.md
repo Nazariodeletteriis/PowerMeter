@@ -282,7 +282,7 @@ Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
 - Nuevo: Guía de cubos: una pequeña ventana sobre el juego que apunta al cubo oculto más cercano de tu mapa, con el norte arriba y la distancia. Se actualiza cuando te teletransportas o usas una habilidad (mientras solo caminas, el juego no envía tu posición).
 - Nuevo: Cubos ocultos: cuando aparece un cubo cerca de ti, la guía lo señala con un sonido y un destello y el mapa lo marca; una vez abierto, desaparece.
-- Nuevo: Mapa: 2.811 puntos de cubos ocultos, todos los lugares donde puede aparecer un cubo, sustituyen a los 226 de antes (datos: Aion-DPS-Meter, MIT).
+- Nuevo: Mapa: 2.811 puntos de cubos ocultos, todos los lugares donde puede aparecer un cubo, sustituyen a los 226 de antes.
 - Corregido: Widget de DPS: al entrar en una nueva instancia, los jugadores de tu grupo anterior ya no aparecen con sus nombres o daños antiguos.
 - Corregido: Widget de DPS en modo compacto: los recuadros de fin de combate, registro subido y error vuelven a caber en la ventana, sin botones fuera del borde ni sobre el texto.
 
@@ -628,7 +628,7 @@ Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 - Nuevo: prueba gratuita de todo durante 14 días, una vez por cuenta de Discord: inicia sesión con Discord para empezarla.
 - Nuevo: un plan funciona en hasta 2 PC por cuenta (un PC libera su plaza tras 30 días sin usarlo) y la prueba gratuita es una por persona, ligada a la cuenta de Discord y al PC.
 - Nuevo: página de Mecenas: tu plan y de dónde viene, vincular o desvincular Patreon, y los planes uno junto al otro.
-- Nuevo: Builds de la comunidad muestra las builds de la comunidad desde questlog.gg, con filtros por clase, etiqueta, región y búsqueda; abre cualquiera en el Character Builder y duplícala para hacerla tuya.
+- Nuevo: Builds de la comunidad muestra las builds de la comunidad, con filtros por clase, etiqueta, región y búsqueda; abre cualquiera en el Character Builder y duplícala para hacerla tuya.
 - Nuevo: las tarjetas de NPC, monstruos y mazmorras muestran un minimapa de dónde están, y las tarjetas de misión muestran dónde están quien la da, los objetivos, el NPC de entrega y la mazmorra. Se añadieron los mapas de Poeta, Ishalgen, Eltnen y Morheim.
 - Cambiado: "Tus builds" solo lista las builds que has creado o duplicado; "Me gusta" ahora se llama "Favoritos" y se conserva tras reiniciar.
 - Cambiado: los mapas solo cargan la parte que estás mirando.
@@ -703,12 +703,12 @@ Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
 ## 0.2.11
 
-- Nuevo: las estadísticas del Character Builder son reales y en vivo: estadísticas base de la clase, equipo (Magicstones y el resto de ranuras), Daevanion, colecciones y títulos, calculadas como lo hace questlog. La vista Objetivo muestra el cambio en cada estadística.
+- Nuevo: las estadísticas del Character Builder son reales y en vivo: estadísticas base de la clase, equipo (Magicstones y el resto de ranuras), Daevanion, colecciones y títulos. La vista Objetivo muestra el cambio en cada estadística.
 - Nuevo: colecciones de Pantheon, Arcana y Genus Insight, con sus estadísticas en el builder.
 - Nuevo: las habilidades y misiones de la base de datos muestran la ficha en inglés y, debajo, la misma ficha en tu idioma (el italiano es una traducción no oficial).
 - Nuevo: elimina las builds que creaste o clonaste; tus builds y tus nodos de Daevanion se conservan tras un reinicio.
 - Nuevo: nuevo icono de Windows.
-- Cambiado: el Gear Score se calcula como lo hace questlog (mejora, avance, Magicstones, Theostone, Arcana, puntos de Daevanion).
+- Cambiado: el Gear Score se calcula a partir de (mejora, avance, Magicstones, Theostone, Arcana, puntos de Daevanion).
 - Cambiado: una build solo puede clonarse en un personaje de la misma clase.
 - Cambiado: un único botón Atrás: a la build desde Piezas que faltan, y al Character Builder en el resto de los casos.
 - Corregido: Subir en el Historial de combates sube los combates seleccionados.
@@ -744,7 +744,7 @@ Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 - Nuevo: Mis personajes funciona: añade, importa, exporta, duplica y elimina personajes, y elige el activo. Al cambiar de personaje se actualiza todo el panel (builder, Skill Planner, Daevanion).
 - Nuevo: el Daevanion Planner muestra los tableros reales de la clase de tu personaje.
 - Nuevo: iconos reales de objetos en el builder, fichas de objeto, búsqueda e inicio.
-- Nuevo: mapa del mundo interactivo con marcadores reales (datos: aion2-interactive-map, CC BY-NC 4.0).
+- Nuevo: mapa del mundo interactivo con marcadores reales.
 - Nuevo: elige etiquetas al crear una build nueva.
 - Cambiado: las pestañas del DPS Meter ahora son Boss, Train y PvP.
 - Cambiado: solo se muestran EU y NA; el Brawler está oculto hasta que salga en Occidente.

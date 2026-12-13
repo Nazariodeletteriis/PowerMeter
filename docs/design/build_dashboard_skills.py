@@ -6,7 +6,7 @@ only the icon's CDN name, e.g. icon_gl_skill_002.png -> ICON_GL_SKILL_002
 (checked against the CDN: every generated name answers 200).
 
 Cooldown, cast time, MP cost, range and the English summary come from each
-skill's `source` tooltip file (akunito/my_nixos, scraped from inven.co.kr);
+skill's `source` tooltip file;
 fields the source does not have are left out, never made up.
 
 Usage: python3 docs/design/build_dashboard_skills.py

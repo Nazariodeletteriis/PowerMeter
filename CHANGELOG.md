@@ -284,7 +284,7 @@ The same section must also exist, translated, in changelog/<lang>.md for every U
 
 - New: Hidden cube guide: a small window over the game that points at the nearest hidden cube on your map, north up, with the distance. It updates when you teleport or use a skill (the game doesn't send your position while you just walk).
 - New: Hidden cubes: when a cube appears near you, the guide points at it with a sound and a flash and the map marks it; once it is opened it goes away.
-- New: Map: 2,811 hidden cube spots, every place a cube can appear, replace the 226 shown before (data: Aion-DPS-Meter, MIT).
+- New: Map: 2,811 hidden cube spots, every place a cube can appear, replace the 226 shown before.
 - Fixed: DPS widget: after you enter a new instance, players from your previous group no longer show up with their old names or damage.
 - Fixed: DPS widget in compact mode: the end-of-fight, uploaded-log and error boxes fit in the window again, with no buttons off the edge or over the text.
 
@@ -630,7 +630,7 @@ The same section must also exist, translated, in changelog/<lang>.md for every U
 - New: 14-day free trial of everything, once per Discord account: sign in with Discord to start it.
 - New: a plan works on up to 2 PCs per account (a PC frees its place after 30 days unused), and the free trial is one per person, tied to both the Discord account and the PC.
 - New: Supporter page: your plan and where it comes from, link or unlink Patreon, and the plans side by side.
-- New: Build community shows the community's builds from questlog.gg, with class, tag, region and search filters; open any of them in the Character Builder and duplicate it to make it yours.
+- New: Build community shows the community's builds, with class, tag, region and search filters; open any of them in the Character Builder and duplicate it to make it yours.
 - New: NPC, monster and dungeon cards show a minimap of where they are, and quest cards show where the quest giver, the targets, the turn-in NPC and the dungeon are. Added the Poeta, Ishalgen, Eltnen and Morheim maps.
 - Changed: "Your builds" lists only the builds you created or duplicated; "Liked" is now "Favorites" and is kept after a restart.
 - Changed: maps load only the part you are looking at.
@@ -705,12 +705,12 @@ The same section must also exist, translated, in changelog/<lang>.md for every U
 
 ## 0.2.11
 
-- New: the Character Builder stats are real and live: class base stats, gear (Magicstones and every other socket), Daevanion, collections and titles, computed the way questlog does. The Target view shows the change on each stat.
+- New: the Character Builder stats are real and live: class base stats, gear (Magicstones and every other socket), Daevanion, collections and titles. The Target view shows the change on each stat.
 - New: Pantheon, Arcana and Genus Insight collections, with their stats in the builder.
 - New: skills and quests in the database show the English card and, under it, the same card in your language (Italian is an unofficial translation).
 - New: delete the builds you created or cloned; your builds and your Daevanion nodes are kept after a restart.
 - New: new Windows icon.
-- Changed: Gear Score is computed the way questlog does (enhancement, breakthrough, Magicstones, Theostone, Arcana, Daevanion points).
+- Changed: Gear Score is computed from (enhancement, breakthrough, Magicstones, Theostone, Arcana, Daevanion points).
 - Changed: a build can only be cloned onto a character of the same class.
 - Changed: one Back button: to the build from Missing pieces, to the Character Builder everywhere else.
 - Fixed: Upload in Fight history uploads the selected fights.
@@ -746,7 +746,7 @@ The same section must also exist, translated, in changelog/<lang>.md for every U
 - New: My characters works: add, import, export, duplicate and delete characters, and set the active one. Switching character updates the whole dashboard (builder, Skill Planner, Daevanion).
 - New: the Daevanion Planner shows the real boards of your character's class.
 - New: real item icons in the builder, item pages, search and home.
-- New: interactive world map with real markers (data: aion2-interactive-map, CC BY-NC 4.0).
+- New: interactive world map with real markers.
 - New: choose tags when creating a new build.
 - Changed: the DPS Meter tabs are now Boss, Train and PvP.
 - Changed: only EU and NA are shown; the Brawler is hidden until it launches in the West.

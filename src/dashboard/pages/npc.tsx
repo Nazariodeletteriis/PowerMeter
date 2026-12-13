@@ -1,11 +1,10 @@
-import { useState, type MouseEvent } from "react";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { useState } from "react";
 import { MapTrifoldIcon, SkullIcon } from "@phosphor-icons/react";
 import type { GameRecord, MonsterRegion } from "../../data/db/types";
 import type { T } from "../i18n";
 import { Modal } from "./system/Modal";
 import type { PageProps } from "./types";
-import { MAP_LICENSE, MAP_SOURCE, MAPS, MapView } from "./world/MapView";
+import { MAPS, MapView } from "./world/MapView";
 import { Capped, DataState, EntryHead, EntryLink, gd, Nd, None, RecordCard, Section, TypePage, useGd, useIcons, type Open } from "./world/db";
 import "./world/world.css";
 
@@ -16,7 +15,7 @@ type MonsterData = {
   locations?: { id: string; name: string; subzone?: string }[];
 };
 
-export default function Npc({ t, lang, go, setHeader, run }: PageProps) {
+export default function Npc({ t, lang, go, setHeader }: PageProps) {
   return (
     <TypePage
       t={t}
@@ -25,7 +24,7 @@ export default function Npc({ t, lang, go, setHeader, run }: PageProps) {
       category="monster"
       title={t("world.npc.title")}
       glyph={<SkullIcon />}
-      card={(id, open) => <RecordCard t={t} category="monster" id={id}>{(r) => <MonsterCard t={t} lang={lang} rec={r} open={open} run={run} />}</RecordCard>}
+      card={(id, open) => <RecordCard t={t} category="monster" id={id}>{(r) => <MonsterCard t={t} lang={lang} rec={r} open={open} />}</RecordCard>}
     />
   );
 }
@@ -33,7 +32,7 @@ export default function Npc({ t, lang, go, setHeader, run }: PageProps) {
 /** Our map (maps.json) for an archive map name: "Verteron" → "Verteron (Elyos)". No match, no map. */
 const mapFor = (name: string) => MAPS.find((m) => m.name === name || m.name.startsWith(`${name} (`));
 
-function MonsterCard({ t, lang, rec, open, run }: { t: T; lang: string; rec: GameRecord; open: Open; run: PageProps["run"] }) {
+function MonsterCard({ t, lang, rec, open }: { t: T; lang: string; rec: GameRecord; open: Open }) {
   const d = rec.data_json as unknown as MonsterData;
   const m = d.monster;
   const drops = useGd(() => gd.drops(rec.id), rec.id);
@@ -142,17 +141,13 @@ function MonsterCard({ t, lang, rec, open, run }: { t: T; lang: string; rec: Gam
         {regionRows.error && <div className="error">{regionRows.error}</div>}
         <div style={{ fontSize: 11, color: "var(--pm-t3)", marginTop: 6 }}>{t("world.npc.regionsNote")}</div>
       </Section>
-      {mapOpen && <RegionMap t={t} run={run} map={mapOpen} regions={byMap.get(mapOpen) ?? []} onClose={() => setMapOpen(null)} />}
+      {mapOpen && <RegionMap t={t} map={mapOpen} regions={byMap.get(mapOpen) ?? []} onClose={() => setMapOpen(null)} />}
     </div>
   );
 }
 
 /** Our map in a popup with the monster's regions filled (no spawn points: Global has no coordinates). */
-function RegionMap({ t, run, map, regions, onClose }: { t: T; run: PageProps["run"]; map: string; regions: string[]; onClose: () => void }) {
-  const link = (url: string) => (e: MouseEvent) => {
-    e.preventDefault();
-    run(() => openUrl(url));
-  };
+function RegionMap({ t, map, regions, onClose }: { t: T; map: string; regions: string[]; onClose: () => void }) {
   const data = mapFor(map)!;
   const w = data.tiles[0] * data.tile;
   const h = data.tiles[1] * data.tile;
@@ -189,17 +184,6 @@ function RegionMap({ t, run, map, regions, onClose }: { t: T; run: PageProps["ru
             </>
           }
         >
-          {/* Same credit as the Map page (CC BY-NC). */}
-          <div className="wCredit">
-            {t("world.map.credit")}{" "}
-            <a href={MAP_SOURCE} onClick={link(MAP_SOURCE)}>
-              aion2-interactive-map
-            </a>
-            {" · "}
-            <a href={MAP_LICENSE} onClick={link(MAP_LICENSE)}>
-              CC BY-NC 4.0
-            </a>
-          </div>
         </MapView>
       </div>
       <div style={{ fontSize: 12, color: "var(--pm-t2)" }}>

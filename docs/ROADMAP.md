@@ -16,7 +16,7 @@
 | Desktop | Tauri 2 — Rust (cattura pacchetti via Npcap, solo Windows) + UI TypeScript |
 | Server | Node.js 24 LTS + TypeScript su Netsons cPanel (Setup Node.js App), deploy via `git pull` |
 | Database | MySQL (MariaDB 10.11, Netsons) |
-| Dati di gioco | Solo fonti ufficiali NCSOFT (richiesta in corso). Niente dati né chiamate verso questlog.gg (rifiuto 2026-09-29) |
+| Dati di gioco | Solo fonti ufficiali NCSOFT (richiesta in corso). Niente dati da siti terzi |
 | Login | Discord OAuth (Patreon collegato in R6) |
 | Build Windows | GitHub Actions (runner Windows) produce l'MSI; Nazario testa in gioco |
 | Rischio ToS NCSoft | Accettato. Disclaimer "tool non ufficiale" in app e sul sito |

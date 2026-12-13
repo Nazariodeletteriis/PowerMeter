@@ -120,7 +120,6 @@ export function MiniChrome({
   pets,
   setPets,
   onFullscreen,
-  credit,
   follow,
   setFollow,
   rail,
@@ -142,7 +141,6 @@ export function MiniChrome({
   pets: boolean;
   setPets: (on: boolean) => void;
   onFullscreen: () => void;
-  credit: ReactNode;
   follow: boolean;
   setFollow: (on: boolean) => void;
   rail?: ReactNode;
@@ -265,7 +263,6 @@ export function MiniChrome({
             <AllNone t={t} rows={layers} set={setLayers} />
             {layers.map(row)}
           </details>
-          <div className="mmCredit">{credit}</div>
         </div>
       )}
 

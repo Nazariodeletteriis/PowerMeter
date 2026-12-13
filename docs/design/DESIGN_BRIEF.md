@@ -83,7 +83,6 @@ senza effetti gratuiti.
 - **AbyssLogs** (abysslogs.com): tema scuro, accenti teal/menta, tabelle dense a molte colonne,
   icone di classe colorate. È il nostro riferimento principale per la parte meter e log.
   Vogliamo essere **almeno a quel livello**, ma con un'identità nostra.
-- **questlog.gg/aion-2**: riferimento per database, build planner e mappa.
 - L'estetica fantasy di Aion (ali, Aether, luce e ombra fra Elyos e Asmodian) può entrare come
   **dettaglio** (texture sottili, un motivo, il logo), mai come decorazione pesante.
 

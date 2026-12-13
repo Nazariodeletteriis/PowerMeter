@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import {
   ArrowsInIcon,
   ArrowsOutIcon,
@@ -27,7 +26,7 @@ import { ownedPets } from "../characters/calc";
 import { PetGrid } from "../characters/pets";
 import { CAPTURED_PETS_KEY, PETS_KEY, readPets } from "../characters/shared";
 import { gd, useGd, useIcons } from "./db";
-import { MAP_LICENSE, MAP_SOURCE, MAP_TYPES, MAPS, MAX_ZOOM, MapView, NEAR_SCALE, type MapData, type MapFocus } from "./MapView";
+import { MAP_TYPES, MAPS, MAX_ZOOM, MapView, NEAR_SCALE, type MapData, type MapFocus } from "./MapView";
 import { GAME_MAPS, toPixel } from "./cubes";
 import CUBE_SPOTS from "../../../data/map/cubes.json";
 import { AllNone, MiniChrome, type GatherGroup, type LayerRow } from "./Minimap";
@@ -76,7 +75,6 @@ const PETS_ALL_KEY = "pm.map.petsAll";
 const PET_COLOR = "#E86FB8";
 /** The map a character of each faction opens on. */
 export const HOME_MAP: Record<Faction, string> = { elyos: "World_L_A", asmodian: "World_D_A" };
-const CUBES_SOURCE = "https://github.com/SkeeveAN/Aion-DPS-Meter";
 const HALF: Record<string, number> = Object.fromEntries(Object.values(GAME_MAPS));
 /**
  * `pos` and when it was seen (`at`, ms); `heading`: where your last cast aimed (degrees, atan2 of south and east) at
@@ -103,9 +101,8 @@ const COMPLETABLE = new Set(["seal", "occupation", "monolithMaterial"]);
 type Marker = { type: string; x: number; y: number; z?: number; region: string; label: string; id: string };
 
 /**
- * Hidden cubes: every spot the game can spawn one on (cubes.json: map → [x, y, region, z], map pixels and z in game units), from
- * Aion-DPS-Meter (MIT, cubes.LICENSE). They stand in for the source's hiddenCube markers, placed by hand: 91% of
- * those lie within 20 m of one of these, 41% within 5 m.
+ * Hidden cubes: every spot the game can spawn one on (cubes.json: map → [x, y, region, z], map pixels and z in game units).
+ * They stand in for the hand-placed hiddenCube markers: 91% of those lie within 20 m of one of these, 41% within 5 m.
  */
 const cubeSpots: Record<string, number[][]> = CUBE_SPOTS;
 
@@ -238,7 +235,7 @@ function You({
 }
 
 /**
- * The world map with its layers (aion2-interactive-map markers, gathering nodes, pet spots), the pet panel and
+ * The world map with its layers (markers, gathering nodes, pet spots), the pet panel and
  * full screen. Used by the Map page and by the Map and Cube Finder widget windows. `takeFocus`: this one answers "Show
  * on map" (showOnMap). `fill`: the map takes its parent's height instead of the page's. `extra`: more buttons in the
  * top-right row. `mini`: the minimap (widget window), with its own controls (Minimap.tsx) and the hidden cube compass
@@ -326,10 +323,6 @@ export function MapExplorer({
   const toggleFound = (id: string) => setFound(found.includes(id) ? found.filter((f) => f !== id) : [...found, id]);
   const toggleLayer = (id: string) => setHidden({ ...hidden, [id]: !hidden[id] });
 
-  const link = (url: string) => (e: MouseEvent) => {
-    e.preventDefault();
-    run(() => openUrl(url));
-  };
 
   // "Show on map" from the Builder: this pet only, on its map, with the panel open.
   useEffect(() => {
@@ -517,25 +510,6 @@ export function MapExplorer({
     pickZone(id);
     setLost(false);
   };
-  const credit = (
-    <>
-      {t("world.map.credit")}{" "}
-      <a href={MAP_SOURCE} onClick={link(MAP_SOURCE)}>
-        aion2-interactive-map
-      </a>
-      {" · "}
-      <a href={MAP_LICENSE} onClick={link(MAP_LICENSE)}>
-        CC BY-NC 4.0
-      </a>
-      {" · "}
-      {t("world.map.creditGame")}
-      {" · "}
-      {t("world.map.creditCubes")}{" "}
-      <a href={CUBES_SOURCE} onClick={link(CUBES_SOURCE)}>
-        Aion-DPS-Meter (MIT)
-      </a>
-    </>
-  );
 
   return (
     <div
@@ -680,7 +654,6 @@ export function MapExplorer({
                   setPausedUntil(0);
                   setFollowMe(on);
                 }}
-                credit={credit}
                 rail={next}
                 hideInMenus={hideInMenus}
                 setHideInMenus={setHideInMenus}
@@ -823,7 +796,6 @@ export function MapExplorer({
         )}
 
         {!compact && query && shown.length === 0 && <div className="wMapLabel">{t("world.map.noResults", { q: q.trim() })}</div>}
-        {!compact && <div className="wCredit">{credit}</div>}
       </MapView>
     </div>
   );

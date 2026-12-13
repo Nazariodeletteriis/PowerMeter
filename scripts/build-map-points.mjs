@@ -1,4 +1,4 @@
-// Map points beyond aion2-interactive-map's markers: gathering nodes and the
+// Map points beyond the markers: gathering nodes and the
 // monsters that give a pet (creature), read from the Taiwan v105 datamine
 // (tools/datamine/import/csv/tw_105/map_points.csv, local and gitignored) and
 // the game data archive (pet ↔ monster link, English Global names).

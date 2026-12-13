@@ -54,7 +54,7 @@ export function instanceAt(mapId: number | null | undefined) {
   return undefined;
 }
 
-// The Special family (Aion2Data, 13 pets): sold only in the cash shop at 16.99 €, but Wandering Merchant Lugi, bought
+// The Special family (13 pets): sold only in the cash shop at 16.99 €, but Wandering Merchant Lugi, bought
 // for 3,600 Shugo tokens (the owner, 2026-11-30).
 const SHUGO_PET = "ShugoBeast_02";
 const SHOP_PETS = new Set(["BlackDragon_01", "ShugoBeast_01", "Pagati_01", "Rabbit_01", "Hamster_01", "Showcase_01", "Cat_01", "Cat_02", "Gumiho_01", "Balloon_01", "Ghost_01", "Pumpkin_01"]);

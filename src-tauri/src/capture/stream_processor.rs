@@ -334,7 +334,7 @@ impl StreamProcessor {
     /// - their position record `3c 37 <entity varint> 03 <x> <y> <z>`.
     ///
     /// `2b 38` (effect ticks) repeats the position of the `2a 38` it ticks for, stale by up to 18 m: not read.
-    /// Layouts after SkeeveAN/Aion-DPS-Meter (MIT), docs/protocol/position-frames.md, checked on packets_20261024_122715
+    /// Layouts: docs/protocol/position-frames.md, checked on packets_20261024_122715
     /// and packets_20261019_155400. The map comes with the zone frame: `21 36 <4 bytes> <map id u32>` (no capture holds
     /// the `02 40 <map id u32> 00 01` read before, so the map and the zone load's cube reset never came).
     fn parse_own_position(&self, packet: &[u8]) {
@@ -413,7 +413,6 @@ impl StreamProcessor {
     /// `34 36 <entity varint> <2 bytes> <env id u32> <x f32> <y f32> <z f32> ...` whose env id the client names "Hidden Cube",
     /// gone with `35 36 <entity varint> <kind> <reason>`. Reason 01 is an object out of your sight, not gone: the cube
     /// stays on the guide (a zone load or a later `35 36` with another reason drops it); see hidden_cubes_spawn_and_go.
-    /// Env ids and layout after SkeeveAN/Aion-DPS-Meter (MIT), Aion2FrameDecoder.cs.
     fn parse_hidden_cube(&self, packet: &[u8]) {
         let len = read_varint(packet, 0);
         if len.length <= 0 {

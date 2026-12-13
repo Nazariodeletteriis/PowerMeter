@@ -282,7 +282,7 @@ Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
 - Neu: Würfel-Guide: ein kleines Fenster über dem Spiel, das auf den nächsten versteckten Würfel deiner Karte zeigt, Norden oben, mit der Entfernung. Es aktualisiert sich, wenn du dich teleportierst oder eine Fertigkeit einsetzt (beim bloßen Laufen sendet das Spiel deine Position nicht).
 - Neu: Versteckte Würfel: Erscheint ein Würfel in deiner Nähe, zeigt der Guide mit Ton und Aufblinken darauf und die Karte markiert ihn; sobald er geöffnet ist, verschwindet er.
-- Neu: Karte: 2.811 Fundorte versteckter Würfel, jeder Ort, an dem ein Würfel erscheinen kann, ersetzen die bisherigen 226 (Daten: Aion-DPS-Meter, MIT).
+- Neu: Karte: 2.811 Fundorte versteckter Würfel, jeder Ort, an dem ein Würfel erscheinen kann, ersetzen die bisherigen 226.
 - Behoben: DPS-Widget: Nach dem Betreten einer neuen Instanz erscheinen Spieler deiner vorherigen Gruppe nicht mehr mit ihren alten Namen oder ihrem Schaden.
 - Behoben: DPS-Widget im Kompaktmodus: Die Felder für Kampfende, hochgeladenes Log und Fehler passen wieder ins Fenster, ohne Schaltflächen über dem Rand oder über dem Text.
 
@@ -628,7 +628,7 @@ Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 - Neu: 14 Tage kostenlose Testphase für alles, einmal pro Discord-Konto: melde dich mit Discord an, um sie zu starten.
 - Neu: Ein Plan gilt auf bis zu 2 PCs pro Konto (ein PC gibt seinen Platz nach 30 Tagen ohne Nutzung frei), und die kostenlose Testphase gibt es einmal pro Person, gebunden an Discord-Konto und PC.
 - Neu: Unterstützer-Seite: dein Plan und woher er kommt, Patreon verknüpfen oder trennen, und die Pläne im Vergleich.
-- Neu: Community-Builds zeigt die Builds der Community von questlog.gg, mit Filtern nach Klasse, Tag, Region und Suche; öffne einen davon im Character Builder und dupliziere ihn, um ihn dir zu eigen zu machen.
+- Neu: Community-Builds zeigt die Builds der Community, mit Filtern nach Klasse, Tag, Region und Suche; öffne einen davon im Character Builder und dupliziere ihn, um ihn dir zu eigen zu machen.
 - Neu: Karten von NPCs, Monstern und Dungeons zeigen jetzt eine Minikarte ihres Standorts, und Quest-Karten zeigen, wo sich Questgeber, Ziele, der Abgabe-NPC und der Dungeon befinden. Die Karten von Poeta, Ishalgen, Eltnen und Morheim wurden hinzugefügt.
 - Geändert: „Deine Builds" listet nur die Builds auf, die du erstellt oder dupliziert hast; „Gefällt mir" heißt jetzt „Favoriten" und bleibt nach einem Neustart erhalten.
 - Geändert: Karten laden nur noch den Teil, den du gerade betrachtest.
@@ -703,12 +703,12 @@ Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
 ## 0.2.11
 
-- Neu: die Werte im Character Builder sind echt und live: Klassen-Basiswerte, Ausrüstung (Magiesteine und jeder andere Slot), Daevanion, Sammlungen und Titel, berechnet so wie questlog es macht. Die Ziel-Ansicht zeigt die Änderung bei jedem Wert.
+- Neu: die Werte im Character Builder sind echt und live: Klassen-Basiswerte, Ausrüstung (Magiesteine und jeder andere Slot), Daevanion, Sammlungen und Titel. Die Ziel-Ansicht zeigt die Änderung bei jedem Wert.
 - Neu: Sammlungen für Pantheon, Arcana und Genus Insight, mit ihren Werten im Builder.
 - Neu: Fertigkeiten und Quests in der Datenbank zeigen die englische Seite und darunter dieselbe Seite in deiner Sprache (Italienisch ist eine inoffizielle Übersetzung).
 - Neu: lösche die Builds, die du erstellt oder geklont hast; deine Builds und deine Daevanion-Knoten bleiben nach einem Neustart erhalten.
 - Neu: neues Windows-Symbol.
-- Geändert: Gear Score wird berechnet, so wie questlog es macht (Verstärkung, Durchbruch, Magiesteine, Theostein, Arcana, Daevanion-Punkte).
+- Geändert: Gear Score wird berechnet aus (Verstärkung, Durchbruch, Magiesteine, Theostein, Arcana, Daevanion-Punkte).
 - Geändert: ein Build kann nur auf einen Charakter derselben Klasse geklont werden.
 - Geändert: ein einziger Zurück-Button: zum Build von Fehlende Teile aus, überall sonst zum Character Builder.
 - Behoben: Hochladen im Kampfverlauf lädt die ausgewählten Kämpfe hoch.
@@ -744,7 +744,7 @@ Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 - Neu: Meine Charaktere funktioniert: Charaktere hinzufügen, importieren, exportieren, duplizieren und löschen sowie den aktiven wählen. Ein Charakterwechsel aktualisiert das ganze Dashboard (Builder, Skill Planner, Daevanion).
 - Neu: der Daevanion Planner zeigt die echten Boards der Klasse deines Charakters.
 - Neu: echte Gegenstandssymbole in Builder, Gegenstandsseiten, Suche und Startseite.
-- Neu: interaktive Weltkarte mit echten Markierungen (Daten: aion2-interactive-map, CC BY-NC 4.0).
+- Neu: interaktive Weltkarte mit echten Markierungen.
 - Neu: Tags beim Erstellen eines neuen Builds wählen.
 - Geändert: die Tabs des DPS Meters sind jetzt Boss, Train und PvP.
 - Geändert: nur EU und NA werden angezeigt; der Brawler ist ausgeblendet, bis er im Westen erscheint.

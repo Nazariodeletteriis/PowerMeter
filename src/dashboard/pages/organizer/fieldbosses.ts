@@ -2,7 +2,7 @@ import type { FightSummary } from "../combat/parts";
 
 // Field bosses respawn on a countdown from their kill, so each server has its own times and no
 // schedule exists. We work them out from the kills PowerMeter saw: kill time + respawn interval.
-// Intervals: Game8's field boss list (2026-10-16), estimated, to check in game. Codes: src/data/i18n/npcs.
+// Intervals: estimated (2026-10-16), to check in game. Codes: src/data/i18n/npcs.
 
 const H = 60; // minutes
 /** NPC code → zone and respawn interval in minutes. Verteron is Elyos, Altgard Asmodian. */

@@ -1,10 +1,6 @@
-// World map data from the open-source aion2-interactive-map project
-// (https://github.com/aion2-interactive-map/aion2-interactive-map), data under
-// CC BY-NC 4.0 by Yihao Liu (tc-imba). Only /public/data and the English
-// locale are used; its GPL /src code is not.
+// World map data. Only /public/data and the English locale are used.
 // Writes src/data/map/maps.json. Run: node scripts/fetch-map.mjs
-// Map tiles are NOT copied: the page loads them from the project's GitHub
-// Pages site (they are game textures, outside the CC-licensed /public/data).
+// Map tiles are NOT copied: the page loads them (they are game textures).
 import { writeFileSync } from "node:fs";
 
 const RAW = "https://raw.githubusercontent.com/aion2-interactive-map/aion2-interactive-map/master/public/";

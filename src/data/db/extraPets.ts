@@ -6,7 +6,7 @@ import balloon01 from "../../assets/pm/pets/Balloon_01.webp";
 import ghost01 from "../../assets/pm/pets/Ghost_01.webp";
 import pumpkin01 from "../../assets/pm/pets/Pumpkin_01.webp";
 
-// Special pets of the shop newer than the game data archive (Global 204): name, code and portrait from Aion2Data
+// Special pets of the shop newer than the game data archive (Global 204): name, code and portrait
 // (client 2026.11.11), the pet ids in src/data/pet_ids.json, their Black Market items in src/data/pet_items.json.
 // They join the archive's creature list until the archive has them (a code it has wins).
 const PETS: [code: string, name: string, portrait: string][] = [

@@ -50,7 +50,7 @@ const RAID = { name: "Abyssal Forge: Ludra", art: ludra, id: "600082", players: 
 const IDS = [...EXPEDITIONS.flatMap((e) => e.ids), ...TRANSCENDENCE.flatMap((d) => d.ids), RAID.id];
 // Event Sanctuary, 2026-11-25 → 2026-12-16 (the owner's in-game window: Lv 45, item level 2,100, 10 players, Final Boss
 // Kill Count x/7, 10,000 Corroded Coin once a week). The archive has a level 99 / 3,500 version of it, not this one: the
-// card is written here and leaves on its own after the last day. Bosses from the game files (Aion2Data); reset Wednesday.
+// card is written here and leaves on its own after the last day. Bosses from the game files; reset Wednesday.
 const EVENT_RAID_END = Date.parse("2026-12-17T00:00:00");
 const EVENT_RAID = {
   id: "event-corroded",
