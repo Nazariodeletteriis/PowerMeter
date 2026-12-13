@@ -19,7 +19,7 @@ import {
 } from "@phosphor-icons/react";
 import { LANGUAGE_SETTING, LANGUAGES, type Key } from "../i18n";
 import { PATREON_URL, USER_NAME_KEY, WIDGET_SETTINGS, type CaptureStatus } from "../Shell";
-import { chime, POPUP_KEY, POPUP_SECONDS_KEY, popupSeconds, VOLUME_KEY } from "../chime";
+import { chime, POPUP_KEY, VOLUME_KEY } from "../chime";
 import { usePoll } from "../usePoll";
 import { useEntitlement } from "../entitlement";
 import { ProfileAvatar } from "../ui";
@@ -83,7 +83,6 @@ const WIDGET_DEFAULTS: Record<string, string> = {
   "dpsMeter.showSuspendBtn": "false",
   [VOLUME_KEY]: "50",
   [POPUP_KEY]: "1",
-  [POPUP_SECONDS_KEY]: "8",
   "petPopup.enabled": "true", // read by lib.rs: only "false" turns the pet popup off
   "petMarket.enabled": "true", // read by lib.rs: only "false" turns the Black Market panel off
 };
@@ -305,7 +304,6 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
     });
   };
   const volume = widgetNumber(VOLUME_KEY);
-  const seconds = popupSeconds(widgetValue(POPUP_SECONDS_KEY));
 
   const edit = (patch: Partial<typeof draft>) => {
     setDraft((d) => ({ ...d, ...patch }));
@@ -548,12 +546,7 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
         </Row>
         <Row label={t("widgetset.popup")} desc={t("widgetset.popupHint")}>
           <Switch label={t("widgetset.popup")} on={widgetValue(POPUP_KEY) !== "0"} set={(on) => setting(POPUP_KEY, on ? "1" : "0")} />
-        </Row>
-        <Row label={t("widgetset.popupDuration")} desc={t("widgetset.popupDurationHint")}>
-          {range(t("widgetset.popupDuration"), seconds, 3, 30, (v) => setting(POPUP_SECONDS_KEY, String(v)), {
-            format: (n) => t("widgetset.seconds", { n }),
-          })}
-          {button(t("widgetset.preview"), () => run(() => emit("pm-event-popup-test", { seconds })))}
+          {button(t("widgetset.preview"), () => run(() => emit("pm-event-popup-test", {})))}
         </Row>
         {widgetSwitch("petPopup.enabled", t("widgetset.petPopup"), t("widgetset.petPopupHint"))}
         {widgetSwitch("petMarket.enabled", t("widgetset.petMarket"), t("widgetset.petMarketHint"))}

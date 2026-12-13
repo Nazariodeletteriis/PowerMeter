@@ -3,13 +3,7 @@ export const VOLUME_KEY = "pm.eventVolume"; // 0-100, set in the widget's Settin
 export const LEAD_KEY = "pm.eventLead"; // minutes before a start the notice rings, one or more ("10,3"), set on the Timer page
 export const LEADS = [1, 3, 5, 10];
 export const MUTED_KEY = "pm.eventMuted"; // JSON array of event names with no notice (names can hold commas), Timer page
-export const POPUP_KEY = "pm.eventPopup"; // "0" = no popup over the widget when an event notice opens; on when unset
-export const POPUP_SECONDS_KEY = "pm.eventPopupSeconds"; // how long the popup stays, 3-30 s
-/** The popup's seconds: 3-30, 8 when unset or out of range. */
-export const popupSeconds = (value?: string) => {
-  const n = Math.round(Number(value));
-  return n >= 3 && n <= 30 ? n : 8;
-};
+export const POPUP_KEY = "pm.eventPopup"; // "0" = no event popup (EventPopup.tsx) when a notice rings; on when unset
 /** The lead setting in minutes, longest first: the ones of LEADS in the list ("10,3"; a lone "10" from before still
  *  reads), [10] when unset or none is known. */
 export const leadList = (value?: string) => {

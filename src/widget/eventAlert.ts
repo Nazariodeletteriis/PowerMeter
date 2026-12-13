@@ -6,7 +6,7 @@
 // window, which is open whenever the app is.
 import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
-import { chime, LEAD_KEY, leadList, MUTED_KEY, mutedNames, POPUP_KEY, POPUP_SECONDS_KEY, popupSeconds, SOUND_KEY, VOLUME_KEY } from "../dashboard/chime";
+import { chime, LEAD_KEY, leadList, MUTED_KEY, mutedNames, POPUP_KEY, SOUND_KEY, VOLUME_KEY } from "../dashboard/chime";
 import { leadNotice, type GameEvent } from "../dashboard/pages/organizer/schedule";
 
 const RELOAD = 60 * 60e3; // the archive can bring new rules while the app runs
@@ -33,12 +33,11 @@ if (w.A2_VIEW === "main") {
 
   const say = (key: string, vars: Record<string, string>, fallback: string) => w.i18n?.format?.(key, vars, fallback) ?? fallback;
   // The popup is its own window at the bottom right of the screen (EventPopup.tsx, "eventpop"), like the pet card.
-  const showPopup = (name: string, start: number, seconds: number, test = false) =>
-    void emitTo("eventpop", "event-alert", { name, start, seconds, test }).catch(() => {});
-  // "Preview" next to the popup options in the dashboard (Settings): replaces itself, never queues.
-  listen<{ seconds: number }>("pm-event-popup-test", ({ payload }) =>
-    showPopup(say("pmWidget.eventPopupTest", {}, "Test popup"), Date.now() + leads()[0], popupSeconds(String(payload?.seconds)), true),
-  ).catch(() => {});
+  // Names as a list: muting one on the Timer page takes it off the popup's queue at once.
+  const showPopup = (names: string[], start: number, test = false) =>
+    void emitTo("eventpop", "event-alert", { names, start, test }).catch(() => {});
+  // "Preview" next to the popup switch in Settings: a short card (5 s countdown, then "started"), replaces itself.
+  listen("pm-event-popup-test", () => showPopup([say("pmWidget.eventPopupTest", {}, "Test popup")], Date.now() + 5e3, true)).catch(() => {});
 
   const tick = () => {
     const now = Date.now();
@@ -55,7 +54,7 @@ if (w.A2_VIEW === "main") {
       .filter((d) => d.names.length);
     if (settings[OFF_KEY] === "1" || !due.length) return;
     if (settings[SOUND_KEY] === "1") chime(settings[VOLUME_KEY]);
-    if (settings[POPUP_KEY] !== "0") for (const d of due) showPopup(d.names.join(", "), d.start, popupSeconds(settings[POPUP_SECONDS_KEY]));
+    if (settings[POPUP_KEY] !== "0") for (const d of due) showPopup(d.names, d.start);
   };
   // Ticks start once the settings are read (off, muted, leads); a failed read retries rather than ringing blind.
   const boot = () =>

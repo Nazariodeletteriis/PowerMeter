@@ -611,80 +611,6 @@
   .pmCounter > img { width: 16px; height: 16px; flex: none; object-fit: contain; }
   .pmCounterPlus { color: var(--pm-you); }
   .pmCounterMax { color: var(--pm-ui-muted); font-weight: 400; }
-  /* Event popup (src/widget/eventAlert.ts): over the list, under the bar, for the set seconds.
-     Drops in from the bar (ease-out 200ms), leaves the same way faster; the bar underneath is the
-     time left (its animation is the timer, paused while the pointer is on the popup). */
-  .pmEventPopup {
-    position: absolute;
-    top: 48px;
-    left: 10px;
-    right: 10px;
-    z-index: 3;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 10px;
-    padding: 10px 8px 12px 12px;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--pm-red) 60%, transparent);
-    border-radius: var(--pm-r-container);
-    background: var(--pm-wsurf);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    color: #ffffff;
-    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  @starting-style {
-    .pmEventPopup { opacity: 0; transform: translateY(-6px) scale(0.97); }
-  }
-  .pmEventPopup[hidden] { display: none; }
-  .pmEventPopup.isLeaving {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-    transition-duration: 150ms;
-    pointer-events: none;
-  }
-  .pmEventPopup > svg { width: 18px; height: 18px; margin-top: 1px; color: var(--pm-hot); }
-  .pmEventPopupTitle { color: var(--pm-redt); font-weight: 600; font-size: 11px; line-height: 1.4; }
-  /* Wraps: two events starting together ("Shugo Festival, Spacetime Rift") must read in full. */
-  .pmEventPopupName {
-    font-weight: 700; font-size: 13px; line-height: 1.3;
-    overflow-wrap: anywhere;
-  }
-  .pmEventPopupTime { color: var(--pm-widget-muted); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
-  .pmEventPopupAlert {
-    position: absolute;
-    width: 1px; height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .pmEventPopupClose {
-    display: grid; place-items: center;
-    width: 24px; height: 24px;
-    padding: 0; border: 0; border-radius: 4px;
-    background: transparent; color: var(--pm-redt);
-    cursor: pointer;
-  }
-  .pmEventPopupClose:focus-visible { outline: 2px solid var(--pm-hot); outline-offset: -2px; }
-  @media (hover: hover) and (pointer: fine) {
-    .pmEventPopupClose:hover { background: color-mix(in srgb, var(--pm-red) 22%, transparent); }
-  }
-  .pmEventPopupBar {
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    height: 2px;
-    background: var(--pm-red);
-    transform-origin: left;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pmEventPopup { transition: opacity 200ms ease; }
-    .pmEventPopup.isLeaving { transform: none; }
-    @starting-style {
-      .pmEventPopup { transform: none; }
-    }
-    /* Still the timer, not drawn: the countdown text says the same. */
-    .pmEventPopupBar { opacity: 0; }
-  }
 
   /* Fight timer / status, centred in the bar (moved there by pmWidget.js). In a
      fight it shows the timer; out of it the grey dot and the status ("Idle"). */
@@ -1416,7 +1342,6 @@
     background: var(--pm-card);
   }
   .meter.slim > .meterFooter { order: 2; }
-  .meter.slim .pmEventPopup { left: 8px; right: 8px; }
   .meter.slim .pmEmpty { padding: 8px 10px 12px; }
 
   /* Header: tabs | PVE · timer, then target ... HP %, then the 2px HP bar. The boss row's box

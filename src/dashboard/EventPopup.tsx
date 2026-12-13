@@ -4,13 +4,14 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { BellRingingIcon } from "@phosphor-icons/react";
 import type { Settings } from "./App";
+import { MUTED_KEY, mutedNames } from "./chime";
 import { initialLanguage, LANGUAGE_SETTING, translator } from "./i18n";
 import { applyPalette } from "./pages/system/theme";
 import { startMove } from "./pages/world/Minimap";
 import "./eventPopup.css";
 
-/** What the widget's event notice sends (src/widget/eventAlert.ts): the event names and its start (ms). */
-type EventAlert = { name: string; start: number; seconds: number; test?: boolean };
+/** What the widget's event notice sends (src/widget/eventAlert.ts): the event names and their start (ms). */
+type EventAlert = { names: string[]; start: number; test?: boolean };
 
 const LEAVE_MS = 150; // .evPop.isLeaving transition
 /** The card stays until the event starts, then says so this long. */
@@ -41,8 +42,12 @@ export function EventPopup() {
     invoke<Settings>("get_settings").then(setSettings, () => {});
     const stopSettings = listen<{ key: string; value: string }>("setting-changed", ({ payload }) => {
       setSettings((s) => ({ ...s, [payload.key]: String(payload.value) }));
-      // "Event alerts" turned off in the Controls window: the queue goes too.
+      // "Event alerts" turned off in the Controls window: the queue goes too. An event muted on the Timer page leaves it.
       if (payload.key === "pm.eventAlerts.off" && String(payload.value) === "1") setAlerts([]);
+      if (payload.key === MUTED_KEY) {
+        const muted = mutedNames(String(payload.value));
+        setAlerts((list) => list.map((a) => (a.test ? a : { ...a, names: a.names.filter((n) => !muted.includes(n)) })).filter((a) => a.names.length));
+      }
     });
     const stopAlerts = listen<EventAlert>("event-alert", ({ payload }) => {
       const at = Date.now();
@@ -68,7 +73,7 @@ export function EventPopup() {
   useEffect(() => {
     if (!first) return;
     const id = window.setTimeout(() => {
-      const drop = () => setAlerts((list) => list.filter((a) => a !== first));
+      const drop = () => setAlerts((list) => list.filter((a) => a.start !== first.start));
       if (alerts.length > 1) return drop();
       setLeaving(true);
       timers.current.push(window.setTimeout(drop, LEAVE_MS));
@@ -104,7 +109,7 @@ export function EventPopup() {
           {left > 0 ? t("events.startsIn") : t("events.started")}
           {more > 0 && ` · +${more}`}
         </span>
-        <span className="evPopName">{first.name}</span>
+        <span className="evPopName">{first.names.join(", ")}</span>
       </div>
       {left > 0 && <span className="evPopTime">{clock(left)}</span>}
       {/* The time left before the start, from when the card came. */}
