@@ -2,6 +2,32 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.0
+
+- Adicionado: Tarefas: uma lista de verificação das atividades diárias e semanais de todas as tuas personagens, como tabela (personagens × atividades) ou lista, com os contadores do widget por personagem, a última leitura de cada um, os limites e tarefas tuas que se mantêm entre reinícios.
+- Adicionado: Janela Timer sobre o jogo (Opções → Eventos): a próxima janela de cada evento, com os que estão a decorrer primeiro e o tempo restante.
+- Adicionado: Avisos de eventos: vários avisos prévios por evento (1, 3, 5 e 10 minutos), cada evento ativável ou não na página Timer, e um popup que põe em fila os eventos próximos em vez de mostrar só o último.
+- Adicionado: Os horários dos chefes do Abismo seguem o regresso dos servidores após a manutenção da semana, por isso um regresso tardio já não deixa os timers adiantados.
+- Adicionado: Chefes de campo no Timer: uma morte que viste distingue-se de uma presumida, e uma previsão expira um intervalo de respawn depois da hora prevista.
+- Adicionado: Medidor: DPS dos "últimos 5 s" junto à média (Configurações → Widget DPS), a estimativa da morte do chefe junto ao timer de berserk, "5/8" quando o limite de linhas esconde jogadores, e o HP do chefe e o teu ping na pílula (cada um pode ser desativado).
+- Adicionado: Medidor: interruptor de DPS total no medidor compacto, em DPS, Cura e Aggro.
+- Adicionado: Medidor: numa força ou num campo de batalha o medidor mostra o teu lado, com as percentagens sobre o seu dano; larga-o assim que a partida acaba ou saíres.
+- Adicionado: Curas: o jogo envia um só valor por cura, por isso o overheal e os escudos são marcados como indisponíveis em vez de estimados.
+- Adicionado: Histórico: um replay cronológico de uma luta (Histórico → Relatório → Replay).
+- Adicionado: Histórico: as runs de masmorra são guardadas e ficam iguais depois de um reinício; as runs de Nightmare são reconhecidas.
+- Adicionado: Treino no boneco: objetivos (livre, 1, 3 ou 5 minutos, dano) que terminam sozinhos, o teu recorde pessoal por personagem, classe e objetivo, e a série de tentativas.
+- Adicionado: PVP MOD: kills, assistências, mortes e Pontos do Abismo, "Abatido por" com o nome do assassino, a linha da temporada, sessões guardadas entre reinícios, Redefinir para fechar uma sessão e Nova temporada.
+- Adicionado: Logs online: as lutas à espera de envio sobrevivem a um reinício, e a visibilidade dos envios automáticos e manuais define-se em Configurações.
+- Adicionado: Black Market: mostrar os pets no MAX (sempre no fim) ou só os que não tens, ordenar por dificuldade de farmar, nível ou nome; "?" quando não se conhece nenhuma coleção, em vez de todos os pets bloqueados.
+- Adicionado: Mapa e Cube Finder: os spots densos de cubos e monólitos são agrupados com a sua contagem a pouco zoom (um clique aproxima); o zoom do Cube Finder mantém à vista os spots num raio de 100, 200 ou 400 m (Opções).
+- Corrigido: Grupo: nomes longos, poder de combate em falta e vagas vazias na lista do grupo.
+- Corrigido: Chefe: depois de um wipe, voltar a puxar o chefe recomeça o seu dano, curas e mortes, e a tentativa falhada é guardada inteira no Histórico.
+- Corrigido: Klaw e Hydraulic Press já não são contados como chefes.
+- Corrigido: Pets: a subida de nível de um pet no jogo faz avançar o contador do pet.
+- Corrigido: Os resets diários e semanais seguem o relógio da tua região (Europa 08:00 UTC, América do Norte 09:00 hora de Nova Iorque); entrar com um alt já não sobrescreve os contadores da personagem anterior.
+- Corrigido: Uma morte causada por um monstro já não é contada como morte PvP.
+- Corrigido: Os links abertos a partir da app vão direto para o teu navegador.
+
 ## 0.5.82
 
 - Corrigido: Medidor, Mapa e Cube Finder: com o medidor aberto antes do jogo, um download grande no PC podia prender o medidor no lugar do jogo, deixando o medidor vazio e o mapa sem a tua posição até reiniciar. Agora o medidor ignora o tráfego web e solta em 2 minutos uma conexão que não é o jogo.

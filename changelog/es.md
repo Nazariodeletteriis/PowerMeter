@@ -2,6 +2,32 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.0
+
+- Añadido: Tareas: una lista de comprobación de las actividades diarias y semanales de todos tus personajes, como tabla (personajes × actividades) o como lista, con los contadores del widget por personaje, la última vez que se leyó cada uno, los límites y tareas propias que se conservan entre reinicios.
+- Añadido: Ventana Temporizador sobre el juego (Opciones → Eventos): la próxima ventana de cada evento, con los que están en curso primero y el tiempo restante.
+- Añadido: Avisos de eventos: varios avisos previos por evento (1, 3, 5 y 10 minutos), cada evento activable o no desde la página Temporizador, y un popup que pone en cola los eventos cercanos en lugar de mostrar solo el último.
+- Añadido: Los horarios de los jefes del Abismo siguen la vuelta de los servidores tras el mantenimiento de la semana, así que una vuelta tardía ya no deja los temporizadores adelantados.
+- Añadido: Jefes de campo en el Temporizador: una muerte que viste se distingue de una presunta, y una predicción caduca un intervalo de reaparición después de la hora prevista.
+- Añadido: Medidor: DPS de los "últimos 5 s" junto al promedio (Ajustes → Widget DPS), la estimación de la muerte del jefe junto al temporizador de berserk, "5/8" cuando el límite de filas oculta jugadores, y los HP del jefe y tu ping en la píldora (cada uno se puede desactivar).
+- Añadido: Medidor: interruptor de DPS total en el medidor compacto, en DPS, Curación y Aggro.
+- Añadido: Medidor: en una fuerza o en un campo de batalla el medidor muestra tu bando, con los porcentajes sobre su daño; lo suelta en cuanto termina la partida o te vas.
+- Añadido: Curaciones: el juego envía una sola cantidad por curación, así que el overheal y los escudos se marcan como no disponibles en lugar de estimarse.
+- Añadido: Historial: una repetición cronológica de un combate (Historial → Informe → Repetición).
+- Añadido: Historial: las mazmorras se guardan y se mantienen iguales tras un reinicio; las partidas de Nightmare se reconocen.
+- Añadido: Entrenador en el muñeco: objetivos (libre, 1, 3 o 5 minutos, daño) que se detienen solos, tu mejor marca personal por personaje, clase y objetivo, y la serie de intentos.
+- Añadido: PVP MOD: kills, asistencias, muertes y Puntos del Abismo, "Abatido por" con el nombre del asesino, la línea de la temporada, sesiones guardadas entre reinicios, Restablecer para cerrar una sesión y Nueva temporada.
+- Añadido: Registros en línea: los combates pendientes de subir sobreviven a un reinicio, y la visibilidad de las subidas automáticas y manuales se elige en Ajustes.
+- Añadido: Black Market: mostrar las mascotas en MAX (siempre al final) o solo las que no tienes, ordenar por dificultad de conseguirlas, nivel o nombre; "?" cuando no se conoce ninguna colección, en lugar de todas las mascotas bloqueadas.
+- Añadido: Mapa y Cube Finder: los puntos densos de cubos y monolitos se agrupan con su número a poco zoom (un clic acerca); el zoom del Cube Finder mantiene a la vista los puntos a 100, 200 o 400 m (Opciones).
+- Corregido: Grupo: nombres largos, poder de combate ausente y huecos vacíos en la lista del grupo.
+- Corregido: Jefe: tras un wipe, volver a atacar al jefe reinicia su daño, curaciones y muertes, y el intento fallido se guarda entero en el Historial.
+- Corregido: Klaw y Hydraulic Press ya no se cuentan como jefes.
+- Corregido: Mascotas: la subida de nivel de una mascota en el juego mueve el contador de la mascota.
+- Corregido: Los reinicios diarios y semanales siguen el reloj de tu región (Europa 08:00 UTC, Norteamérica 09:00 hora de Nueva York); entrar con un alt ya no sobrescribe los contadores del personaje anterior.
+- Corregido: Una muerte a manos de un monstruo ya no se cuenta como muerte PvP.
+- Corregido: Los enlaces abiertos desde la app van directamente a tu navegador.
+
 ## 0.5.82
 
 - Corregido: Medidor, Mapa y Cube Finder: con el medidor abierto antes del juego, una descarga grande en el PC podía captar el medidor en lugar del juego, dejando el medidor vacío y el mapa sin tu posición hasta reiniciar. Ahora el medidor ignora el tráfico web y suelta en 2 minutos una conexión que no es el juego.

@@ -4,6 +4,32 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.0
+
+- Added: Activities: a checklist of daily and weekly activities for all your characters, as a table (characters × activities) or a list, with the widget's counters per character, the last time each was read, caps, and tasks of your own that stay between restarts.
+- Added: Timer window over the game (Options → Events): the next window of every event, the ones in progress first with the time left.
+- Added: Event notices: several leads per event (1, 3, 5 and 10 minutes), each event on or off from the Timer page, and a popup that queues events close together instead of showing only the last one.
+- Added: Abyss boss times follow the week's server return after the maintenance, so a late return no longer leaves the timers early.
+- Added: Field bosses in the Timer: a kill you saw is told apart from a presumed one, and a prediction expires one respawn interval after it was due.
+- Added: Meter: "last 5 s" DPS next to the average (Settings → DPS widget), the boss kill estimate next to the berserk timer, "5/8" when the row limit hides players, and the boss HP and your ping in the pill (each can be turned off).
+- Added: Meter: total DPS switch in the compact meter, in DPS, Heal and Aggro.
+- Added: Meter: in a force or on a battlefield the meter shows your side, with shares of its damage; it lets go of it as soon as the match ends or you leave.
+- Added: Heals: the game sends one amount per heal, so overheal and shields are marked as not available instead of being guessed.
+- Added: History: a fight's chronological replay (History → Report → Replay).
+- Added: History: dungeon runs are saved and stay the same after a restart; Nightmare runs are recognized.
+- Added: Trainer on the dummy: goals (free, 1, 3 or 5 minutes, damage) that stop by themselves, your personal best per character, class and goal, and the series of attempts.
+- Added: PVP MOD: kills, assists, deaths and Abyss Points, "Killed by" with the killer's name, the season line, sessions saved between restarts, Reset to close a session and New season.
+- Added: Online logs: fights waiting to upload survive a restart, and the visibility of automatic and manual uploads is set in Settings.
+- Added: Black Market: show pets at MAX (always last) or only the ones you don't own, order by hard to farm, level or name; "?" when no collection is known instead of every pet locked.
+- Added: Map and Cube Finder: dense cube and monolith spots are grouped with their count at low zoom (a click zooms in); Cube Finder's zoom keeps the spots within 100, 200 or 400 m in view (Options).
+- Fixed: Party: long names, missing combat power and empty slots in the party list.
+- Fixed: Boss: after a wipe, pulling the boss again starts its damage, heals and deaths over, and the failed pull is saved whole in the History.
+- Fixed: Klaw and Hydraulic Press are no longer counted as bosses.
+- Fixed: Pets: a pet's level up in game moves the pet counter.
+- Fixed: Daily and weekly resets follow your region's clock (Europe 08:00 UTC, North America 09:00 New York time); logging in on an alt no longer overwrites the previous character's counters.
+- Fixed: A death to a monster is no longer counted as a PvP death.
+- Fixed: Links opened from the app go straight to your browser.
+
 ## 0.5.82
 
 - Fixed: Meter, Map and Cube Finder: with the meter open before the game, a large download on your PC could catch the meter instead of the game, leaving the meter empty and the map without your position until a restart. The meter now ignores web traffic and lets go of a connection that is not the game within 2 minutes.

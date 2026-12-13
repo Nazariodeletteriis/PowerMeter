@@ -2,6 +2,32 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.0
+
+- Ajouté : Tâches : une liste de contrôle des activités quotidiennes et hebdomadaires de tous tes personnages, sous forme de tableau (personnages × activités) ou de liste, avec les compteurs du widget par personnage, la dernière lecture de chacun, les plafonds et des tâches à toi qui restent d'un redémarrage à l'autre.
+- Ajouté : Fenêtre Minuteur au-dessus du jeu (Options → Événements) : la prochaine fenêtre de chaque événement, ceux en cours d'abord avec le temps restant.
+- Ajouté : Alertes d'événements : plusieurs préavis par événement (1, 3, 5 et 10 minutes), chaque événement activable ou non depuis la page Minuteur, et un popup qui met en file les événements rapprochés au lieu de n'afficher que le dernier.
+- Ajouté : Les horaires des boss de l'Abysse suivent le retour des serveurs après la maintenance de la semaine, si bien qu'un retour tardif ne laisse plus les minuteurs en avance.
+- Ajouté : Boss de terrain dans le Minuteur : une élimination que tu as vue se distingue d'une élimination présumée, et une prévision expire un intervalle de réapparition après l'heure prévue.
+- Ajouté : Meter : DPS des « 5 dernières s » à côté de la moyenne (Paramètres → Widget DPS), l'estimation de l'élimination du boss à côté du minuteur de berserk, « 5/8 » quand la limite de lignes masque des joueurs, et les HP du boss et ton ping dans la pilule (chacun peut être désactivé).
+- Ajouté : Meter : interrupteur DPS total dans le meter compact, dans DPS, Soins et Aggro.
+- Ajouté : Meter : dans une force ou sur un champ de bataille, le meter affiche ton camp, avec les parts de ses dégâts ; il le lâche dès que la partie se termine ou que tu pars.
+- Ajouté : Soins : le jeu n'envoie qu'un seul montant par soin, donc l'overheal et les boucliers sont indiqués comme non disponibles au lieu d'être devinés.
+- Ajouté : Historique : un replay chronologique d'un combat (Historique → Rapport → Replay).
+- Ajouté : Historique : les runs de donjon sont enregistrées et restent identiques après un redémarrage ; les runs Nightmare sont reconnues.
+- Ajouté : Entraînement sur le mannequin : des objectifs (libre, 1, 3 ou 5 minutes, dégâts) qui s'arrêtent d'eux-mêmes, ton record personnel par personnage, classe et objectif, et la série des essais.
+- Ajouté : PVP MOD : éliminations, assistances, morts et Points d'Abysse, « Tué par » avec le nom du tueur, la ligne de la saison, des sessions conservées entre les redémarrages, Réinitialiser pour clore une session et Nouvelle saison.
+- Ajouté : Journaux en ligne : les combats en attente d'envoi survivent à un redémarrage, et la visibilité des envois automatiques et manuels se règle dans Paramètres.
+- Ajouté : Black Market : afficher les familiers au MAX (toujours en dernier) ou seulement ceux que tu n'as pas, trier par difficulté à farmer, niveau ou nom ; « ? » quand aucune collection n'est connue, au lieu de tous les familiers verrouillés.
+- Ajouté : Carte et Cube Finder : les spots denses de cubes et de monolithes sont regroupés avec leur nombre à faible zoom (un clic zoome) ; le zoom du Cube Finder garde en vue les spots dans un rayon de 100, 200 ou 400 m (Options).
+- Corrigé : Groupe : noms longs, puissance de combat manquante et places vides dans la liste du groupe.
+- Corrigé : Boss : après un wipe, reprendre le boss repart de zéro pour ses dégâts, soins et morts, et la tentative ratée est enregistrée en entier dans l'Historique.
+- Corrigé : Klaw et Hydraulic Press ne sont plus comptés comme des boss.
+- Corrigé : Familiers : la montée de niveau d'un familier en jeu fait avancer le compteur du familier.
+- Corrigé : Les réinitialisations quotidiennes et hebdomadaires suivent l'horloge de ta région (Europe 08:00 UTC, Amérique du Nord 09:00 heure de New York) ; se connecter avec un alt n'écrase plus les compteurs du personnage précédent.
+- Corrigé : Une mort causée par un monstre n'est plus comptée comme une mort PvP.
+- Corrigé : Les liens ouverts depuis l'app vont directement à ton navigateur.
+
 ## 0.5.82
 
 - Corrigé : Meter, Carte et Cube Finder : avec le meter ouvert avant le jeu, un gros téléchargement sur le PC pouvait capter le meter à la place du jeu, laissant le meter vide et la carte sans ta position jusqu'au redémarrage. Le meter ignore désormais le trafic web et lâche en 2 minutes une connexion qui n'est pas le jeu.

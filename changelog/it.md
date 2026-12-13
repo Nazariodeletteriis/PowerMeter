@@ -2,6 +2,32 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.0
+
+- Aggiunto: Attività: una lista delle attività giornaliere e settimanali di tutti i tuoi personaggi, come tabella (personaggi × attività) o elenco, con i contatori del widget per personaggio, l'ultima lettura di ciascuno, i limiti e attività tue che restano tra un riavvio e l'altro.
+- Aggiunto: Finestra Timer sopra il gioco (Opzioni → Eventi): la prossima finestra di ogni evento, prima quelli in corso con il tempo rimasto.
+- Aggiunto: Avvisi eventi: più anticipi per evento (1, 3, 5 e 10 minuti), ogni evento attivabile o no dalla pagina Timer, e un popup che mette in coda gli eventi vicini invece di mostrare solo l'ultimo.
+- Aggiunto: Gli orari dei boss dell'Abisso seguono il ritorno online dei server dopo la manutenzione della settimana, così un ritorno in ritardo non lascia i timer in anticipo.
+- Aggiunto: Field boss nel Timer: una kill che hai visto si distingue da una presunta, e una previsione scade un intervallo di respawn dopo l'ora prevista.
+- Aggiunto: Meter: DPS degli "ultimi 5 s" accanto alla media (Impostazioni → Widget DPS), la stima del kill del boss accanto al timer berserk, "5/8" quando il limite di righe nasconde giocatori, e HP del boss e ping nella pillola (ognuno si può spegnere).
+- Aggiunto: Meter: interruttore Totale DPS nel meter compatto, in DPS, Cure e Aggro.
+- Aggiunto: Meter: in un force o in un campo di battaglia il meter mostra la tua parte, con le percentuali sul suo danno; la lascia appena la partita finisce o esci.
+- Aggiunto: Cure: il gioco manda un solo importo per cura, quindi overheal e scudi sono indicati come non disponibili invece di essere stimati.
+- Aggiunto: Storico: replay cronologico di uno scontro (Storico → Report → Replay).
+- Aggiunto: Storico: le run dei dungeon vengono salvate e restano uguali dopo un riavvio; le run Nightmare vengono riconosciute.
+- Aggiunto: Trainer sul manichino: obiettivi (libero, 1, 3 o 5 minuti, danno) che si fermano da soli, il tuo record personale per personaggio, classe e obiettivo, e la serie dei tentativi.
+- Aggiunto: PVP MOD: kill, assist, morti e Punti Abisso, "Ucciso da" con il nome di chi ti ha ucciso, la riga della stagione, sessioni salvate tra un riavvio e l'altro, Reset per chiudere una sessione e Nuova stagione.
+- Aggiunto: Log online: gli scontri in attesa di caricamento sopravvivono a un riavvio, e la visibilità dei caricamenti automatici e manuali si sceglie in Impostazioni.
+- Aggiunto: Black Market: mostra i pet al MAX (sempre in fondo) o solo quelli che non hai, ordina per difficoltà, livello o nome; "?" quando non si conosce la collezione invece di tutti i pet bloccati.
+- Aggiunto: Mappa e Cube Finder: a zoom basso gli spot di cubi e monoliti vicini sono raggruppati con il loro numero (un clic avvicina); lo zoom del Cube Finder tiene in vista gli spot entro 100, 200 o 400 m (Opzioni).
+- Corretto: Party: nomi lunghi, potere di combattimento mancante e posti vuoti nella lista del gruppo.
+- Corretto: Boss: dopo un wipe, riprendere il boss fa ripartire danno, cure e morti, e il tentativo fallito viene salvato intero nello Storico.
+- Corretto: Klaw e Hydraulic Press non vengono più contati come boss.
+- Corretto: Pet: il level up di un pet nel gioco fa avanzare il contatore del pet.
+- Corretto: I reset giornalieri e settimanali seguono l'orario della tua regione (Europa 08:00 UTC, Nord America 09:00 ora di New York); entrare con un alt non sovrascrive più i contatori del personaggio precedente.
+- Corretto: Una morte causata da un mostro non viene più contata come morte PvP.
+- Corretto: I link aperti dall'app vanno direttamente al browser.
+
 ## 0.5.82
 
 - Corretto: Meter, Mappa e Cube Finder: con il meter aperto prima del gioco, un download pesante sul PC poteva agganciare il meter al posto del gioco, lasciando il meter vuoto e la mappa senza la tua posizione fino al riavvio. Ora il meter ignora il traffico web e lascia entro 2 minuti una connessione che non è il gioco.

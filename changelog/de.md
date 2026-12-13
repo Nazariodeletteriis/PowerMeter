@@ -2,6 +2,32 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.0
+
+- Hinzugefügt: Aufgaben: eine Checkliste der täglichen und wöchentlichen Aufgaben aller deiner Charaktere, als Tabelle (Charaktere × Aufgaben) oder als Liste, mit den Widget-Zählern pro Charakter, dem letzten Auslesen jedes Zählers, den Obergrenzen und eigenen Aufgaben, die einen Neustart überdauern.
+- Hinzugefügt: Timer-Fenster über dem Spiel (Optionen → Events): das nächste Zeitfenster jedes Events, laufende zuerst mit der verbleibenden Zeit.
+- Hinzugefügt: Event-Hinweise: mehrere Vorlaufzeiten pro Event (1, 3, 5 und 10 Minuten), jedes Event auf der Timer-Seite ein- oder ausschaltbar, und ein Popup, das nahe beieinander liegende Events in eine Warteschlange stellt, statt nur das letzte zu zeigen.
+- Hinzugefügt: Die Zeiten der Abyss-Bosse folgen der Rückkehr der Server nach der Wartung dieser Woche, sodass eine verspätete Rückkehr die Timer nicht mehr zu früh laufen lässt.
+- Hinzugefügt: Feldbosse im Timer: ein Kill, den du gesehen hast, wird von einem vermuteten unterschieden, und eine Vorhersage läuft ein Respawn-Intervall nach der vorhergesagten Zeit ab.
+- Hinzugefügt: Meter: DPS der „letzten 5 s“ neben dem Durchschnitt (Einstellungen → DPS-Widget), die Schätzung für den Boss-Kill neben dem Berserk-Timer, „5/8“, wenn das Zeilenlimit Spieler ausblendet, sowie Boss-HP und dein Ping in der Pille (jedes lässt sich ausschalten).
+- Hinzugefügt: Meter: Schalter für Gesamt-DPS im kompakten Meter, in DPS, Heilung und Aggro.
+- Hinzugefügt: Meter: In einer Streitmacht oder auf einem Schlachtfeld zeigt das Meter deine Seite, mit Anteilen an deren Schaden; es lässt sie los, sobald das Match endet oder du sie verlässt.
+- Hinzugefügt: Heilung: Das Spiel sendet pro Heilung nur einen Betrag, daher werden Overheal und Schilde als nicht verfügbar markiert, statt geschätzt zu werden.
+- Hinzugefügt: Verlauf: ein chronologisches Replay eines Kampfes (Verlauf → Bericht → Replay).
+- Hinzugefügt: Verlauf: Dungeon-Läufe werden gespeichert und bleiben nach einem Neustart unverändert; Nightmare-Läufe werden erkannt.
+- Hinzugefügt: Trainer an der Puppe: Ziele (frei, 1, 3 oder 5 Minuten, Schaden), die von selbst enden, dein persönlicher Rekord pro Charakter, Klasse und Ziel sowie die Reihe der Versuche.
+- Hinzugefügt: PVP MOD: Kills, Assists, Tode und Abyss-Punkte, „Getötet von“ mit dem Namen des Killers, die Saisonzeile, zwischen Neustarts gespeicherte Sitzungen, Zurücksetzen zum Beenden einer Sitzung und Neue Saison.
+- Hinzugefügt: Online-Logs: Kämpfe, die auf den Upload warten, überstehen einen Neustart, und die Sichtbarkeit automatischer und manueller Uploads wird in den Einstellungen festgelegt.
+- Hinzugefügt: Black Market: Pets auf MAX anzeigen (immer zuletzt) oder nur die, die du nicht besitzt, sortieren nach Schwierigkeit beim Farmen, Stufe oder Name; „?“, wenn keine Sammlung bekannt ist, statt aller Pets gesperrt.
+- Hinzugefügt: Karte und Cube Finder: Dichte Cube- und Monolith-Spots werden bei niedrigem Zoom mit ihrer Anzahl gruppiert (ein Klick zoomt hinein); der Zoom des Cube Finders hält die Spots im Umkreis von 100, 200 oder 400 m im Blick (Optionen).
+- Behoben: Gruppe: lange Namen, fehlende Kampfkraft und leere Plätze in der Gruppenliste.
+- Behoben: Boss: Nach einem Wipe beginnen Schaden, Heilung und Tode neu, wenn du den Boss erneut ziehst, und der gescheiterte Versuch wird vollständig im Verlauf gespeichert.
+- Behoben: Klaw und Hydraulic Press werden nicht mehr als Bosse gezählt.
+- Behoben: Pets: Ein Stufenaufstieg eines Pets im Spiel bewegt den Pet-Zähler.
+- Behoben: Tägliche und wöchentliche Resets folgen der Uhr deiner Region (Europa 08:00 UTC, Nordamerika 09:00 New Yorker Zeit); der Login mit einem Alt überschreibt die Zähler des vorherigen Charakters nicht mehr.
+- Behoben: Ein Tod durch ein Monster wird nicht mehr als PvP-Tod gezählt.
+- Behoben: Aus der App geöffnete Links gehen direkt an deinen Browser.
+
 ## 0.5.82
 
 - Behoben: Meter, Karte und Cube Finder: War der Meter vor dem Spiel geöffnet, konnte ein großer Download auf dem PC den Meter statt des Spiels erfassen; der Meter blieb leer und die Karte ohne deine Position bis zum Neustart. Der Meter ignoriert jetzt Webverkehr und lässt eine Verbindung, die nicht das Spiel ist, innerhalb von 2 Minuten los.
