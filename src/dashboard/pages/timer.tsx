@@ -191,14 +191,15 @@ export default function Timer({ t, lang, settings, save, run, onError }: PagePro
                           {w.end > w.start && <small>{clock(w.end, lang)}</small>}
                         </span>
                         <span className="evTlMain">
-                          <span className="evTlName">
+                          {/* Where the rule comes from, on hover: the row stays as the prototype's. */}
+                          <span className="evTlName" title={sourceText(e, t, lang) || undefined}>
                             {e.name}
                             <span className="badge evCat" data-cat={e.category}>
                               {cat?.icon}
                               {cat ? t(cat.label) : e.category}
                             </span>
                           </span>
-                          <small>{[cadenceText(e, now, t, lang), e.location, sourceText(e, t, lang)].filter(Boolean).join(" · ")}</small>
+                          <small>{[cadenceText(e, now, t, lang), e.location].filter(Boolean).join(" · ")}</small>
                         </span>
                         <span className="evTlLeft" role="timer" data-soon={soon(w)}>
                           {w.active ? (
