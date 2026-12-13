@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { ArrowCounterClockwiseIcon, LockSimpleIcon, LockSimpleOpenIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, CalendarPlusIcon, LockSimpleIcon, LockSimpleOpenIcon, XIcon } from "@phosphor-icons/react";
 import type { Settings } from "./App";
 import { errorText, initialLanguage, LANGUAGE_SETTING, translator } from "./i18n";
 import { applyPalette } from "./pages/system/theme";
 import { startMove, useLock } from "./pages/world/Minimap";
-import { addGain, addKills, type PvpKill, type PvpRow } from "./pvpLog";
+import { addGain, addKills, closeSession, newSeason, readPvpStore, seasonTotals, totals, withRows, type PvpKill, type PvpRow, type PvpStore } from "./pvpLog";
 import "./pvpMod.css";
 
-/** Second press on Reset within this time clears the session. */
+/** Second press on Reset or New season within this time does it. */
 const CONFIRM_MS = 3000;
 
 /**
@@ -28,22 +28,43 @@ const TIERS = [
 
 /**
  * PVP MOD (window "pvpmod", powermeter.rs open_pvp_window): the players you kill while it is open, newest first,
- * with the Abyss Points they gave. Kept in this window only; lib.rs drains the kills every tick, open or not.
+ * with the Abyss Points they gave, and your deaths. The open session and the season are saved in the "pvp" store
+ * (pvpLog.ts); lib.rs drains the kills every tick, open or not.
  */
 export function PvpMod() {
   const [settings, setSettings] = useState<Settings>({});
-  const [kills, setKills] = useState<PvpRow[]>([]);
+  const [store, setStore] = useState<PvpStore>(() => readPvpStore(null, Date.now())!);
+  // undefined while the saved store loads, false when it cannot be used (then the window works but never writes).
+  const writable = useRef<boolean>(undefined);
+  // What happened before the saved store came back: applied again on top of it.
+  const pending = useRef<((s: PvpStore) => PvpStore)[]>([]);
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
+  const apply = (op: (s: PvpStore) => PvpStore) => {
+    if (writable.current === undefined) pending.current.push(op);
+    setStore(op);
+  };
+  const rows = (f: (rows: PvpRow[]) => PvpRow[]) => apply((s) => withRows(s, f(s.rows)));
   // Your Abyss Points total as last read (lib.rs `abyss-points`): each change after it is a gain. Unknown until the
   // first one; a login's snapshot is a new baseline, not points gained.
   const apTotal0 = useRef<number>(undefined);
   const [apKnown, setApKnown] = useState(false);
   const [rank, setRank] = useState<AbyssRank | null>(null);
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState<"reset" | "season" | null>(null);
   const [error, setError] = useState<string>();
   const run = (action: () => Promise<unknown>) => void action().catch((e) => setError(String(e)));
   const [locked, toggleLock] = useLock("pvpmod", run);
 
   useEffect(() => {
+    // A failed read is not a missing file: null, so nothing is written over it.
+    invoke<string | null>("pm_store_read", { name: "pvp" })
+      .then((text) => readPvpStore(text, Date.now()), () => null)
+      .then((saved) => {
+        if (writable.current !== undefined) return;
+        writable.current = saved !== null;
+        const ops = pending.current;
+        pending.current = [];
+        setStore(ops.reduce((s, op) => op(s), saved ?? readPvpStore(null, Date.now())!));
+      });
     invoke<Settings>("get_settings").then(setSettings, () => {});
     // An `abyss-rank` that lands before the reply is newer: keep it.
     invoke<AbyssRank | null>("get_abyss_rank").then((r) => setRank((cur) => cur ?? r), () => {});
@@ -51,23 +72,30 @@ export function PvpMod() {
     const stopSettings = listen<{ key: string; value: string }>("setting-changed", ({ payload }) =>
       setSettings((s) => ({ ...s, [payload.key]: String(payload.value) })),
     );
-    const stopKills = listen<PvpKill[]>("pvp-kill", ({ payload }) => setKills((list) => addKills(list, payload)));
+    const stopKills = listen<PvpKill[]>("pvp-kill", ({ payload }) => rows((list) => addKills(list, payload)));
     const stopAp = listen<{ total: number; login: boolean }>("abyss-points", ({ payload }) => {
       const before = apTotal0.current;
       apTotal0.current = payload.total;
       setApKnown(true);
       const gain = before === undefined || payload.login ? 0 : payload.total - before;
       const now = Date.now();
-      if (gain > 0) setKills((list) => addGain(list, gain, now));
+      if (gain > 0) rows((list) => addGain(list, gain, now));
     });
     return () => {
       for (const stop of [stopSettings, stopKills, stopAp, stopRank]) void stop.then((f) => f(), () => {});
     };
   }, []);
 
+  // Every change is saved, one write after the other so an older one never lands last.
+  useEffect(() => {
+    if (!writable.current) return;
+    const text = JSON.stringify(store);
+    saving.current = saving.current.then(() => invoke("pm_store_write", { name: "pvp", text })).catch((e) => setError(String(e)));
+  }, [store]);
+
   useEffect(() => {
     if (!confirm) return;
-    const id = window.setTimeout(() => setConfirm(false), CONFIRM_MS);
+    const id = window.setTimeout(() => setConfirm(null), CONFIRM_MS);
     return () => clearTimeout(id);
   }, [confirm]);
 
@@ -78,20 +106,29 @@ export function PvpMod() {
   useEffect(() => applyPalette(settings), [settings]);
   const t = translator(lang);
 
-  const killCount = kills.filter((k) => k.kind === "kill").length;
-  const apTotal = apKnown ? kills.reduce((n, k) => n + (k.ap ?? 0), 0) : undefined;
+  const kills = store.rows;
+  const session = totals(kills);
+  const season = seasonTotals(store);
+  // AP saved with the session shows at once; otherwise unknown until the first total.
+  const apTotal = apKnown || kills.some((k) => k.ap !== undefined) ? session.ap : undefined;
   const num = (n: number) => n.toLocaleString(lang);
+  const seasonText = t("pvp.season", { k: num(season.kills), a: num(season.assists), d: num(season.deaths), ap: `+${num(season.ap)}` });
+  const seasonSince = t("pvp.seasonSince", { date: new Date(store.seasonStart).toLocaleDateString(lang) });
   const tierName = (tier: number) => TIERS[tier - 1] ?? `Tier ${tier}`;
   // Rank Points still missing to pass the last holder of the grade above (as of the last Rank window read).
   const gap = rank?.next ? rank.next[2] - rank.points + 1 : 0;
   const nextText = rank?.next ? t(gap > 0 ? "pvp.rankNext" : "pvp.rankAhead", { n: num(gap), tier: tierName(rank.next[0]), pos: num(rank.next[1]) }) : undefined;
   const time = (ts: number) => new Date(ts).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const reset = () => {
-    if (!confirm) return setConfirm(true);
-    setKills([]);
-    setConfirm(false);
+  // First press arms, the second (within CONFIRM_MS) closes the session or the season.
+  const press = (which: "reset" | "season", op: (s: PvpStore, now: number) => PvpStore) => {
+    if (confirm !== which) return setConfirm(which);
+    const now = Date.now();
+    apply((s) => op(s, now));
+    setConfirm(null);
   };
-  const resetLabel = t(confirm ? "pvp.resetConfirm" : "pvp.reset");
+  const resetLabel = t(confirm === "reset" ? "pvp.resetConfirm" : "pvp.reset");
+  const seasonLabel = t(confirm === "season" ? "pvp.newSeasonConfirm" : "pvp.newSeason");
+  const seasonEmpty = !season.kills && !season.assists && !season.deaths && !season.ap;
   const lockLabel = t(locked ? "pvp.unlock" : "world.map.lock");
 
   return (
@@ -103,8 +140,27 @@ export function PvpMod() {
         <button type="button" className="pvBtn" aria-pressed={locked} title={lockLabel} aria-label={lockLabel} onClick={toggleLock}>
           {locked ? <LockSimpleIcon aria-hidden="true" weight="fill" /> : <LockSimpleOpenIcon aria-hidden="true" />}
         </button>
-        <button type="button" className="pvBtn" data-confirm={confirm ? "" : undefined} disabled={!kills.length} title={resetLabel} aria-label={resetLabel} onClick={reset}>
+        <button
+          type="button"
+          className="pvBtn"
+          data-confirm={confirm === "reset" ? "" : undefined}
+          disabled={!kills.length}
+          title={resetLabel}
+          aria-label={resetLabel}
+          onClick={() => press("reset", closeSession)}
+        >
           <ArrowCounterClockwiseIcon aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="pvBtn"
+          data-confirm={confirm === "season" ? "" : undefined}
+          disabled={seasonEmpty}
+          title={seasonLabel}
+          aria-label={seasonLabel}
+          onClick={() => press("season", newSeason)}
+        >
+          <CalendarPlusIcon aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -119,23 +175,36 @@ export function PvpMod() {
 
       <dl className="pvStats">
         <div>
-          <dt>{t("pvp.kills")}</dt>
+          <dt title={t("pvp.kills")}>{t("pvp.kills")}</dt>
           <dd className="pvNum" aria-live="polite">
-            {killCount}
+            {num(session.kills)}
           </dd>
         </div>
         <div>
-          <dt>{t("world.currency.abyssPoints")}</dt>
+          <dt title={t("pvp.assists")}>{t("pvp.assists")}</dt>
+          <dd className="pvNum">{num(session.assists)}</dd>
+        </div>
+        <div>
+          <dt title={t("pvp.deaths")}>{t("pvp.deaths")}</dt>
+          <dd className="pvNum">{num(session.deaths)}</dd>
+        </div>
+        <div>
+          <dt title={t("world.currency.abyssPoints")}>{t("world.currency.abyssPoints")}</dt>
           {apTotal === undefined ? (
             <dd className="pvNum pvPending">
               <span aria-hidden="true">—</span>
               <span className="pvNote">{t("pvp.apPending")}</span>
             </dd>
           ) : (
-            <dd className="pvNum">{`+${apTotal.toLocaleString(lang)}`}</dd>
+            <dd className="pvNum">{`+${num(apTotal)}`}</dd>
           )}
         </div>
       </dl>
+
+      <p className="pvSeason" title={`${seasonText}\n${seasonSince}`}>
+        {seasonText}
+        <span className="srOnly">{` ${seasonSince}`}</span>
+      </p>
 
       <section className="pvRank" aria-label={t("pvp.rank")}>
         {rank ? (
@@ -170,7 +239,8 @@ export function PvpMod() {
       {kills.length ? (
         <ol className="pvList" aria-label={t("pvp.recent")}>
           {kills.map((k) => {
-            const name = k.kind === "assist" ? t("pvp.assist") : k.name || `#${k.victim_id}`;
+            const name =
+              k.kind === "assist" ? t("pvp.assist") : k.kind === "death" ? (k.name ? t("pvp.killedBy", { name: k.name }) : t("pvp.death")) : k.name || `#${k.victim_id}`;
             return (
               <li key={k.key} className="pvRow" data-kind={k.kind}>
                 <span className="pvName" title={name}>
@@ -179,7 +249,9 @@ export function PvpMod() {
                 <time className="pvTime" dateTime={new Date(k.ts).toISOString()}>
                   {time(k.ts)}
                 </time>
-                {typeof k.ap === "number" ? (
+                {k.kind === "death" ? (
+                  <span className="pvAp" />
+                ) : typeof k.ap === "number" ? (
                   <span className="pvAp">{`+${k.ap.toLocaleString(lang)}`}</span>
                 ) : (
                   <span className="pvAp" title={t("pvp.apPending")}>
