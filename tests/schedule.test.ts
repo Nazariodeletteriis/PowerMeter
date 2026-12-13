@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cadenceText, eventNotice, eventStatus, instantAt, startsBetween, upcomingWindows, type GameEvent } from "../src/dashboard/pages/organizer/schedule.ts";
+import { fieldBossRespawns } from "../src/dashboard/pages/organizer/fieldbosses.ts";
 import { clock } from "../src/dashboard/pages/shugo/events.ts";
 
 const rule = (event_id: string, cadence_json: GameEvent["cadence_json"], duration_minutes = 0): GameEvent => ({
@@ -149,4 +150,164 @@ test("empty cadences return [] and do not hang", () => {
   assert.deepEqual(upcomingWindows(rule("e1", { kind: "minuteOfHour", minutes: [] }, 10), now, 8), []);
   assert.deepEqual(upcomingWindows(rule("e2", { kind: "hourOfDay", hours: [] }), now, 8), []);
   assert.deepEqual(upcomingWindows(rule("e3", { kind: "daysAtTime", weekdays: [], hour: 16, minute: 0 }), now, 8), []);
+});
+
+// DST with the real rules: the events CSV is in Europe/Berlin (spring forward 2026-03-29, fall back 2026-10-25).
+const berlin = (id: string, cadence: GameEvent["cadence_json"], duration = 0): GameEvent => ({ ...rule(id, cadence, duration), timezone: "Europe/Berlin" });
+const nightly = berlin("nightly", { kind: "daysAtTime", weekdays: everyDay, hour: 2, minute: 30 }); // 02:30 Berlin: gone in spring, twice in autumn
+
+for (const [season, from] of [["spring", "2026-03-28T00:00:00Z"], ["autumn", "2026-10-24T00:00:00Z"]] as const) {
+  test(`02:30 Berlin across the ${season} switch: one start per day, one ring per start, no crash`, () => {
+    const ws = upcomingWindows(nightly, at(from), 3);
+    assert.equal(ws.length, 3);
+    for (let i = 1; i < ws.length; i++) assert.ok([23, 24, 25, 26].includes((ws[i].start - ws[i - 1].start) / 3600e3), "a day apart, give or take the hour");
+    const rings = run([nightly], at(from), at(from) + 3 * 24 * 3600e3, 60e3);
+    assert.deepEqual(rings.map((r) => r.soon.length), [1, 1, 1]);
+    assert.deepEqual(rings.map((r) => r.soon[0].start), ws.map((w) => w.start));
+  });
+}
+
+test("02:30 Berlin in the repeated autumn hour fires once, on the second pass (CET)", () => {
+  const [, day] = upcomingWindows(nightly, at("2026-10-24T00:00:00Z"), 2);
+  assert.equal(day.start, at("2026-10-25T01:30:00Z")); // 02:30 happens at 00:30Z (CEST) and 01:30Z (CET)
+});
+
+test("a time that does not exist fires after the gap (03:30 CEST), as Temporal's compatible", () => {
+  const [, day] = upcomingWindows(nightly, at("2026-03-28T00:00:00Z"), 2);
+  assert.equal(day.start, at("2026-03-29T01:30:00Z"));
+});
+
+test("weekly reset Wednesday 17:00 KST is 08:00 UTC: 09:00 in Rome in winter, 10:00 in summer", () => {
+  const wed = rule("wed", { kind: "daysAtTime", weekdays: [3], hour: 17, minute: 0 });
+  for (const [from, utc, rome] of [["2026-01-05T00:00:00Z", "2026-01-07T08:00:00Z", "09:00"], ["2026-07-06T00:00:00Z", "2026-07-08T08:00:00Z", "10:00"]]) {
+    const { start } = upcomingWindows(wed, at(from), 1)[0];
+    assert.equal(start, at(utc));
+    assert.equal(local(start, "Europe/Rome"), rome);
+  }
+  // A Berlin rule keeps its wall time in Rome all year (same DST rules), unlike the Seoul one.
+  const evening = berlin("eight", { kind: "hourOfDay", hours: [20] });
+  for (const from of ["2026-01-05T00:00:00Z", "2026-07-06T00:00:00Z"]) assert.equal(local(upcomingWindows(evening, at(from), 1)[0].start, "Europe/Rome"), "20:00");
+});
+
+// Clock jumps. eventAlert.ts is DOM + Tauri at import, so only the pure part is tested: eventNotice + its `announced` set.
+// Out of reach here: `dismissed` (module state, the X button) and the setInterval/ring side effects.
+const t0 = at("2026-10-16T07:00:00Z");
+const m = 60e3;
+const a = boss("a", 0);
+/** eventNotice at each `now` in turn (the clock may jump); the times it rang. */
+const rings = (events: GameEvent[], times: number[], announced = new Set<number>()) => times.filter((now) => eventNotice(events, now, LEAD, announced).fresh);
+
+test("clock stepped back before the start (NTP, -1 h): no second ring for the same start", () => {
+  assert.deepEqual(rings([a], [t0 - 9 * m, t0 - 5 * m, t0 - 65 * m, t0 - 30 * m, t0 - 9 * m, t0 - 1 * m]), [t0 - 9 * m]);
+});
+
+test("clock stepped back past the start: the start was forgotten, so it rings again on the way back (documents current behaviour)", () => {
+  // `announced` drops every start <= now; after -1 h the same instant is a new, upcoming start again.
+  assert.deepEqual(rings([a], [t0 - 9 * m, t0 + m, t0 - 59 * m, t0 - 9 * m, t0 - m]), [t0 - 9 * m, t0 - 9 * m]);
+});
+
+test("clock jumped forward 3 h (sleep): past starts are not announced, only what is inside the lead", () => {
+  const announced = new Set<number>();
+  assert.equal(eventNotice([shugo], t0 - 9 * m, LEAD, announced).fresh, true);
+  const wake = t0 + 3 * 3600e3 - 5 * m; // t0+1h and t0+2h went by while asleep
+  const n = eventNotice([shugo], wake, LEAD, announced);
+  assert.deepEqual(n.soon, [{ start: t0 + 3 * 3600e3, names: ["shugo-festival"] }]);
+  assert.equal(n.fresh, true);
+  assert.deepEqual([...announced], [t0 + 3 * 3600e3], "the forgotten start is pruned, no past start is kept");
+  // Waking just after a start: nothing to say.
+  const late = eventNotice([a], t0 + 1000, LEAD, new Set([t0]));
+  assert.deepEqual(late, { soon: [], fresh: false });
+});
+
+test("every tick leaves only future starts in `announced`, whatever the clock does", () => {
+  const announced = new Set<number>();
+  for (const now of [t0 - 9 * m, t0 + 3 * m, t0 - 50 * m, t0 + 6 * 3600e3, t0 - 2 * 24 * 3600e3, t0 - 5 * m]) {
+    eventNotice([a, shugo], now, LEAD, announced);
+    assert.ok([...announced].every((s) => s > now), `at ${new Date(now).toISOString()}`);
+  }
+});
+
+// Lead changed while the widget runs (Timer page sets 1, 3, 5 or 10; eventAlert.ts passes the current value on every tick).
+test("lead 10 already announced, then 5: the same start is not announced again", () => {
+  const announced = new Set<number>();
+  assert.equal(eventNotice([a], t0 - 9 * m, 10 * m, announced).fresh, true);
+  assert.equal(eventNotice([a], t0 - 8 * m, 5 * m, announced).soon.length, 0, "outside the new lead");
+  const inside = eventNotice([a], t0 - 4 * m, 5 * m, announced);
+  assert.equal(inside.soon.length, 1);
+  assert.equal(inside.fresh, false);
+});
+
+test("lead raised 3 -> 10 with 7 min left: announces at once, then stays quiet", () => {
+  const announced = new Set<number>();
+  assert.equal(eventNotice([a], t0 - 7 * m, 3 * m, announced).soon.length, 0);
+  assert.equal(eventNotice([a], t0 - 7 * m + 1000, 10 * m, announced).fresh, true);
+  assert.equal(eventNotice([a], t0 - 2 * m, 3 * m, announced).fresh, false, "back to 3: already rung");
+});
+
+test("lead raised after a ring: the event already rung stays quiet, a later one now inside the lead rings", () => {
+  const b = boss("b", 8); // 8 min after a
+  const announced = new Set<number>();
+  assert.equal(eventNotice([a, b], t0 - 2 * m, 3 * m, announced).fresh, true); // a
+  assert.equal(eventNotice([a, b], t0 - m, 3 * m, announced).fresh, false);
+  const wide = eventNotice([a, b], t0 - m, 10 * m, announced); // b is 9 min away
+  assert.deepEqual(wide.soon.map((s) => s.start), [t0, t0 + 8 * m]);
+  assert.equal(wide.fresh, true);
+});
+
+test("two starts becoming fresh in the same tick give one ring with both lines (the popup shows only the last)", () => {
+  // eventAlert.ts rings once and names lines[lines.length - 1] only: the earlier fresh start gets no popup of its own.
+  const n = eventNotice([a, boss("b", 1)], t0 - 7 * m, LEAD, new Set());
+  assert.equal(n.fresh, true);
+  assert.deepEqual(n.soon.map((s) => s.names), [["a"], ["b"]]);
+});
+
+// Simultaneous events.
+test("different rules, zones and cadence kinds starting at the same instant share one line and one ring", () => {
+  const seoul = boss("seoul", 0); // 16:00 KST = 07:00Z
+  const cest = berlin("cest", { kind: "hourOfDay", hours: [9] }); // 09:00 Berlin = 07:00Z on 2026-10-16
+  const twin = berlin("seoul", { kind: "minuteOfHour", minutes: [0] }, 10); // same name again: listed once
+  const found = run([seoul, cest, twin], t0 - 11 * m, t0, 1000);
+  assert.equal(found.length, 1);
+  assert.deepEqual(found[0].soon, [{ start: t0, names: ["seoul", "cest"] }]);
+});
+
+test("bosses one minute apart, ticks every 30 s: one ring each, none skipped or repeated", () => {
+  // Cadences have minute resolution, so starts 30 s apart cannot exist; this is the closest the engine gets.
+  const rs = run([a, boss("b", 1)], t0 - 12 * m, t0 + 2 * m, 30e3);
+  assert.deepEqual(rs.map((r) => r.at), [t0 - LEAD, t0 + m - LEAD]);
+});
+
+// Field boss respawns (Timer page): kill time + respawn interval from the fight history, newest first.
+const KORIN = 2100141; // every 60 min
+const NEIKEL = 2100003; // every 30 min
+const kill = (mobCode: number, killedAt: number, killed = true) => ({ id: `${mobCode}-${killedAt}`, bossName: `boss${mobCode}`, startTimeMs: killedAt - 20e3, durationMs: 20e3, jobs: [], isTrain: false, mode: "boss", mobCode, killed });
+
+test("field boss killed twice: only the newest kill counts", () => {
+  const now = t0;
+  const [r, ...rest] = fieldBossRespawns([kill(KORIN, now - 10 * m), kill(KORIN, now - 90 * m)], now);
+  assert.equal(rest.length, 0);
+  assert.equal(r.killedAt, now - 10 * m);
+  assert.equal(r.respawnAt, now + 50 * m);
+  // The history must come newest first (the backend sorts it): handed oldest first, the older kill wins.
+  assert.equal(fieldBossRespawns([kill(KORIN, now - 90 * m), kill(KORIN, now - 10 * m)], now)[0].killedAt, now - 90 * m);
+});
+
+test("field boss kills older than 24 h are dropped, wipes and unknown mobs ignored", () => {
+  const now = t0;
+  const day = 24 * 3600e3;
+  assert.equal(fieldBossRespawns([kill(KORIN, now - day)], now).length, 1, "exactly 24 h is kept");
+  assert.equal(fieldBossRespawns([kill(KORIN, now - day - 1)], now).length, 0);
+  assert.deepEqual(fieldBossRespawns([kill(KORIN, now - 5 * m, false), kill(1, now - 5 * m)], now), []);
+  // A wipe after the kill does not replace it.
+  assert.equal(fieldBossRespawns([kill(KORIN, now - m, false), kill(KORIN, now - 20 * m)], now)[0].killedAt, now - 20 * m);
+});
+
+test("field bosses: soonest respawn first; an overdue one stays listed; a clock stepped back keeps a 'future' kill", () => {
+  const now = t0;
+  const list = fieldBossRespawns([kill(KORIN, now - 5 * m), kill(NEIKEL, now - 40 * m), kill(KORIN + 1, now)], now);
+  assert.deepEqual(list.map((r) => r.code), [NEIKEL, KORIN]); // Neikel was due 10 min ago; 2100142 is no field boss
+  assert.ok(list[0].respawnAt < now);
+  // Clock 1 h back: the kill is now in the future, still kept, respawn unchanged.
+  const back = fieldBossRespawns([kill(KORIN, now - 5 * m)], now - 60 * m);
+  assert.deepEqual(back.map((r) => r.respawnAt), [now + 55 * m]);
 });

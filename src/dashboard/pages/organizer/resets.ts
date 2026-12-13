@@ -26,11 +26,15 @@ export function parts(ms: number, zone: string) {
 export function instantAt(y: number, m: number, d: number, h: number, min: number, zone: string) {
   const wall = Date.UTC(y, m - 1, d, h, min);
   let ms = wall;
+  let prev = ms;
   for (let i = 0; i < 3; i++) {
     const p = parts(ms, zone);
+    prev = ms;
     ms += wall - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
   }
-  return ms;
+  // A wall time in the spring-forward gap does not exist: the steps swing between the two offsets.
+  // Take the later one, as Temporal's "compatible" (02:30 on the change day fires at 03:30, not 01:30).
+  return Math.max(ms, prev);
 }
 
 /** The next reset strictly after `now`, or the last one at or before it; daily without a weekday, else weekly. */
