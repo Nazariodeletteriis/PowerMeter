@@ -82,6 +82,7 @@
   "widgetset.blackMarket": "Mercado negro",
   "widgetset.petHard": "Difícil de farmear",
   "widgetset.petLocked": "No desbloqueada",
+  "widgetset.petUnknown": "Colección aún no leída",
   "widgetset.petMarketAllMax": "Todas las mascotas en venta están al MAX",
   "widgetset.petMarket": "Mascotas del Mercado negro",
   "widgetset.petMarketHint": "Al abrir el Mercado negro, sobre el juego: las mascotas en venta que aún no están al MAX, primero las difíciles de farmear"

@@ -7,7 +7,7 @@ import type { ListRow } from "../data/db/types";
 import { initialLanguage, LANGUAGE_SETTING, translator, type T } from "./i18n";
 import { applyPalette } from "./pages/system/theme";
 import { GameIcon, gd, useGd, useIcons } from "./pages/world/db";
-import { petExpMax } from "./pages/characters/calc";
+import { PET_MAX, petExpMax } from "./pages/characters/calc";
 import PET_IDS from "../data/pet_ids.json";
 import "./petPopup.css";
 
@@ -19,7 +19,7 @@ const LEAVE_MS = 150; // .petPop.isLeaving transition
 
 /** What the card says: level 0 = not unlocked yet (exp/5), 1 = exp/25, 2 = exp/75, 3 = MAX. */
 function petLine(t: T, k: PetKill): { label: string; count: string; fill?: number; max?: boolean } {
-  if (k.lvl >= 3) return { label: t("characters.builder.pets.level", { n: 3 }), count: "MAX", fill: 1, max: true };
+  if (k.lvl >= PET_MAX) return { label: t("characters.builder.pets.level", { n: 3 }), count: "MAX", fill: 1, max: true };
   const max = petExpMax(k.lvl);
   const exp = Math.min(max, k.exp);
   const label = k.lvl <= 0 ? t("widgetset.petUnlock") : t("characters.builder.pets.level", { n: k.lvl });
@@ -64,7 +64,7 @@ export function PetPopup() {
     const clear = () => timers.current.splice(0).forEach(clearTimeout);
     const stopKills = listen<PetKill[]>("pet-kill", ({ payload }) => {
       // Several kills in one tick: a pet reaching MAX wins, otherwise the latest.
-      const last = payload.find((k) => k.lvl >= 3) ?? payload[payload.length - 1];
+      const last = payload.find((k) => k.lvl >= PET_MAX) ?? payload[payload.length - 1];
       if (!last) return;
       clear(); // a kill during the leave keeps the card
       setKill(last);

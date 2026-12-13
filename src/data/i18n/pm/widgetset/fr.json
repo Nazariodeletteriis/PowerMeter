@@ -82,6 +82,7 @@
   "widgetset.blackMarket": "Marché noir",
   "widgetset.petHard": "Difficile à farmer",
   "widgetset.petLocked": "Non débloqué",
+  "widgetset.petUnknown": "Collection pas encore lue",
   "widgetset.petMarketAllMax": "Tous les familiers en vente sont au MAX",
   "widgetset.petMarket": "Familiers du Marché noir",
   "widgetset.petMarketHint": "À l'ouverture du Marché noir, par-dessus le jeu : les familiers en vente pas encore au MAX, les plus difficiles à farmer d'abord"

@@ -22,7 +22,7 @@ import type { Settings } from "../../App";
 import { activeId, readCharacters, type Faction } from "../../characters";
 import type { T } from "../../i18n";
 import { usePoll } from "../../usePoll";
-import { ownedPets } from "../characters/calc";
+import { ownedPets, petStatus as statusOf } from "../characters/calc";
 import { PetGrid } from "../characters/pets";
 import { CAPTURED_PETS_KEY, PETS_KEY, readPets } from "../characters/shared";
 import { gd, useGd, useIcons } from "./db";
@@ -309,7 +309,7 @@ export function MapExplorer({
   const follow = gameMap ?? home;
   const [followed, setFollowed] = useState<string>();
   const owned = char ? ownedPets(readPets(settings[PETS_KEY])[char]?.owned ?? {}, readPets(settings[CAPTURED_PETS_KEY])[char]?.owned) : {};
-  const done = (code: string) => owned[code]?.lvl === 3;
+  const done = (code: string) => statusOf(code, owned) === "max";
   // A picked pet that reaches level 3 leaves the picked list too, not just the map: forgotten ones piled up there.
   const pickedDone = picked.filter(done).join("|");
   useEffect(() => {

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildStats, ownedPets, petCollection, petLevelEffects, petsFromGame, petStatKey, type PetEffect, type PetSet } from "../src/dashboard/pages/characters/calc.ts";
+import { buildStats, ownedPets, petCollection, petLevelEffects, petsFromGame, petStatKey, petStatus, type PetEffect, type PetSet } from "../src/dashboard/pages/characters/calc.ts";
 
 // The Pet window's "owned effects" list as the game shows it (screenshot, 2026-10).
 const effects: PetEffect[] = [
@@ -77,4 +77,13 @@ test("the collection sums every owned pet at its level, by genus too", () => {
   const two: PetSet = { OwlMag_01: { lvl: 2, exp: 0 }, AddShulack_03: { lvl: 3, exp: 0 } };
   assert.deepEqual(petCollection(two), [["Critical", 3, false], ["HPMax", 50, false], ["STR", 1, false]]);
   assert.deepEqual(petCollection(two, "Feral"), []);
+});
+
+test("a pet's status: max, owned, none, or unknown when no collection is known", () => {
+  const owned = { A: { lvl: 3 as const, exp: 0 }, B: { lvl: 1 as const, exp: 4 } };
+  assert.equal(petStatus("A", owned), "max");
+  assert.equal(petStatus("B", owned), "owned");
+  assert.equal(petStatus("C", owned), "none");
+  assert.equal(petStatus("C", {}), "none");
+  assert.equal(petStatus("A", undefined), "unknown");
 });

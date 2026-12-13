@@ -6,7 +6,10 @@ import { PawPrintIcon } from "@phosphor-icons/react";
 import { usePetWindow } from "./PetPopup";
 import { startMove } from "./pages/world/Minimap";
 import { GameIcon } from "./pages/world/db";
-import { petExpMax, petsFromGame, type PetSet } from "./pages/characters/calc";
+import { ownedPets, petExpMax, petsFromGame, petStatus, type PetSet } from "./pages/characters/calc";
+import { CAPTURED_PETS_KEY, PETS_KEY, readPets } from "./pages/characters/shared";
+import { activeId, readCharacters } from "./characters";
+import type { Settings } from "./App";
 import { loadPoints, petSource, petSpots, type MapPoints } from "./pages/world/points";
 import PET_IDS from "../data/pet_ids.json";
 import PET_ITEMS from "../data/pet_items.json";
@@ -33,10 +36,21 @@ const MAX_ROWS = 10; // rows of 42px or more (the lines of where the pet comes f
 
 const ITEM_PET = PET_ITEMS as Record<string, string>;
 const spotCount = (points: MapPoints, code: string) => Object.values(petSpots(points, code)).reduce((n, s) => n + s.length, 0);
+/**
+ * The collection: the game's (read since the login, or seeded by the dashboard from the saved one), else the active
+ * character's saved one with the pets marked by hand (as the map has it); null when there is none: unknown, not "none owned".
+ */
 const loadPets = () =>
-  invoke<{ pets?: { id: number; lvl: number; exp: number }[] }>("get_captured_character").then((c) =>
-    petsFromGame(c.pets ?? [], PET_IDS as Record<string, string>),
-  );
+  Promise.all([
+    invoke<{ pets?: { id: number; lvl: number; exp: number }[]; petsRead?: boolean }>("get_captured_character"),
+    invoke<Settings>("get_settings"),
+  ]).then(([c, settings]): PetSet | null => {
+    if (c.petsRead || c.pets?.length) return petsFromGame(c.pets ?? [], PET_IDS as Record<string, string>);
+    const char = activeId(settings, readCharacters(settings));
+    const saved = char ? readPets(settings[CAPTURED_PETS_KEY])[char]?.owned : undefined;
+    const manual = char ? readPets(settings[PETS_KEY])[char]?.owned : undefined;
+    return saved || manual ? ownedPets(manual ?? {}, saved) : null;
+  });
 
 /**
  * The Black Market panel, window "petmarket" (powermeter.rs pet_overlay). lib.rs's tick sends "black-market" with the pets on sale (item ids)
@@ -48,12 +62,12 @@ export function BlackMarket() {
   const [items, setItems] = useState<number[]>();
   const [bought, setBought] = useState<number>(); // the item just bought: its row leaves instead of vanishing
   const [leaving, setLeaving] = useState(false);
-  const [owned, setOwned] = useState<PetSet>();
+  const [owned, setOwned] = useState<PetSet | null>(); // undefined while loading, null = unknown
   const [points, setPoints] = useState<MapPoints>();
   const shown = useRef<number[]>(undefined);
 
   useEffect(() => {
-    const refresh = () => loadPets().then(setOwned, () => setOwned((o) => o ?? {}));
+    const refresh = () => loadPets().then(setOwned, () => setOwned((o) => (o === undefined ? null : o)));
     const stopMarket = listen<number[]>("black-market", ({ payload }) => {
       const prev = shown.current;
       // The same list less one item is a purchase.
@@ -86,16 +100,19 @@ export function BlackMarket() {
 
   // The bought item stays in its place for its exit; the rest: one row per pet, not at MAX, hard first, then lowest level.
   const pets = useMemo(() => {
-    if (!items || !owned || !points) return undefined;
-    const out = new Map<string, { code: string; lvl: number; exp: number; hard: boolean; gone: boolean }>();
+    if (!items || owned === undefined || !points) return undefined;
+    const known = owned ?? undefined;
+    const out = new Map<string, { code: string; lvl: number; exp: number; hard: boolean; gone: boolean; unknown: boolean }>();
     for (const id of bought === undefined ? items : [...items, bought]) {
       const code = ITEM_PET[String(id)];
       const gone = id === bought;
-      if (!code || out.has(code) || (!gone && owned[code]?.lvl === 3)) continue;
+      const status = code ? petStatus(code, known) : "unknown";
+      if (!code || out.has(code) || (!gone && status === "max")) continue;
       out.set(code, {
         code,
-        lvl: owned[code]?.lvl ?? 0,
-        exp: owned[code]?.exp ?? 0,
+        lvl: known?.[code]?.lvl ?? 0,
+        exp: known?.[code]?.exp ?? 0,
+        unknown: status === "unknown",
         hard: spotCount(points, code) < HARD_SPOTS,
         gone,
       });
@@ -187,6 +204,10 @@ export function BlackMarket() {
                     <span className="bmLevel">
                       {p.lvl ? (
                         <span className="bmCount">{`${Math.min(petExpMax(p.lvl), p.exp)}/${petExpMax(p.lvl)}`}</span>
+                      ) : p.unknown ? (
+                        <span className="bmLocked" role="img" aria-label={t("widgetset.petUnknown")} title={t("widgetset.petUnknown")}>
+                          ?
+                        </span>
                       ) : (
                         <span className="bmLocked">{t("widgetset.petLocked")}</span>
                       )}

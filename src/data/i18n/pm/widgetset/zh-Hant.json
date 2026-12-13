@@ -82,6 +82,7 @@
   "widgetset.blackMarket": "黑市",
   "widgetset.petHard": "難以刷取",
   "widgetset.petLocked": "未解鎖",
+  "widgetset.petUnknown": "尚未讀取收藏",
   "widgetset.petMarketAllMax": "在售寵物均已達到 MAX",
   "widgetset.petMarket": "黑市寵物",
   "widgetset.petMarketHint": "開啟黑市時，在遊戲上方顯示尚未達到 MAX的在售寵物，難以刷取的優先"

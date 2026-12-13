@@ -82,6 +82,7 @@
   "widgetset.blackMarket": "Schwarzmarkt",
   "widgetset.petHard": "Schwer zu farmen",
   "widgetset.petLocked": "Nicht freigeschaltet",
+  "widgetset.petUnknown": "Sammlung noch nicht gelesen",
   "widgetset.petMarketAllMax": "Alle angebotenen Pets sind auf MAX",
   "widgetset.petMarket": "Pets im Schwarzmarkt",
   "widgetset.petMarketHint": "Beim Öffnen des Schwarzmarkts über dem Spiel: die angebotenen Pets, die noch nicht auf MAX sind, schwer zu farmende zuerst"

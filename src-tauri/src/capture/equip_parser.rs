@@ -160,6 +160,8 @@ pub struct CapturedCharacter {
     pub combat_power_now: Option<u64>,
     /// Pet collection (`00 90`): empty until the game sends it after a login.
     pub pets: Vec<CapturedPet>,
+    /// The collection was read from the game since the login (an empty `pets` is then "none owned", not "not read").
+    pub pets_read: bool,
     /// The collection's owned effects (genus insight, tail of `00 90`), raw stat values.
     pub pet_effects: Vec<CapturedPetEffect>,
 }
@@ -391,6 +393,7 @@ pub fn snapshot() -> CapturedCharacter {
         combat_power: s.combat_power,
         combat_power_now: s.combat_power_now,
         pets: s.pets.clone(),
+        pets_read: s.collection_read,
         pet_effects: s.pet_effects.clone(),
     }
 }

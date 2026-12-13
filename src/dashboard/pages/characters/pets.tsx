@@ -11,7 +11,7 @@ import type { PageProps } from "../types";
 import { Modal } from "../system/Modal";
 import { DataState, gd, useGd, useIcons } from "../world/db";
 import { loadPoints, petSpots, showOnMap } from "../world/points";
-import { ownedPets, petCollection, petExpMax, petLevelEffects, petStatKey, type PetEffect, type PetSet, type PetState } from "./calc";
+import { ownedPets, PET_MAX, petCollection, petExpMax, petLevelEffects, petStatKey, type PetEffect, type PetSet, type PetState } from "./calc";
 import { CAPTURED_PETS_KEY, PETS_KEY, readPets } from "./shared";
 
 /** Genus menu of the Pet window: the records' creature.genus, in the game's order, with the game's Soul Crystal icons. */
@@ -254,7 +254,7 @@ function PetsModal({
                     min={0}
                     max={petExpMax(shownPet?.lvl ?? 1)}
                     style={{ width: 80 }}
-                    disabled={fromGame || !mine || mine.lvl === 3}
+                    disabled={fromGame || !mine || mine.lvl === PET_MAX}
                     value={shownPet && shownPet.lvl < 3 ? shownPet.exp : ""}
                     onChange={(e) => mine && edit({ ...mine, exp: Math.min(petExpMax(mine.lvl), Math.max(0, Math.round(Number(e.target.value) || 0))) })}
                   />
@@ -388,10 +388,10 @@ export function PetGrid({
               <span className="petFoot">
                 {p ? (
                   <>
-                    <span className="petLvl" data-max={p.lvl === 3 ? "" : undefined}>
+                    <span className="petLvl" data-max={p.lvl === PET_MAX ? "" : undefined}>
                       {p.lvl}
                     </span>
-                    {p.lvl === 3 ? (
+                    {p.lvl === PET_MAX ? (
                       <span className="petMax">MAX</span>
                     ) : (
                       <span className="petExp">

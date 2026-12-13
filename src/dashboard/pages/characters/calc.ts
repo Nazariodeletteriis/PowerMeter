@@ -205,6 +205,12 @@ export type PetSet = Record<string, PetState>;
 export type PetEffect = [statKey: string, value: number, percent: boolean];
 /** Souls for the next level: 5 unlock it (level 1), +25 level 2, +75 level 3 (MAX), 105 in all. */
 export const petExpMax = (lvl: number) => (lvl <= 0 ? 5 : lvl === 1 ? 25 : 75);
+/** A pet's last level. */
+export const PET_MAX = 3;
+/** One pet in a collection; no collection (never read, nothing saved) = "unknown", not "none". */
+export type PetStatus = "max" | "owned" | "none" | "unknown";
+export const petStatus = (code: string, owned: PetSet | undefined): PetStatus =>
+  !owned ? "unknown" : !owned[code] ? "none" : owned[code].lvl === PET_MAX ? "max" : "owned";
 
 /**
  * Stats that are no stat of the character: the mount's (the Pet window lists them) and the wings' Flight Power
@@ -223,7 +229,7 @@ export function petsFromGame(pets: { id: number; lvl: number; exp: number }[], c
   const out: PetSet = {};
   for (const p of pets) {
     const code = codes[p.id];
-    if (code && (p.lvl === 1 || p.lvl === 2 || p.lvl === 3)) out[code] = { lvl: p.lvl, exp: p.lvl === 3 ? 0 : Math.min(petExpMax(p.lvl), p.exp) };
+    if (code && (p.lvl === 1 || p.lvl === 2 || p.lvl === 3)) out[code] = { lvl: p.lvl, exp: p.lvl === PET_MAX ? 0 : Math.min(petExpMax(p.lvl), p.exp) };
   }
   return out;
 }
