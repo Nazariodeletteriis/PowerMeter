@@ -28,6 +28,8 @@
   "widgetset.autoHideMeter": "Meter automatisch ausblenden",
   "widgetset.showPing": "Ping anzeigen",
   "widgetset.showTotalDps": "Gesamt-DPS/SCH anzeigen",
+  "widgetset.dpsNow": "DPS der letzten 5 s",
+  "widgetset.dpsNowHint": "Aus: durchschnittliche DPS des Kampfes, wie der Meter des Spiels. An: Schaden der letzten 5 Sekunden, fällt auf 0, wenn du aufhörst. Balken und Reihenfolge bleiben beim Durchschnitt.",
   "widgetset.roundDps": "DPS runden",
   "widgetset.showSuspendBtn": "Pause-Schaltfläche anzeigen",
   "widgetset.volume": "Lautstärke der Event-Warnung",

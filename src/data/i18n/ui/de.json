@@ -293,7 +293,8 @@
       "total": "Gesamt",
       "hits": "Treffer",
       "player": "Spieler",
-      "deaths": "Tode"
+      "deaths": "Tode",
+      "dpsNow": "DPS 5s"
     },
     "avg": {
       "button": "Durchschnitts-DPS pro Klasse",
@@ -325,6 +326,9 @@
     },
     "you": "(du)",
     "total": "Gesamt",
+    "totalNow": "Gesamt 5s",
+    "dpsNowTip": "DPS der letzten 5 Sekunden",
+    "dpsAvgTip": "Durchschnittliche DPS des Kampfes",
     "custom": {
       "open": "Optionen"
     },

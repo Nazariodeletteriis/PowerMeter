@@ -28,6 +28,11 @@ pub struct PersonalData {
     pub hps: f64,
     /// Times this player died since the last reset (the meter's deaths column).
     pub deaths: i32,
+    /// Damage in the last 5 s over 5 s, on the same targets as `dps` (the meter's "last 5 s" switch); 0 once idle.
+    pub dps_now: f64,
+    /// The hits behind `dps_now`: (time, damage), recomputed on every read (DpsCalculator::get_dps).
+    #[serde(skip)]
+    pub recent: Vec<(i64, i64)>,
 }
 
 impl PersonalData {
@@ -45,6 +50,8 @@ impl PersonalData {
             heal_done: 0,
             hps: 0.0,
             deaths: 0,
+            dps_now: 0.0,
+            recent: Vec::new(),
         }
     }
 
@@ -62,6 +69,8 @@ impl PersonalData {
             heal_done: 0,
             hps: 0.0,
             deaths: 0,
+            dps_now: 0.0,
+            recent: Vec::new(),
         }
     }
 
@@ -76,6 +85,7 @@ impl PersonalData {
 
     pub fn merge_from(&mut self, other: &PersonalData) {
         self.amount += other.amount;
+        self.recent.extend_from_slice(&other.recent);
         for (skill_code, other_skill) in &other.analyzed_data {
             let existing = self.analyzed_data.entry(*skill_code).or_insert_with(|| {
                 AnalyzedSkill::new(*skill_code, other_skill.skill_name.clone())

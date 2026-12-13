@@ -28,6 +28,8 @@
   "widgetset.autoHideMeter": "미터 자동 숨기기",
   "widgetset.showPing": "핑 표시",
   "widgetset.showTotalDps": "총 DPS/DMG 표시",
+  "widgetset.dpsNow": "최근 5초 DPS",
+  "widgetset.dpsNowHint": "끄기: 전투 평균 DPS(게임 내 미터와 동일). 켜기: 최근 5초간의 피해량, 공격을 멈추면 0으로 돌아갑니다. 막대와 순서는 평균 기준을 유지합니다.",
   "widgetset.roundDps": "DPS 반올림",
   "widgetset.showSuspendBtn": "일시정지 버튼 표시",
   "widgetset.volume": "이벤트 알림 음량",

@@ -30,6 +30,9 @@ pub struct DpsData {
     pub recording_name: String,
     /// Healing received per player since the last reset (any healer, any class).
     pub heals: Vec<HealTaken>,
+    /// Time left to kill the single boss target at the group's last-5-s DPS, in ms; -1 when there is no estimate
+    /// (no known boss HP, nobody hitting it now, or its HP went up since the last read: regeneration, a new phase).
+    pub target_eta_ms: i64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -68,6 +71,7 @@ impl DpsData {
             recording_kind: String::new(),
             recording_name: String::new(),
             heals: Vec::new(),
+            target_eta_ms: -1,
         }
     }
 }

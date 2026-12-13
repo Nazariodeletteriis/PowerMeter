@@ -28,6 +28,8 @@
   "widgetset.autoHideMeter": "自动隐藏面板",
   "widgetset.showPing": "显示延迟",
   "widgetset.showTotalDps": "显示总DPS/DMG",
+  "widgetset.dpsNow": "最近5秒DPS",
+  "widgetset.dpsNowHint": "关闭：整场战斗的平均DPS，与游戏内置面板一致。开启：最近5秒的伤害，停止攻击后回到0。条形和排序仍按平均值。",
   "widgetset.roundDps": "DPS取整",
   "widgetset.showSuspendBtn": "显示暂停按钮",
   "widgetset.volume": "活动提醒音量",

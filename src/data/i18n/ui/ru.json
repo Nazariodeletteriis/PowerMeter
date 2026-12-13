@@ -293,7 +293,8 @@
       "total": "Всего",
       "hits": "Удары",
       "player": "Игрок",
-      "deaths": "Смерти"
+      "deaths": "Смерти",
+      "dpsNow": "DPS 5с"
     },
     "avg": {
       "button": "Средний DPS по классам",
@@ -325,6 +326,9 @@
     },
     "you": "(вы)",
     "total": "Всего",
+    "totalNow": "Всего 5с",
+    "dpsNowTip": "DPS за последние 5 секунд",
+    "dpsAvgTip": "Средний DPS за бой",
     "custom": {
       "open": "Настройки"
     },

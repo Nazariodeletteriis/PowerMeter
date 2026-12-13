@@ -1021,6 +1021,7 @@
     font-size: 0.75em;
     vertical-align: 1px;
   }
+  .meter.pmDpsNow .pmColStat::after { content: none; } /* "DPS 5s" shows the last 5 s, the order is the average's */
   /* Hairlines between the heads. */
   .pmCols > :nth-child(n + 2)::before {
     content: "";

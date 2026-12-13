@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -50,7 +50,7 @@ pub struct PvpKill {
     pub ts: i64,
 }
 
-fn now_ms() -> i64 {
+pub(crate) fn now_ms() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
@@ -182,7 +182,13 @@ pub struct ActorCombatData {
     pub job: Option<JobClass>,
     /// Skills keyed by (raw_skill_code, is_dot)
     pub skills: HashMap<(i32, bool), SkillCombatData>,
+    /// (time, damage) of the hits in the last `RECENT_WINDOW_MS` before this actor's latest one: the meter's "last 5 s"
+    /// DPS (DpsCalculator::get_dps). Bounded by the window, so the light snapshot keeps it.
+    pub recent: VecDeque<(i64, i64)>,
 }
+
+/// The "last 5 s" DPS window (D7, PIANO-AUDIT-SHUGO T8).
+pub const RECENT_WINDOW_MS: i64 = 5000;
 
 impl ActorCombatData {
     fn new() -> Self {
@@ -195,6 +201,7 @@ impl ActorCombatData {
             last_damage_time: 0,
             job: None,
             skills: HashMap::new(),
+            recent: VecDeque::new(),
         }
     }
 }
@@ -791,6 +798,10 @@ impl DataStorage {
         // Update actor data within target
         let actor_data = target_data.actors.entry(actor_id).or_insert_with(ActorCombatData::new);
         actor_data.total_damage += total_dmg as i64;
+        actor_data.recent.push_back((timestamp, total_dmg as i64));
+        while actor_data.recent.front().is_some_and(|&(t, _)| t <= timestamp - RECENT_WINDOW_MS) {
+            actor_data.recent.pop_front();
+        }
         if timestamp > actor_data.last_damage_time {
             actor_data.last_damage_time = timestamp;
         }
@@ -1361,6 +1372,7 @@ impl DataStorage {
                                 last_damage_time: ad.last_damage_time,
                                 job: ad.job,
                                 skills,
+                                recent: ad.recent.clone(),
                             },
                         )
                     })

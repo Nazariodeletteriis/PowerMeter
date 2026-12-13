@@ -293,7 +293,8 @@
       "total": "합계",
       "hits": "피격",
       "player": "플레이어",
-      "deaths": "사망"
+      "deaths": "사망",
+      "dpsNow": "DPS 5초"
     },
     "avg": {
       "button": "직업별 평균 DPS",
@@ -325,6 +326,9 @@
     },
     "you": "(나)",
     "total": "합계",
+    "totalNow": "합계 5초",
+    "dpsNowTip": "최근 5초간 DPS",
+    "dpsAvgTip": "전투 평균 DPS",
     "custom": {
       "open": "옵션"
     },

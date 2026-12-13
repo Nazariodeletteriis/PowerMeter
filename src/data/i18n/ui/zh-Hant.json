@@ -293,7 +293,8 @@
       "total": "總計",
       "hits": "受擊",
       "player": "玩家",
-      "deaths": "死亡"
+      "deaths": "死亡",
+      "dpsNow": "DPS 5秒"
     },
     "avg": {
       "button": "各職業平均DPS",
@@ -325,6 +326,9 @@
     },
     "you": "(你)",
     "total": "總計",
+    "totalNow": "總計 5秒",
+    "dpsNowTip": "最近5秒的DPS",
+    "dpsAvgTip": "整場戰鬥的平均DPS",
     "custom": {
       "open": "選項"
     },

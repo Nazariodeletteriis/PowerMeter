@@ -370,7 +370,7 @@ const createMeterUI = ({
         view.prevContribClass = contributionClass;
       }
 
-      const metricText = compact ? formatShort(metricValue) : metric.text;
+      const metricText = compact ? formatShort(metric.shown ?? metricValue) : metric.text;
       if (view.lastMetricText !== metricText) {
         view.dpsNumber.textContent = metricText;
         view.lastMetricText = metricText;

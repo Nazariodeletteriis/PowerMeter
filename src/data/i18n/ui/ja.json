@@ -293,7 +293,8 @@
       "total": "合計",
       "hits": "被弾",
       "player": "プレイヤー",
-      "deaths": "死亡"
+      "deaths": "死亡",
+      "dpsNow": "DPS 5秒"
     },
     "avg": {
       "button": "クラス別平均DPS",
@@ -325,6 +326,9 @@
     },
     "you": "(あなた)",
     "total": "合計",
+    "totalNow": "合計 5秒",
+    "dpsNowTip": "直近5秒間のDPS",
+    "dpsAvgTip": "戦闘全体の平均DPS",
     "custom": {
       "open": "オプション"
     },

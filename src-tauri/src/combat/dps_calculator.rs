@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use crate::combat::data_storage::{DataStorage, TargetCombatData};
+use crate::combat::data_storage::{now_ms, DataStorage, TargetCombatData, RECENT_WINDOW_MS};
 use crate::combat::ping_tracker::PingTracker;
 use crate::entity::details_context::*;
 use crate::entity::dps_data::{DpsData, HealTaken};
@@ -78,6 +78,10 @@ impl TargetSelectionMode {
 }
 
 pub struct DpsCalculator {
+    /// The clock of the "last 5 s" DPS (None: the PC's, as the hits' times); tests set it to move time on.
+    now_ms: Option<fn() -> i64>,
+    /// The boss HP at the last read (target id, HP): HP going up hides the kill estimate.
+    last_eta_hp: Option<(i32, i64)>,
     data_storage: Arc<DataStorage>,
     skill_lookup: Arc<SkillLookup>,
     npc_lookup: Arc<NpcLookup>,
@@ -106,6 +110,8 @@ impl DpsCalculator {
         ping_tracker: Arc<PingTracker>,
     ) -> Self {
         Self {
+            now_ms: None,
+            last_eta_hp: None,
             data_storage,
             skill_lookup,
             npc_lookup,
@@ -154,7 +160,35 @@ impl DpsCalculator {
         self.data_storage.set_current_target(0);
     }
 
+    /// The meter's data, with each row's "last 5 s" DPS worked out against the clock on every read: the cached snapshot
+    /// (no new damage) would otherwise freeze it instead of letting it fall to 0.
     pub fn get_dps(&mut self) -> DpsData {
+        let mut data = self.get_dps_cached();
+        let since = self.now_ms.map_or_else(now_ms, |f| f()) - RECENT_WINDOW_MS;
+        for p in data.map.values_mut() {
+            let dmg: i64 = p.recent.iter().filter(|&&(t, _)| t > since).map(|&(_, d)| d).sum();
+            p.dps_now = dmg as f64 * 1000.0 / RECENT_WINDOW_MS as f64;
+        }
+        // Time to kill: the boss's HP (the live feed, else max minus what was dealt) over the group's recent DPS.
+        let hp = if data.target_max_hp <= 0 {
+            -1
+        } else if data.target_current_hp >= 0 {
+            data.target_current_hp
+        } else {
+            (data.target_max_hp - data.target_total_damage).max(0)
+        };
+        let rising = self.last_eta_hp.is_some_and(|(id, h)| id == data.target_id && hp > h);
+        self.last_eta_hp = Some((data.target_id, hp));
+        let group_now: f64 = data.map.values().map(|p| p.dps_now).sum();
+        data.target_eta_ms = if data.target_id != 0 && hp > 0 && group_now > 0.0 && !rising {
+            (hp as f64 * 1000.0 / group_now) as i64
+        } else {
+            -1
+        };
+        data
+    }
+
+    fn get_dps_cached(&mut self) -> DpsData {
         // A zone change flushed combat data; drop our cached snapshot and saved-target
         // state so the meter resets this cycle instead of returning the stale snapshot.
         if self.data_storage.take_combat_reset_requested() {
@@ -265,10 +299,12 @@ impl DpsCalculator {
         // Collect actors from selected targets
         let mut combined_actors: HashMap<i32, i64> = HashMap::new();
         let mut combined_jobs: HashMap<i32, Option<JobClass>> = HashMap::new();
+        let mut combined_recent: HashMap<i32, Vec<(i64, i64)>> = HashMap::new();
         for &tid in &target_ids {
             if let Some(target_data) = combat_data.get(&tid) {
                 for (&actor_id, actor_data) in &target_data.actors {
                     *combined_actors.entry(actor_id).or_insert(0) += actor_data.total_damage;
+                    combined_recent.entry(actor_id).or_default().extend(actor_data.recent.iter().copied());
                     if actor_data.job.is_some() && combined_jobs.get(&actor_id).and_then(|j| j.as_ref()).is_none() {
                         combined_jobs.insert(actor_id, actor_data.job);
                     }
@@ -336,6 +372,7 @@ impl DpsCalculator {
             }
 
             entry.amount += damage as f64;
+            entry.recent.extend(combined_recent.remove(&actor_id).unwrap_or_default());
 
             if entry.job.is_empty() {
                 if let Some(job) = combined_jobs.get(&actor_id).and_then(|j| *j) {
@@ -1829,6 +1866,84 @@ mod mode_tests {
         assert_eq!(ids(rec.actors.iter().map(|a| a.actor_id)), vec![ASTRAEVIA]);
         let walls: Vec<(i32, i32)> = rec.details.skills.iter().filter(|k| k.code == FIRE_WALL).map(|k| (k.actor_id, k.dmg)).collect();
         assert_eq!(walls, vec![(ASTRAEVIA, hers + 45)]);
+    }
+
+    /// T8: hits of 1000, 2000, 3000 at 0, 3 and 6 s, read at 6 s → (2000 + 3000) / 5 s; 6 s later with no new damage
+    /// (the cached snapshot) it falls to 0 while the average stays.
+    #[test]
+    fn last_5s_dps_is_the_window_and_falls_to_0_when_idle() {
+        let (s, mut calc) = setup();
+        calc.set_target_selection_mode("bossTargets");
+        let t0 = now() - 6000;
+        hit_at(&s, ME, BOSS, 1000, t0);
+        hit_at(&s, ME, BOSS, 2000, t0 + 3000);
+        hit_at(&s, ME, BOSS, 3000, t0 + 6000);
+        let d = calc.get_dps();
+        assert_eq!(d.map[&ME].dps_now, 1000.0);
+        calc.now_ms = Some(|| now() + 6000);
+        let d = calc.get_dps();
+        assert_eq!(d.map[&ME].dps_now, 0.0, "idle: falls to 0, not frozen at the last value");
+        assert_eq!(d.map[&ME].amount, 6000.0);
+    }
+
+    /// 3.2: kill estimate = boss HP over the group's last-5-s DPS; none when idle or the HP went up.
+    #[test]
+    fn boss_eta_from_recent_dps() {
+        let (s, mut calc) = setup();
+        calc.set_target_selection_mode("bossTargets");
+        s.append_mob_hp(BOSS, 1_000_000);
+        let t = now() - 1000;
+        hit_at(&s, ME, BOSS, 5000, t);
+        let d = calc.get_dps();
+        assert_eq!(d.target_eta_ms, ((1_000_000 - 5000) as f64 * 1000.0 / 1000.0) as i64, "995k HP at 1k DPS");
+        calc.now_ms = Some(|| now() + 10_000);
+        assert_eq!(calc.get_dps().target_eta_ms, -1, "nobody hitting it now: no estimate");
+    }
+
+    /// 3.4 parity: per actor, the details panel's skills (the report and replay read the same) add up to the meter row,
+    /// DoT ticks and multi-hits included, and the target's total is the sum of the rows.
+    #[test]
+    fn details_skills_add_up_to_the_meter_rows() {
+        let (s, mut calc) = setup();
+        calc.set_target_selection_mode("bossTargets");
+        let t = now() - 20_000;
+        let mut hit = |actor: i32, skill: i32, dmg: i32, at: i64, dot: bool, multi: (i32, i32)| {
+            let mut p = ParsedDamagePacket::new();
+            p.set_actor_id(actor);
+            p.set_target_id(BOSS);
+            p.set_skill_code(skill);
+            p.set_damage(dmg);
+            p.set_dot(dot);
+            p.set_multi_hit_count(multi.0);
+            p.set_multi_hit_damage(multi.1);
+            p.set_timestamp(at);
+            s.append_damage(p);
+        };
+        hit(ME, SKILL, 1000, t, false, (0, 0));
+        hit(ME, SKILL, 1500, t + 1000, false, (3, 900));
+        hit(ME, SKILL + 10, 200, t + 2000, true, (0, 0));
+        hit(MATE, SKILL + 20, 700, t + 500, false, (0, 0));
+        hit(MATE, SKILL + 20, 800, t + 3000, true, (0, 0));
+        let rows = calc.get_dps().map;
+        let details = calc.get_target_details(BOSS, None);
+        for (&uid, row) in &rows {
+            let skills: i64 = details.skills.iter().filter(|k| k.actor_id == uid).map(|k| k.dmg as i64).sum();
+            assert_eq!(skills as f64, row.amount, "actor {uid}: skills vs meter row");
+        }
+        assert_eq!(rows.len(), 2);
+        assert_eq!(details.total_target_damage as f64, rows.values().map(|r| r.amount).sum::<f64>());
+    }
+
+    /// The window holds only the last 5 s of hits however long the fight (it rides in the light snapshot).
+    #[test]
+    fn the_recent_window_stays_bounded() {
+        let (s, _) = setup();
+        let t0 = now() - 60_000;
+        for i in 0..60 {
+            hit_at(&s, ME, BOSS, 10, t0 + i * 1000);
+        }
+        let recent = &s.get_combat_snapshot_light()[&BOSS].actors[&ME].recent;
+        assert_eq!(recent.len(), 5);
     }
 
     #[test]

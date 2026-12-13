@@ -28,6 +28,8 @@
   "widgetset.autoHideMeter": "Masquer le meter automatiquement",
   "widgetset.showPing": "Afficher le ping",
   "widgetset.showTotalDps": "Afficher DPS/DGT total",
+  "widgetset.dpsNow": "DPS des 5 dernières secondes",
+  "widgetset.dpsNowHint": "Désactivé : DPS moyen du combat, comme le meter du jeu. Activé : dégâts des 5 dernières secondes, revient à 0 quand vous arrêtez. Les barres et l'ordre restent sur la moyenne.",
   "widgetset.roundDps": "Arrondir les DPS",
   "widgetset.showSuspendBtn": "Afficher le bouton pause",
   "widgetset.volume": "Volume de l'alerte d'événement",

@@ -632,13 +632,16 @@ const createPmWidget = (app) => {
   };
   // Compact footer (the only layout that shows it): the party's total for the tab, every player in
   // the fight as core.js updateMeterTotalBar, short as the rows ("28,4k/s"). Aggro: damage taken.
-  const TOTAL_OF = { dps: (r) => r.dps, heal: (r) => r.hps, aggro: (r) => r.damageTaken };
+  // DPS follows the "last 5 s" switch (app.dpsNow) as the rows do; there is no recent HPS.
+  const TOTAL_OF = { dps: (r) => (app.dpsNow ? r.dpsNow : r.dps), heal: (r) => r.hps, aggro: (r) => r.damageTaken };
+  const isDpsNow = () => mode === "dps" && app.dpsNow;
   const renderTotal = () => {
     const el = $(".pmTotal");
     const rows = frame?.rows || [];
     if (!el) return;
     el.hidden = !app.showTotalDps || !rows.length;
     if (el.hidden) return;
+    setText(".pmTotalLabel", isDpsNow() ? t("pmWidget.totalNow", "Total 5s") : t("pmWidget.total", "Total"));
     const sum = rows.reduce((acc, r) => acc + (Number(TOTAL_OF[mode](r)) || 0), 0);
     setText(".pmTotalDps", `${app.meterUI.formatShort(sum)}${mode === "aggro" ? "" : "/s"}`);
   };
@@ -648,8 +651,13 @@ const createPmWidget = (app) => {
       tab.classList.toggle("isActive", on);
       tab.setAttribute("aria-selected", String(on));
     });
-    setText(".pmColStat", mode === "heal" ? "HPS" : mode === "aggro" ? t("pmWidget.cols.hits", "Hits") : "DPS");
-    setText(".pmColRate", mode === "heal" ? "HPS" : "DPS"); // Compact's per-second column (hidden on Aggro); was a bare "/s"
+    // DPS heads say which figure the rows show: the fight's average or the last 5 s; the full words in the tooltip.
+    const dpsHead = isDpsNow() ? t("pmWidget.cols.dpsNow", "DPS 5s") : "DPS";
+    const dpsTip = mode !== "dps" ? "" : isDpsNow() ? t("pmWidget.dpsNowTip", "DPS over the last 5 seconds") : t("pmWidget.dpsAvgTip", "Average DPS over the fight");
+    setText(".pmColStat", mode === "heal" ? "HPS" : mode === "aggro" ? t("pmWidget.cols.hits", "Hits") : dpsHead);
+    setText(".pmColRate", mode === "heal" ? "HPS" : dpsHead); // Compact's per-second column (hidden on Aggro); was a bare "/s"
+    for (const sel of [".pmColStat", ".pmColRate", ".pmTotal"]) $(sel)?.setAttribute("title", dpsTip);
+    meter.classList.toggle("pmDpsNow", isDpsNow()); // the rows stay sorted by the average: no sort arrow on "DPS 5s"
     setText(".pmColTab", t(`pmWidget.tabs.${mode === "dps" ? "dmg" : mode}`, mode));
     meter.classList.toggle("pmTab-aggro", mode === "aggro"); // Compact: no per-second column on Aggro
     meter.style.setProperty("--pm-you-label", JSON.stringify(` ${t("pmWidget.you", "(you)")}`));
@@ -878,5 +886,5 @@ const createPmWidget = (app) => {
   syncTheme();
   render();
 
-  return { isActive, syncTheme, tick, onFrame, openDetail, getStat: () => mode, rowLimit, renderTotal };
+  return { isActive, syncTheme, tick, onFrame, openDetail, getStat: () => mode, rowLimit, render, renderTotal };
 };

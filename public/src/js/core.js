@@ -42,6 +42,7 @@ class DpsApp {
       mainPlayerDpsBold: "dpsMeter.mainPlayerDpsBold",
       showPing: "dpsMeter.showPing",
       showTotalDps: "dpsMeter.showTotalDps",
+      dpsNow: "dpsMeter.dpsNow",
       roundDps: "dpsMeter.roundDps",
       playerLimit: "dpsMeter.playerLimit",
       theme: "dpsMeter.theme",
@@ -357,6 +358,8 @@ class DpsApp {
     this._pingTimer = setInterval(() => this.updatePing(), 30000);
 
     this.showTotalDps = this.safeGetSetting(this.storageKeys.showTotalDps) !== "false";
+    // The DPS figure: the fight's average (default, as the game's meter) or the last 5 s ("true").
+    this.dpsNow = this.safeGetSetting(this.storageKeys.dpsNow) === "true";
     // PowerMeter: defaults off, so the meter shows the full figure ("18.420")
     // as the design does. `=== "true"` treats "never set" as disabled.
     this.roundDps = this.safeGetSetting(this.storageKeys.roundDps) === "true";
@@ -1210,6 +1213,8 @@ class DpsApp {
         name,
         job,
         dps,
+        // Damage in the last 5 s over 5 s (the "last 5 s" switch); `dps` stays the fight's average.
+        dpsNow: Math.trunc(Number(isObj ? value.dpsNow : 0)) || 0,
         totalDamage,
         damageContribution,
         combatPower,
@@ -2958,6 +2963,10 @@ class DpsApp {
         this.showTotalDps = on;
         this.pmWidget?.renderTotal();
         return this.renderCurrentRows();
+      case keys.dpsNow:
+        this.dpsNow = value === "true";
+        this.pmWidget?.render(); // the column heads say which figure it is
+        return this.renderCurrentRows();
       case keys.pinMeToTop:
         return this.setPinMeToTop(on);
       case keys.mainPlayerNamesBold:
@@ -2996,10 +3005,14 @@ class DpsApp {
     }
     // PowerMeter: the widget shows DPS and total damage side by side and has no
     // DPS/DMG toggle, so the metric column always reads DPS, as a bare number (no "/s").
+    // The "last 5 s" switch changes only the figure shown: bars and order stay on the average
+    // (`value`), so they do not jump every second.
     const dps = Number(row?.dps) || 0;
+    const shown = this.dpsNow ? Number(row?.dpsNow) || 0 : dps;
     return {
       value: dps,
-      text: `${this.formatDpsThousands(dps)}`,
+      shown,
+      text: `${this.formatDpsThousands(shown)}`,
     };
   }
 
@@ -3011,7 +3024,7 @@ class DpsApp {
       return;
     }
     const totalDmg = rows.reduce((sum, r) => sum + (Number(r?.totalDamage) || 0), 0);
-    const totalDps = rows.reduce((sum, r) => sum + (Number(r?.dps) || 0), 0);
+    const totalDps = rows.reduce((sum, r) => sum + (Number(this.dpsNow ? r?.dpsNow : r?.dps) || 0), 0);
     this.meterTotalBar.style.display = "";
     if (this.meterTotalDpsEl) {
       // Matches the per-row readout directly above it; a full-precision total

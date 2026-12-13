@@ -293,7 +293,8 @@
       "total": "Total",
       "hits": "Hits",
       "player": "Player",
-      "deaths": "Deaths"
+      "deaths": "Deaths",
+      "dpsNow": "DPS 5s"
     },
     "avg": {
       "button": "Average DPS by class",
@@ -325,6 +326,9 @@
     },
     "you": "(you)",
     "total": "Total",
+    "totalNow": "Total 5s",
+    "dpsNowTip": "DPS over the last 5 seconds",
+    "dpsAvgTip": "Average DPS over the fight",
     "custom": {
       "open": "Options"
     },

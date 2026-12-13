@@ -293,7 +293,8 @@
       "total": "Total",
       "hits": "Golpes",
       "player": "Jugador",
-      "deaths": "Muertes"
+      "deaths": "Muertes",
+      "dpsNow": "DPS 5s"
     },
     "avg": {
       "button": "DPS medio por clase",
@@ -325,6 +326,9 @@
     },
     "you": "(tú)",
     "total": "Total",
+    "totalNow": "Total 5s",
+    "dpsNowTip": "DPS de los últimos 5 segundos",
+    "dpsAvgTip": "DPS medio del combate",
     "custom": {
       "open": "Opciones"
     },
