@@ -502,9 +502,15 @@ impl StreamProcessor {
             if victim.length > 0 && self.is_player_id(victim.value) {
                 self.data_storage.mark_entity_dead(victim.value);
                 // The killer after the skill code: a player you (or your summon) killed counts for the PvP popup.
-                let killer = read_varint(packet, offset + 2 + victim.length as usize + 4);
+                let at = offset + 2 + victim.length as usize + 4;
+                let killer = read_varint(packet, at);
                 if killer.length > 0 {
-                    self.data_storage.note_player_kill(victim.value, killer.value);
+                    // Then two bytes and, for a player killer only, `<len u8> <name>` (and its legion): a mob has 0
+                    // there (packets_20261126_204704: 1605 of 2498 named; packets_20261124_022543: the mob, 0).
+                    let n = at + killer.length as usize + 2;
+                    let len = packet.get(n).copied().unwrap_or(0) as usize;
+                    let name = packet.get(n + 1..n + 1 + len).and_then(|b| std::str::from_utf8(b).ok()).filter(|s| !s.is_empty());
+                    self.data_storage.note_player_kill(victim.value, killer.value, name);
                 }
             }
             return;
@@ -3194,9 +3200,9 @@ mod stagger_tests {
         sp.consume_stream(&hex("2c048dbc6034941301be4d0009054b7569796f0c3230696e556e627566666564020000000000000101"));
         assert_eq!(storage.take_pvp_kills().len(), 1);
 
-        // As 12347: your death to a player (known by name, as nearby players are), named after the killer.
+        // As 12347: your death to a player, named after the killer from the record alone (the replay of this capture
+        // never makes 9918 a known player).
         let (storage, mut sp) = processor();
-        storage.append_nickname_authoritative(9918, "Kuiyo");
         storage.set_local_player_id(Some(12347));
         sp.consume_stream(&hex(KILL));
         let got: Vec<(i32, Option<String>, bool)> = storage.take_pvp_kills().into_iter().map(|k| (k.victim_id, k.name, k.died)).collect();

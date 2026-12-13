@@ -930,14 +930,14 @@ impl DataStorage {
     }
 
     /// A `04 8D` death of a player and its killer: yours when the killer is you or a summon of yours, or your own death
-    /// (`died`, named after the killer). The same death in a second record counts once.
-    pub fn note_player_kill(&self, victim: i32, killer: i32) {
+    /// (`died`, named after the killer). `killer_name`: the name the record carries, a player killer's only. Your death
+    /// counts only to a player (named in the record, or known), never to a mob. The same death in a second record counts once.
+    pub fn note_player_kill(&self, victim: i32, killer: i32, killer_name: Option<&str>) {
         let mut inner = self.inner.write();
         let Some(me) = inner.local_player_id else { return };
         let died = victim as i64 == me;
         let killer_owner = crate::entity::summon_resolver::resolve(killer, &inner.summon_storage);
-        // Yours: a kill by you or your summon. Your death counts only to a player (or a player's summon), not to a mob.
-        let mine = if died { inner.known_player_ids.contains(&killer_owner) } else { killer_owner as i64 == me };
+        let mine = if died { killer_name.is_some() || inner.known_player_ids.contains(&killer_owner) } else { killer_owner as i64 == me };
         if !mine {
             return;
         }
@@ -945,7 +945,10 @@ impl DataStorage {
         if inner.pvp_kills.iter().rev().any(|k| k.victim_id == victim && ts - k.ts < 3_000) {
             return;
         }
-        let name = inner.nickname_storage.get(if died { &killer } else { &victim }).cloned();
+        let name = match (died, killer_name) {
+            (true, Some(n)) => Some(n.to_string()),
+            _ => inner.nickname_storage.get(if died { &killer } else { &victim }).cloned(),
+        };
         inner.pvp_kills.push(PvpKill { victim_id: victim, name, ts, died });
     }
 
@@ -2091,11 +2094,12 @@ mod pvp_kill_tests {
         s.set_local_player_id(Some(10));
         s.append_nickname_authoritative(20, "Enemy");
         s.append_nickname_authoritative(30, "Other");
-        s.note_player_kill(20, 10); // you kill Enemy
-        s.note_player_kill(20, 10); // the same death in a second record
-        s.note_player_kill(30, 20); // someone else's kill: not yours
-        s.note_player_kill(10, 20); // Enemy kills you
-        s.note_player_kill(10, 20);
+        s.note_player_kill(20, 10, Some("You")); // you kill Enemy
+        s.note_player_kill(20, 10, Some("You")); // the same death in a second record
+        s.note_player_kill(30, 20, Some("Enemy")); // someone else's kill: not yours
+        s.note_player_kill(10, 99, None); // a mob kills you: no PvP death
+        s.note_player_kill(10, 20, Some("Enemy")); // Enemy kills you
+        s.note_player_kill(10, 20, Some("Enemy"));
         let got: Vec<(i32, Option<String>, bool)> = s.take_pvp_kills().into_iter().map(|k| (k.victim_id, k.name, k.died)).collect();
         assert_eq!(got, vec![(20, Some("Enemy".into()), false), (10, Some("Enemy".into()), true)]);
     }
