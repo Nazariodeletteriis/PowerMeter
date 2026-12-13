@@ -1711,6 +1711,7 @@ mod mode_tests {
         npc.load_from_json(
             r#"{"2000002":{"name":"Wolf","isBoss":false},
                 "2100001":{"name":"Big Boss","isBoss":true},
+                "2920973":{"name":"Klaw","isBoss":true},
                 "2300229":{"name":"Training Scarecrow","isBoss":true,"isDummy":true}}"#,
         );
         storage.set_local_player_id(Some(ME as i64));
@@ -2130,6 +2131,30 @@ mod mode_tests {
         assert_eq!((deaths[0].actor_id, deaths[0].killer_id, deaths[0].skill_code, deaths[0].damage), (ME, WOLF_A, MOB_SKILL, 900));
         calc.set_target_selection_mode("pveTargets");
         assert_eq!(calc.get_dps().map[&ME].deaths, 1);
+    }
+
+    /// Klaw 2920973: a 180k-HP add of Devouring Klawfly that the NPC data flags isBoss. Hitting it must not take
+    /// the Boss view off the boss, nor be saved as a boss fight of its own (25 of them in the history).
+    #[test]
+    fn the_klaw_add_is_not_a_boss() {
+        const KLAW: i32 = 6002;
+        let (s, mut calc) = setup();
+        s.append_mob(KLAW, 2920973);
+        if calc.npc_lookup.is_boss(2920973) {
+            s.register_boss(KLAW); // what stream_processor does at spawn
+        }
+        let t = now() - 60_000;
+        for k in 0..6 {
+            hit_at(&s, ME, BOSS, 1000, t + k * 1000);
+            hit_at(&s, ME, KLAW, 500, t + k * 1000 + 500);
+        }
+        assert_eq!(calc.target_kind(KLAW, &s.get_mob_data(), &HashSet::new()), "pve");
+        calc.set_target_selection_mode("bossTargets");
+        let d = calc.get_dps();
+        assert_eq!(d.target_id, BOSS, "the Boss view stays on the boss");
+        assert_eq!(d.map[&ME].amount, 6000.0, "the add's damage is not boss damage");
+        let recs = calc.snapshot_boss_fights_force();
+        assert!(!recs.iter().any(|r| r.mob_code == 2920973 && r.mode == "boss"), "no boss record for the add");
     }
 
     /// A wipe on a boss that stays: dying and coming back after a pause starts the numbers over (and the death count

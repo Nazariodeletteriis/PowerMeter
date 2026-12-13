@@ -46,6 +46,11 @@ impl SkillLookup {
     }
 }
 
+/// Adds the NPC data flags isBoss: never a boss, whatever the data says (it is resynced from upstream).
+/// Corroded Decontamination Facility: 2920973 Klaw, 180k-HP add of Devouring Klawfly (2301209);
+/// 2920908 Hydraulic Press, a 1k-HP object of the same raid.
+const NOT_BOSS_CODES: &[i32] = &[2920973, 2920908];
+
 /// NPC/boss code to name lookup. Thread-safe and reloadable.
 pub struct NpcLookup {
     npcs: RwLock<HashMap<i32, NpcInfo>>,
@@ -95,7 +100,7 @@ impl NpcLookup {
     }
 
     pub fn is_boss(&self, code: i32) -> bool {
-        self.npcs.read().get(&code).is_some_and(|n| n.is_boss)
+        !NOT_BOSS_CODES.contains(&code) && self.npcs.read().get(&code).is_some_and(|n| n.is_boss)
     }
 
     pub fn is_dummy(&self, code: i32) -> bool {
