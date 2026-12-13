@@ -7,7 +7,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { chime, LEAD_KEY, leadList, MUTED_KEY, mutedNames, POPUP_KEY, SOUND_KEY, VOLUME_KEY } from "../dashboard/chime";
-import { leadNotice, serverOnline, timerRules, type GameEvent, type ServerOnline } from "../dashboard/pages/organizer/schedule";
+import { leadNotice, ONLINE_RELOAD, serverOnline, timerRules, type GameEvent, type ServerOnline } from "../dashboard/pages/organizer/schedule";
 
 const RELOAD = 60 * 60e3; // the archive can bring new rules while the app runs
 const OFF_KEY = "pm.eventAlerts.off"; // Controls window: "1" = no event notice
@@ -48,7 +48,6 @@ if (w.A2_VIEW === "main") {
       loadedAt = now;
       // Not downloaded yet or a failed read: keep what we have and retry in a minute, not in an hour.
       invoke<GameEvent[]>("gamedata_events").then((e) => (events = e), () => (loadedAt = now - RELOAD + 60e3));
-      serverOnline().then((o) => (online = o), () => {}); // offline: keep the last ones
     }
     // Every start that rings now, earliest first: one chime, a popup line each (the popup keeps them in a queue).
     // Worked out also while off or muted, so turning a notice back on does not ring for what already went by.
@@ -67,6 +66,9 @@ if (w.A2_VIEW === "main") {
         settings = { ...s, ...settings };
         tick();
         setInterval(tick, 1000);
+        const readOnline = () => serverOnline().then((o) => (online = o), () => {}); // offline: keep the last ones
+        readOnline();
+        setInterval(readOnline, ONLINE_RELOAD);
       },
       () => setTimeout(boot, 5000),
     );

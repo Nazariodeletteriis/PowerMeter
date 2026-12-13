@@ -413,3 +413,18 @@ test("field boss without death tracking (not boss mode): a presumed kill at the 
   const [n] = fieldBossRespawns([kill(KORIN, now - 30 * m), pve], now);
   assert.deepEqual([n.presumed, n.killedAt], [true, now - 10 * m]);
 });
+
+test("a moved window never leaves its week, and a later week's window is not skipped for an earlier moved one", () => {
+  const hourly: GameEvent = { ...rule("watcher-kaira", { kind: "minuteOfHour", minutes: [30] }, 0), timezone: "Europe/Berlin" };
+  // 60 min early: the first window of the week would land before the reset (servers down): dropped, no duplicate.
+  const [early] = timerRules([hourly], "global-eu", back("2026-12-16T08:30:00Z"));
+  const starts = upcomingWindows(early, at("2026-12-16T07:00:00Z"), 4).map((w) => new Date(w.start).toISOString());
+  assert.deepEqual(starts, ["2026-12-16T07:30:00.000Z", "2026-12-16T08:30:00.000Z", "2026-12-16T09:30:00.000Z", "2026-12-16T10:30:00.000Z"]);
+  // 90 min late, one window asked for just after the reset: 08:30 moved to 10:00.
+  const [late] = timerRules([hourly], "global-eu", back("2026-12-16T11:00:00Z"));
+  assert.equal(upcomingWindows(late, at("2026-12-16T07:45:00Z"), 1)[0].start, at("2026-12-16T10:00:00Z"));
+  // Last week's anchor, 90 min late: 05:30 moves to 07:00, its 06:30 and 07:30 would cross the reset and are dropped;
+  // the new week's 08:30 (no anchor yet) follows.
+  const [prev] = timerRules([hourly], "global-eu", back("2026-12-09T11:00:00Z"));
+  assert.deepEqual(upcomingWindows(prev, at("2026-12-16T06:00:00Z"), 2).map((w) => w.start), [at("2026-12-16T07:00:00Z"), at("2026-12-16T08:30:00Z")]);
+});

@@ -101,15 +101,19 @@ export function upcomingWindows(e: GameEvent, now: number, count = 8, until = In
   const shifts = e.shifts ?? [];
   const pad = Math.max(0, ...shifts.map((s) => Math.abs(s.ms)));
   const add = (nominal: number) => {
-    const start = nominal + (shifts.find((s) => nominal >= s.from && nominal < s.to)?.ms ?? 0);
+    const s = shifts.find((x) => nominal >= x.from && nominal < x.to);
+    const start = nominal + (s?.ms ?? 0);
+    if (s && (start < s.from || start >= s.to)) return; // moved out of its week: the servers were down, or the next week has its own
     const end = start + len;
     if (start <= until && (end > now || (len === 0 && start > now))) out.push({ event_id: e.event_id, start, end, active: len > 0 && start <= now && now < end });
   };
+  // Enough windows: `count` of them, and (moved weeks) the scan past the count-th start by the largest move.
+  const more = (cursor: number) => out.length < count || (pad > 0 && cursor <= out.map((w) => w.start).sort((a, b) => a - b)[count - 1] + pad);
   if (c.kind === "minuteOfHour") {
     // ponytail: whole-hour UTC base, right for every whole-hour zone (Europe/Berlin).
     const base = Math.floor((now - len - pad) / HOUR) * HOUR;
     const minutes = [...c.minutes].sort((a, b) => a - b);
-    for (let h = 0; out.length < count && h < 400 && base + h * HOUR <= until + pad; h++) {
+    for (let h = 0; more(base + h * HOUR) && h < 400 && base + h * HOUR <= until + pad; h++) {
       for (const m of minutes) add(base + h * HOUR + m * MIN);
     }
   } else {
@@ -118,7 +122,7 @@ export function upcomingWindows(e: GameEvent, now: number, count = 8, until = In
     const hours = c.kind === "hourOfDay" ? [...c.hours].sort((a, b) => a - b) : [];
     const end = Number.isFinite(until) ? parts(until + pad, e.timezone) : null;
     const lastDay = end ? Date.UTC(end.year, end.month - 1, end.day) : until;
-    for (let n = 0; out.length < count && n < 400 && day0 + n * DAY <= lastDay; n++) {
+    for (let n = 0; more(day0 + (n - 1) * DAY) && n < 400 && day0 + n * DAY <= lastDay; n++) {
       const d = new Date(day0 + n * DAY);
       const at = (h: number, min: number) => add(instantAt(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), h, min, e.timezone));
       if (c.kind === "daysAtTime") {
@@ -214,16 +218,17 @@ export function useGameEvents(onError: (e: unknown) => void, region?: string) {
   return useMemo(() => events && timerRules(events, region, online), [events, region, online]);
 }
 
+export const ONLINE_RELOAD = 10 * MIN;
 /** The servers' recent returns (rejects offline: keep what you have; none at all = the usual times). */
 export const serverOnline = () => invoke<{ anchors?: ServerOnline[] }>("pm_server_online").then((r) => r.anchors ?? []);
 
-/** serverOnline, read again every hour (an admin enters the week's return after the maintenance). */
+/** serverOnline, read again every 10 minutes (an admin enters the week's return after the maintenance). */
 export function useServerOnline() {
   const [online, setOnline] = useState<ServerOnline[]>([]);
   useEffect(() => {
     const load = () => void serverOnline().then(setOnline, () => {});
     load();
-    const id = setInterval(load, HOUR);
+    const id = setInterval(load, ONLINE_RELOAD);
     return () => clearInterval(id);
   }, []);
   return online;
