@@ -1075,6 +1075,12 @@ impl StreamProcessor {
         if !(op1 == 0x96 || (op1 == 0x92 && matches!(op0, 0x00 | 0x22))) {
             return;
         }
+        // `2E 96 <force key 8B> <why>`: you are out of the force or battlefield (08 the match ended, 03 the force
+        // was disbanded). Only on the way out in every capture (11/24, 11/26, 12/13); the side goes with it.
+        if (op0, op1) == (0x2E, 0x96) {
+            self.data_storage.set_battle_team(Vec::new(), false, true);
+            return;
+        }
         if (op0, op1) == (0x22, 0x96) && packet.len() == at + 2 + 17 {
             if let Ok(key) = packet[at + 2..at + 10].try_into() {
                 self.data_storage.remove_battle_member(&key);
@@ -3420,6 +3426,15 @@ mod battle_team_tests {
         let mut rows: Vec<_> = dps.map.values().map(|d| (d.nickname.as_str(), d.damage_contribution.round() as i64)).collect();
         rows.sort();
         assert_eq!(rows, [("Agniezska", 67), ("Altà", 33)]);
+
+        // The `2E 96` that ends a battlefield match (packets_20261213_203701, 20:49:34) ends the side: the stranger is
+        // back, instead of the old force filtering the meter until the end of the session.
+        sp.consume_stream(&hex("0F2E96C5C200008360650008"));
+        assert!(storage.battle_team_names().is_empty());
+        let mut calc = DpsCalculator::new(storage.clone(), Arc::new(SkillLookup::new()), Arc::new(NpcLookup::new()), Arc::new(PingTracker::new()));
+        calc.set_target_selection_mode("allTargets");
+        let names: Vec<_> = calc.get_dps().map.values().map(|d| d.nickname.clone()).collect();
+        assert!(names.contains(&"StStrange".to_string()), "{names:?}");
     }
 
     /// A summon's owner block can follow a `01` instead of the `06` the parser used to require: Potato's Water Spirit

@@ -6,8 +6,8 @@
 export type NewsItem = { title: string; date: string; url: string };
 export type News = { notices: NewsItem[]; updates: NewsItem[] };
 
-// The link is opened by open_url, which hands it to `cmd /C start` on Windows: characters cmd reads
-// as syntax (& | < > ^ % ") or whitespace are refused, not escaped.
+// Characters a shell reads as syntax (& | < > ^ % ") or whitespace are refused, not escaped: open_url
+// no longer goes through cmd, but a news link never needs them.
 const UNSAFE = /[&|<>^%"\s]/;
 
 /** The link as https on the official site (aion2.plaync.com or another *.plaync.com host), else null. */

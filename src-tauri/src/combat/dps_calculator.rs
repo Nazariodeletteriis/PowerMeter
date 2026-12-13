@@ -490,6 +490,7 @@ impl DpsCalculator {
         // lists them; their job comes from the cache or their heal skills.
         let orphan_owner: HashMap<i32, i32> = orphan_merges.into_iter().collect();
         let heal_party = self.data_storage.get_party_members();
+        let force = self.data_storage.battle_team_names();
         for (&actor_id, skills) in &self.data_storage.get_heal_snapshot() {
             let raw_uid = summon_resolver::resolve(actor_id, &summon_data);
             if raw_uid <= 0 { continue; }
@@ -502,9 +503,9 @@ impl DpsCalculator {
                 continue;
             }
             if !known_players.contains(&uid) && !nickname_data.contains_key(&uid) { continue; }
-            // A heal-only row is for your party (and you): a stranger who healed or buffed
+            // A heal-only row is for your party or force (and you): a stranger who healed or buffed
             // nearby was the 6th row in a 5-man instance.
-            if !heal_party.is_empty() && !heal_party.contains_key(&nickname) && !local_ids.as_ref().is_some_and(|l| l.contains(&uid)) { continue; }
+            if (!heal_party.is_empty() || !force.is_empty()) && !heal_party.contains_key(&nickname) && !force.contains(&nickname) && !local_ids.as_ref().is_some_and(|l| l.contains(&uid)) { continue; }
             let job = self.cached_job(&nickname).or_else(|| {
                 skills.keys()
                     .find_map(|&(code, _)| JobClass::convert_from_skill(code))
@@ -521,7 +522,6 @@ impl DpsCalculator {
         // of the force's damage.
         // Only once you are on that roster: the first packets name other groups before yours (20:47:10, your group at
         // 20:50:19), and a force you left no longer names you.
-        let force = self.data_storage.battle_team_names();
         let me = self.data_storage.local_character_name();
         let mut share_total = total_damage;
         if force.len() > 1 && me.is_some_and(|m| force.contains(m.trim())) {

@@ -652,15 +652,9 @@ async fn fetch_url(url: String) -> Result<String, String> {
 
 #[tauri::command]
 fn open_url(url: String) {
-    #[cfg(windows)]
-    {
-        let _ = std::process::Command::new("cmd")
-            .args(["/C", "start", "", &url])
-            .spawn();
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = std::process::Command::new("xdg-open").arg(&url).spawn();
+    // Web links only, opened by the OS handler without a shell (cmd read & | ^ as commands).
+    if url.starts_with("https://") || url.starts_with("http://") {
+        let _ = tauri_plugin_opener::open_url(url, None::<&str>);
     }
 }
 
