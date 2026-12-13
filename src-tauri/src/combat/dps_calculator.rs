@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use crate::combat::data_storage::{now_ms, DataStorage, TargetCombatData, RECENT_WINDOW_MS};
+use crate::combat::data_storage::{now_ms, DataStorage, HealSnapshot, TargetCombatData, RECENT_WINDOW_MS};
 use crate::combat::ping_tracker::PingTracker;
 use crate::entity::details_context::*;
 use crate::entity::dps_data::{DpsData, HealTaken};
@@ -806,7 +806,7 @@ impl DpsCalculator {
         let mut records = Vec::new();
 
         // A pull the boss was wiped on, whole, under the id the periodic save already used for it.
-        for td in self.data_storage.take_wiped_attempts() {
+        for (td, heals) in self.data_storage.take_wiped_attempts() {
             let battle_time = (td.last_damage_time - td.first_damage_time).max(0);
             if battle_time < 5_000 || td.total_damage <= 0 {
                 continue;
@@ -814,8 +814,8 @@ impl DpsCalculator {
             let tid = td.target_id;
             let one = HashMap::from([(tid, td)]);
             let td = &one[&tid];
-            let details = self.details_of(&one, tid, None);
-            records.push(self.build_record(
+            let details = self.details_with_heals(&one, tid, None, &heals);
+            let mut record = self.build_record(
                 format!("auto_{}_{}", tid, td.first_damage_time),
                 self.resolve_target_name(tid),
                 tid,
@@ -826,7 +826,10 @@ impl DpsCalculator {
                 td.total_damage,
                 details,
                 &one,
-            ));
+            );
+            // A wiped pull, even when the boss dies in the next one before this save.
+            record.killed = Some(false);
+            records.push(record);
         }
 
         // Boss fights: one record per target, saved 10 s after the last hit.
@@ -1260,6 +1263,17 @@ impl DpsCalculator {
         target_id: i32,
         actor_ids: Option<&[i32]>,
     ) -> TargetDetailsResponse {
+        self.details_with_heals(combat_data, target_id, actor_ids, &self.data_storage.get_heal_snapshot())
+    }
+
+    /// `details_of` with the heals given: a wiped pull keeps its own, the storage already holds the next pull's.
+    fn details_with_heals(
+        &self,
+        combat_data: &HashMap<i32, TargetCombatData>,
+        target_id: i32,
+        actor_ids: Option<&[i32]>,
+        heals: &HealSnapshot,
+    ) -> TargetDetailsResponse {
         let target_data = match combat_data.get(&target_id) {
             Some(td) => td,
             None => return TargetDetailsResponse {
@@ -1468,7 +1482,7 @@ impl DpsCalculator {
         // (same nickname/orphan resolution as damage). Reuses DetailSkillEntry:
         // dmg = heal amount, time = tick count, is_dot = HoT.
         let mut heal_map: HashMap<(i32, i32), DetailSkillEntry> = HashMap::new();
-        for (&actor_id, skills) in &self.data_storage.get_heal_snapshot() {
+        for (&actor_id, skills) in heals {
             let raw_uid = summon_resolver::resolve(actor_id, &summon_data);
             if raw_uid <= 0 { continue; }
             let remapped = *orphan_to_owner.get(&raw_uid).unwrap_or(&raw_uid);
@@ -2215,8 +2229,13 @@ mod mode_tests {
         assert_eq!(d.map[&ME].deaths, 0, "the failed pull's death is not this attempt's");
         assert!(s.get_heal_snapshot().is_empty(), "the failed pull's heals start over too");
         assert!(s.get_heals_received().is_empty());
+        // The new pull heals and kills the boss before the save: the failed pull keeps its own heals and is no kill.
+        s.append_heal(ME, ME, 1234, 777, false);
+        s.mark_entity_dead(BOSS);
         let recs = calc.snapshot_boss_fights_force();
-        assert!(recs.iter().any(|r| r.mode == "boss" && r.total_damage == 800), "the failed pull is saved whole");
+        let failed = recs.iter().find(|r| r.mode == "boss" && r.total_damage == 800).expect("the failed pull is saved whole");
+        assert_eq!(failed.details.heal_skills.iter().map(|h| h.dmg).sum::<i32>(), 500);
+        assert_eq!(failed.killed, Some(false));
     }
 
     #[test]

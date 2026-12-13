@@ -555,7 +555,7 @@ async fn show_update_window(app: tauri::AppHandle, current: String, latest: Stri
         });
     } else if accepted {
         // No MSI URL, open releases page
-        let _ = std::process::Command::new("cmd").args(["/C", "start", "", "https://github.com/Nazariodeletteriis/PowerMeter/releases"]).spawn();
+        let _ = tauri_plugin_opener::open_url("https://github.com/Nazariodeletteriis/PowerMeter/releases", None::<&str>);
     }
 
     Ok(accepted)

@@ -1077,7 +1077,7 @@ impl StreamProcessor {
         }
         // `2E 96 <force key 8B> <why>`: you are out of the force or battlefield (08 the match ended, 03 the force
         // was disbanded). Only on the way out in every capture (11/24, 11/26, 12/13); the side goes with it.
-        if (op0, op1) == (0x2E, 0x96) {
+        if (op0, op1) == (0x2E, 0x96) && packet.len() == at + 2 + 9 {
             self.data_storage.set_battle_team(Vec::new(), false, true);
             return;
         }

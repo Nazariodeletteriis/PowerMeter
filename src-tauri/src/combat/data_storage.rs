@@ -235,6 +235,9 @@ impl TargetCombatData {
     }
 }
 
+/// Heals per healer, then per (skill, HoT).
+pub type HealSnapshot = HashMap<i32, HashMap<(i32, bool), HealSkillData>>;
+
 // ───── Main storage ─────
 
 pub struct DataStorage {
@@ -309,8 +312,9 @@ struct Inner {
     dead_entity_ids: HashSet<i32>,
     /// Players' deaths since the last flush, in order (see `mark_entity_dead`).
     deaths: Vec<Death>,
-    /// Boss pulls ended by a wipe and replaced by the next attempt, until the auto-save takes them.
-    wiped_attempts: Vec<TargetCombatData>,
+    /// Boss pulls ended by a wipe and replaced by the next attempt, with that pull's heals, until the auto-save takes
+    /// them. Gone with the rest on a flush (zone change): the periodic save already holds most of the pull.
+    wiped_attempts: Vec<(TargetCombatData, HealSnapshot)>,
     /// Your PvP kills since the last `take_pvp_kills`; kept apart from combat, which a zone change resets.
     pvp_kills: Vec<PvpKill>,
     /// The last hit a mob landed on each player: (mob, skill, damage). Becomes the death's killing blow.
@@ -770,11 +774,11 @@ impl DataStorage {
         if new_attempt {
             tracing::info!("Boss attempt reset: target {} — a death and a pause before this hit", target_id);
             inner.mob_hits.remove(&target_id);
-            // Heals are kept per healer, not per target: the failed pull's go with the rest.
-            inner.heal_storage.clear();
+            // Heals are kept per healer, not per target: the failed pull's go with the rest (and with its record).
+            let heals = std::mem::take(&mut inner.heal_storage);
             inner.heal_received.clear();
             if let Some(old) = inner.target_combat.remove(&target_id) {
-                inner.wiped_attempts.push(old);
+                inner.wiped_attempts.push((old, heals));
             }
         }
 
@@ -1338,7 +1342,7 @@ impl DataStorage {
         self.inner.read().mob_hits.clone()
     }
 
-    pub fn get_heal_snapshot(&self) -> HashMap<i32, HashMap<(i32, bool), HealSkillData>> {
+    pub fn get_heal_snapshot(&self) -> HealSnapshot {
         self.inner.read().heal_storage.clone()
     }
 
@@ -1357,7 +1361,7 @@ impl DataStorage {
     /// Get a snapshot of all target combat aggregates.
     /// This is cheap: clones a small map of aggregates, not raw packets.
     /// The wiped boss pulls not saved yet (`wiped_attempts`), handed over once.
-    pub fn take_wiped_attempts(&self) -> Vec<TargetCombatData> {
+    pub fn take_wiped_attempts(&self) -> Vec<(TargetCombatData, HealSnapshot)> {
         std::mem::take(&mut self.inner.write().wiped_attempts)
     }
 
@@ -1421,6 +1425,7 @@ impl DataStorage {
     pub fn flush(&self) {
         let mut inner = self.inner.write();
         inner.target_combat.clear();
+        inner.wiped_attempts.clear();
         inner.actor_jobs.clear();
         inner.summon_storage.clear();
         inner.known_player_ids.clear();
@@ -1448,6 +1453,7 @@ impl DataStorage {
     pub fn flush_combat_only(&self) {
         let mut inner = self.inner.write();
         inner.target_combat.clear();
+        inner.wiped_attempts.clear();
         inner.hostile_target_ids.clear();
         inner.pvp_target_ids.clear();
         inner.dead_entity_ids.clear();
