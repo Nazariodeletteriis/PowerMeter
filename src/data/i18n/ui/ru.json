@@ -306,7 +306,6 @@
     },
     "resetTip": "Сбросить счётчик (Ctrl+Alt+R)",
     "onlyMe": "Только мой DPS",
-    "eventSoon": "{name} через {time}",
     "eventDismiss": "Закрыть уведомление",
     "eventPopupTitle": "Скоро событие",
     "eventStartsIn": "начнётся через {time}",

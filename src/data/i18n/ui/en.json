@@ -306,7 +306,6 @@
     },
     "resetTip": "Reset the meter (Ctrl+Alt+R)",
     "onlyMe": "Only my DPS",
-    "eventSoon": "{name} in {time}",
     "eventDismiss": "Dismiss",
     "eventPopupTitle": "Event soon",
     "eventStartsIn": "starts in {time}",

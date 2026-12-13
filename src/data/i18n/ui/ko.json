@@ -306,7 +306,6 @@
     },
     "resetTip": "미터 초기화 (Ctrl+Alt+R)",
     "onlyMe": "내 DPS만",
-    "eventSoon": "{name}까지 {time}",
     "eventDismiss": "알림 닫기",
     "eventPopupTitle": "곧 이벤트 시작",
     "eventStartsIn": "{time} 후 시작",

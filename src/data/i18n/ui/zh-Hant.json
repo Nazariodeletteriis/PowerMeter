@@ -306,7 +306,6 @@
     },
     "resetTip": "重置計量器 (Ctrl+Alt+R)",
     "onlyMe": "僅顯示我的DPS",
-    "eventSoon": "{name} 還有 {time}",
     "eventDismiss": "關閉提醒",
     "eventPopupTitle": "活動即將開始",
     "eventStartsIn": "{time} 後開始",

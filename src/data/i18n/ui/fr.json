@@ -306,7 +306,6 @@
     },
     "resetTip": "Réinitialiser le compteur (Ctrl+Alt+R)",
     "onlyMe": "Seulement mon DPS",
-    "eventSoon": "{name} dans {time}",
     "eventDismiss": "Fermer l’alerte",
     "eventPopupTitle": "Événement imminent",
     "eventStartsIn": "commence dans {time}",

@@ -23,7 +23,6 @@ if (w.A2_VIEW === "main") {
   // The settings follow every page live: update_settings broadcasts setting-changed to every window.
   let settings: Record<string, string> = {};
   const leads = () => leadList(settings[LEAD_KEY]).map((n) => n * 60e3);
-  invoke<Record<string, string>>("get_settings").then((s) => (settings = { ...s, ...settings }), () => {});
   listen<{ key: string; value: string }>("setting-changed", ({ payload }) => {
     const before = leads();
     settings = { ...settings, [payload.key]: String(payload.value) };
@@ -34,11 +33,11 @@ if (w.A2_VIEW === "main") {
 
   const say = (key: string, vars: Record<string, string>, fallback: string) => w.i18n?.format?.(key, vars, fallback) ?? fallback;
   // The popup is its own window at the bottom right of the screen (EventPopup.tsx, "eventpop"), like the pet card.
-  const showPopup = (name: string, start: number, seconds: number) =>
-    void emitTo("eventpop", "event-alert", { name, start, seconds }).catch(() => {});
-  // "Preview" next to the popup options in the dashboard.
+  const showPopup = (name: string, start: number, seconds: number, test = false) =>
+    void emitTo("eventpop", "event-alert", { name, start, seconds, test }).catch(() => {});
+  // "Preview" next to the popup options in the dashboard (Settings): replaces itself, never queues.
   listen<{ seconds: number }>("pm-event-popup-test", ({ payload }) =>
-    showPopup(say("pmWidget.eventPopupTest", {}, "Test popup"), Date.now() + leads()[0], popupSeconds(String(payload?.seconds))),
+    showPopup(say("pmWidget.eventPopupTest", {}, "Test popup"), Date.now() + leads()[0], popupSeconds(String(payload?.seconds)), true),
   ).catch(() => {});
 
   const tick = () => {
@@ -58,6 +57,15 @@ if (w.A2_VIEW === "main") {
     if (settings[SOUND_KEY] === "1") chime(settings[VOLUME_KEY]);
     if (settings[POPUP_KEY] !== "0") for (const d of due) showPopup(d.names.join(", "), d.start, popupSeconds(settings[POPUP_SECONDS_KEY]));
   };
-  tick();
-  setInterval(tick, 1000);
+  // Ticks start once the settings are read (off, muted, leads); a failed read retries rather than ringing blind.
+  const boot = () =>
+    invoke<Record<string, string>>("get_settings").then(
+      (s) => {
+        settings = { ...s, ...settings };
+        tick();
+        setInterval(tick, 1000);
+      },
+      () => setTimeout(boot, 5000),
+    );
+  boot();
 }

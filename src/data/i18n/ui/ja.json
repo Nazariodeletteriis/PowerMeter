@@ -306,7 +306,6 @@
     },
     "resetTip": "メーターをリセット (Ctrl+Alt+R)",
     "onlyMe": "自分のDPSのみ",
-    "eventSoon": "{name}まで {time}",
     "eventDismiss": "通知を閉じる",
     "eventPopupTitle": "まもなくイベント",
     "eventStartsIn": "あと {time} で開始",

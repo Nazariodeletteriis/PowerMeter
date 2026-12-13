@@ -306,7 +306,6 @@
     },
     "resetTip": "Zerar o medidor (Ctrl+Alt+R)",
     "onlyMe": "Só o meu DPS",
-    "eventSoon": "{name} em {time}",
     "eventDismiss": "Fechar aviso",
     "eventPopupTitle": "Evento em breve",
     "eventStartsIn": "começa em {time}",

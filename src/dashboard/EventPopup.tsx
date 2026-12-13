@@ -10,7 +10,7 @@ import { startMove } from "./pages/world/Minimap";
 import "./eventPopup.css";
 
 /** What the widget's event notice sends (src/widget/eventAlert.ts): the event names and its start (ms). */
-type EventAlert = { name: string; start: number; seconds: number };
+type EventAlert = { name: string; start: number; seconds: number; test?: boolean };
 
 const LEAVE_MS = 150; // .evPop.isLeaving transition
 /** The card stays until the event starts, then says so this long. */
@@ -39,12 +39,18 @@ export function EventPopup() {
   useEffect(() => {
     document.documentElement.classList.add("evDoc");
     invoke<Settings>("get_settings").then(setSettings, () => {});
-    const stopSettings = listen<{ key: string; value: string }>("setting-changed", ({ payload }) =>
-      setSettings((s) => ({ ...s, [payload.key]: String(payload.value) })),
-    );
+    const stopSettings = listen<{ key: string; value: string }>("setting-changed", ({ payload }) => {
+      setSettings((s) => ({ ...s, [payload.key]: String(payload.value) }));
+      // "Event alerts" turned off in the Controls window: the queue goes too.
+      if (payload.key === "pm.eventAlerts.off" && String(payload.value) === "1") setAlerts([]);
+    });
     const stopAlerts = listen<EventAlert>("event-alert", ({ payload }) => {
       const at = Date.now();
-      setAlerts((list) => [...list.filter((a) => a.start !== payload.start), { ...payload, at }].sort((a, b) => a.start - b.start));
+      // The Settings preview goes first and replaces the previous preview, so it never piles up as "+N".
+      const rank = (a: EventAlert) => (a.test ? 0 : a.start);
+      setAlerts((list) =>
+        [...list.filter((a) => a.start !== payload.start && !(payload.test && a.test)), { ...payload, at }].sort((a, b) => rank(a) - rank(b)),
+      );
       setShownAt(at);
       setLeaving(false);
     });
