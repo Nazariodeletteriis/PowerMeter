@@ -8,11 +8,7 @@ import "./pages/admin/admin.css";
 
 const DAY = 86_400_000;
 /** `ms` as a datetime-local value (the PC's wall clock). */
-const localInput = (ms: number) => {
-  const d = new Date(ms);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-};
+const localInput = (ms: number) => new Date(ms - new Date(ms).getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
 
 /**
  * Admins only, on the day after the weekly reset: "when did the servers come back online?", until the week has an
@@ -52,11 +48,8 @@ export function ServerOnlinePrompt({ t, region }: { t: T; region?: string }) {
       title={t("admin.online.title")}
       confirm={t("admin.online.save")}
       valid={at > reset && at <= Date.now() + 5 * 60e3}
-      run={async () => {
-        await callAdmin("PUT", "/server-online", { region: code, onlineAt: at });
-        setOnline((o) => [...(o ?? []), { region: code, weekOf: "", onlineAt: at }]);
-      }}
-      onClose={() => setClosed(true)}
+      run={() => callAdmin("PUT", "/server-online", { region: code, onlineAt: at })}
+      onClose={() => setClosed(true)} // also after saving: the next read has the answer
     >
       <p className="admMuted">{t("admin.online.text", { region: code })}</p>
       <label className="field">
