@@ -66,6 +66,8 @@ export function BlackMarket() {
   const [owned, setOwned] = useState<PetSet | null>(); // undefined while loading, null = unknown
   const [points, setPoints] = useState<MapPoints>();
   const shown = useRef<number[]>(undefined);
+  // The pets the panel lists: a purchase of one the filters hide has no row to leave.
+  const listed = useRef(new Set<string>());
 
   useEffect(() => {
     const refresh = () => loadPets().then(setOwned, () => setOwned((o) => (o === undefined ? null : o)));
@@ -74,7 +76,8 @@ export function BlackMarket() {
       // The same list less one item is a purchase.
       const sold = prev && payload.length === prev.length - 1 && payload.every((id) => prev.includes(id));
       shown.current = payload;
-      setBought(sold ? prev.find((id) => !payload.includes(id)) : undefined);
+      const gone = sold ? prev.find((id) => !payload.includes(id)) : undefined;
+      setBought(gone !== undefined && listed.current.has(ITEM_PET[String(gone)]) ? gone : undefined);
       setItems(payload);
       setLeaving(false);
       refresh();
@@ -113,6 +116,9 @@ export function BlackMarket() {
     return marketPets(sale, owned ?? undefined, (code) => spotCount(points, code) < HARD_SPOTS, { showMax, onlyMissing, sort, name, lang });
   }, [items, bought, owned, points, creatures, showMax, onlyMissing, sort, lang]);
   const empty = !!pets && !pets.some((p) => !p.gone);
+  useEffect(() => {
+    listed.current = new Set(pets?.filter((p) => !p.gone).map((p) => p.code));
+  }, [pets]);
 
   // The panel stays while the shop is open (the pointer shows), goes once the pointer is locked again; every new list
   // rearms the time.
