@@ -199,6 +199,51 @@ pub fn is_packet_log_enabled() -> bool {
     PACKET_LOG_ENABLED.load(Ordering::Relaxed)
 }
 
+/// A packet recording on disk (`packets_*.txt` in the app data folder): file name, bytes, last write (ms), and
+/// whether it is the one being written now.
+#[derive(serde::Serialize)]
+pub struct PacketLogFile {
+    pub name: String,
+    pub size: u64,
+    pub modified: i64,
+    pub open: bool,
+}
+
+fn is_packet_log(name: &str) -> bool {
+    name.starts_with("packets_") && name.ends_with(".txt")
+}
+
+/// The recordings in `dir`, newest first.
+pub fn list_packet_logs(dir: &std::path::Path) -> Vec<PacketLogFile> {
+    let open = PACKET_LOGGER.lock().as_ref().map(|l| l.path.clone());
+    let mut files: Vec<PacketLogFile> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let meta = e.metadata().ok().filter(|m| m.is_file() && is_packet_log(&name))?;
+            let modified = meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_millis() as i64;
+            Some(PacketLogFile { open: open.as_deref() == Some(e.path().as_path()), name, size: meta.len(), modified })
+        })
+        .collect();
+    files.sort_by(|a, b| b.modified.cmp(&a.modified));
+    files
+}
+
+/// Deletes the recordings in `dir` last written more than `days` days before `now_ms`, never the open one;
+/// `days` 0 deletes nothing. Returns how many went.
+pub fn prune_packet_logs(dir: &std::path::Path, days: u32, now_ms: i64) -> usize {
+    if days == 0 {
+        return 0;
+    }
+    let cutoff = now_ms - days as i64 * 86_400_000;
+    list_packet_logs(dir)
+        .into_iter()
+        .filter(|f| !f.open && f.modified < cutoff && std::fs::remove_file(dir.join(&f.name)).is_ok())
+        .count()
+}
+
 /// `outbound`: client→server, logged as `Out:<server port>` so log readers keep the two streams apart
 /// (the ping's request is only seen on that side).
 pub fn log_packet(cap: &CapturedPayload, outbound: bool) {
@@ -221,5 +266,30 @@ fn write_packet(cap: &CapturedPayload, key: &str) {
         if logger.writer.write_all(line.as_bytes()).is_ok() {
             let _ = logger.writer.flush();
         }
+    }
+}
+
+#[cfg(test)]
+mod packet_log_tests {
+    use super::*;
+
+    #[test]
+    fn only_old_recordings_go_and_only_recordings() {
+        let dir = std::env::temp_dir().join(format!("pm_packets_test_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for name in ["packets_20260101_000000.txt", "packets_20260102_000000.txt", "settings.json", "packets_x.log"] {
+            std::fs::write(dir.join(name), "x").unwrap();
+        }
+        let names = |dir: &std::path::Path| list_packet_logs(dir).into_iter().map(|f| f.name).collect::<Vec<_>>();
+        assert_eq!(names(&dir).len(), 2);
+        let now = chrono::Utc::now().timestamp_millis();
+        // Just written: younger than a day, nothing goes; off (0) never deletes.
+        assert_eq!(prune_packet_logs(&dir, 1, now), 0);
+        assert_eq!(prune_packet_logs(&dir, 0, now + 400 * 86_400_000), 0);
+        // Seen 8 days later with a 7-day limit: both recordings go, the other files stay.
+        assert_eq!(prune_packet_logs(&dir, 7, now + 8 * 86_400_000), 2);
+        assert!(names(&dir).is_empty());
+        assert!(dir.join("settings.json").exists() && dir.join("packets_x.log").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

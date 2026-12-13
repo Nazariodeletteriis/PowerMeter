@@ -6,9 +6,9 @@
 // kill of yours before it is an assist (another player's final hit on someone you fought). The game may split one
 // reward in two updates (223188 then 223204, 335 ms apart): they add up on the same row.
 
-/** A kill of yours (lib.rs `pvp-kill`): the final hit, yours or your summon's, on a player. */
-export type PvpKill = { victim_id: number; name: string | null; ts: number };
-export type PvpRow = { key: number; kind: "kill" | "assist"; ts: number; victim_id?: number; name?: string | null; ap?: number; apAt?: number };
+/** A kill of yours (lib.rs `pvp-kill`): the final hit, yours or your summon's, on a player; `died`: your own death, named after the killer. */
+export type PvpKill = { victim_id: number; name: string | null; ts: number; died?: boolean };
+export type PvpRow = { key: number; kind: "kill" | "assist" | "death"; ts: number; victim_id?: number; name?: string | null; ap?: number; apAt?: number };
 
 /** A gain this long after a kill of yours goes to it. */
 const KILL_MS = 3000;
@@ -17,9 +17,17 @@ const MERGE_MS = 1500;
 
 let nextKey = 0;
 
-/** New kills on top, newest first. */
+/**
+ * New kills (and your deaths) on top, newest first. A kill of a player already killed by name within KILL_MS is the
+ * same death seen again (ids change with the zone, so lib.rs's own check by id can miss it).
+ */
 export function addKills(rows: PvpRow[], kills: PvpKill[]): PvpRow[] {
-  const fresh = kills.map((k): PvpRow => ({ key: nextKey++, kind: "kill", ...k })).reverse();
+  const fresh: PvpRow[] = [];
+  for (const { died, ...k } of kills) {
+    const kind = died ? "death" : "kill";
+    const seen = (r: PvpRow) => r.kind === kind && !!k.name && r.name === k.name && Math.abs(k.ts - r.ts) <= KILL_MS;
+    if (!fresh.some(seen) && !rows.some(seen)) fresh.unshift({ key: nextKey++, kind, ...k });
+  }
   return [...fresh, ...rows];
 }
 
@@ -31,4 +39,56 @@ export function addGain(rows: PvpRow[], gain: number, at: number): PvpRow[] {
   const kill = rows.findIndex((r) => r.kind === "kill" && r.ap === undefined && r.ts <= at && at - r.ts <= KILL_MS);
   if (kill >= 0) return give(kill);
   return [{ key: nextKey++, kind: "assist", ts: at, ap: gain, apAt: at }, ...rows];
+}
+
+// ---------- saved sessions (store "pvp", src-tauri history/store.rs) ----------
+// The session is what the window shows (Reset closes it); a season is the sessions since "New season" was pressed.
+// Only while the window is open: lib.rs drains kills every tick, and the first AP total after opening is a baseline.
+export const PVP_V = 1;
+/** Rows kept in the open session, sessions kept closed: the oldest go first. */
+const MAX_ROWS = 500;
+const MAX_SESSIONS = 1000;
+
+export type PvpTotals = { kills: number; assists: number; deaths: number; ap: number };
+export type PvpSession = PvpTotals & { start: number; end: number };
+export type PvpStore = { v: number; seasonStart: number; start: number; rows: PvpRow[]; sessions: PvpSession[]; seasons: PvpSession[] };
+
+export function totals(rows: PvpRow[]): PvpTotals {
+  const n = (kind: PvpRow["kind"]) => rows.filter((r) => r.kind === kind).length;
+  return { kills: n("kill"), assists: n("assist"), deaths: n("death"), ap: rows.reduce((a, r) => a + (r.ap ?? 0), 0) };
+}
+
+const sum = (a: PvpTotals, b: PvpTotals): PvpTotals => ({ kills: a.kills + b.kills, assists: a.assists + b.assists, deaths: a.deaths + b.deaths, ap: a.ap + b.ap });
+
+/** The season so far: its closed sessions and the open one. */
+export const seasonTotals = (s: PvpStore) => s.sessions.filter((x) => x.start >= s.seasonStart).reduce(sum, totals(s.rows));
+
+/** The saved store (a new one when missing), or null when it cannot be read or comes from a newer app (then never overwritten). */
+export function readPvpStore(text: string | null | undefined, now: number): PvpStore | null {
+  if (!text) return { v: PVP_V, seasonStart: now, start: now, rows: [], sessions: [], seasons: [] };
+  try {
+    const o = JSON.parse(text);
+    const ok = typeof o?.v === "number" && o.v <= PVP_V && typeof o.seasonStart === "number" && typeof o.start === "number";
+    if (!ok || ![o.rows, o.sessions, o.seasons].every(Array.isArray)) return null;
+    // Rows come back with keys past the saved ones, so new rows never share a key with them.
+    nextKey = Math.max(nextKey, ...o.rows.map((r: PvpRow) => r.key + 1));
+    return { v: PVP_V, seasonStart: o.seasonStart, start: o.start, rows: o.rows, sessions: o.sessions, seasons: o.seasons };
+  } catch {
+    return null;
+  }
+}
+
+/** The open session with new rows, the oldest dropped past MAX_ROWS. */
+export const withRows = (s: PvpStore, rows: PvpRow[]): PvpStore => ({ ...s, rows: rows.slice(0, MAX_ROWS) });
+
+/** Reset: the open session is saved as closed (when anything happened) and an empty one opens. */
+export function closeSession(s: PvpStore, now: number): PvpStore {
+  const sessions = s.rows.length ? [...s.sessions, { start: s.start, end: now, ...totals(s.rows) }].slice(-MAX_SESSIONS) : s.sessions;
+  return { ...s, start: now, rows: [], sessions };
+}
+
+/** New season: the open session closes and the season's totals are saved; the next one starts now. */
+export function newSeason(s: PvpStore, now: number): PvpStore {
+  const closed = closeSession(s, now);
+  return { ...closed, seasonStart: now, seasons: [...s.seasons, { start: s.seasonStart, end: now, ...seasonTotals(s) }] };
 }

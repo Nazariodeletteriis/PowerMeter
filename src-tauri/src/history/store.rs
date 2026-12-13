@@ -21,7 +21,7 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 }
 
 /// The stores the dashboard may read and write (one JSON file each, with its own `v`).
-const STORES: &[&str] = &["runs", "training"];
+const STORES: &[&str] = &["runs", "training", "pvp"];
 
 fn store_path(app_data_dir: &Path, name: &str) -> Result<std::path::PathBuf, String> {
     if !STORES.contains(&name) {

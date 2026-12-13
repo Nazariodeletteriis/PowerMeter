@@ -1,7 +1,7 @@
 // PVP MOD: kills and Abyss Points paired. Run: node --test tests/pvp.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addGain, addKills, type PvpRow } from "../src/dashboard/pvpLog.ts";
+import { addGain, addKills, closeSession, newSeason, PVP_V, readPvpStore, seasonTotals, totals, withRows, type PvpRow } from "../src/dashboard/pvpLog.ts";
 
 // packets_20261129_231712 (NanaMaIefica, Abyss), ms of the day. Her notes: 222178 at start, then assist 222275,
 // kill 223204, kill 223366, kill 223576, assist 223920, "kill" 224568 (the game's final hit there is another player's).
@@ -49,4 +49,44 @@ test("a kill with no gain yet keeps waiting; a late gain is an assist", () => {
   assert.equal(rows[0].ap, undefined);
   rows = addGain(rows, 50, at("10:00:05.000"));
   assert.deepEqual(rows.map((r) => [r.kind, r.ap]), [["assist", 50], ["kill", undefined]]);
+});
+
+test("your deaths are their own rows; the same kill seen again after a zone change counts once", () => {
+  let rows: PvpRow[] = [];
+  rows = addKills(rows, [{ victim_id: 5, name: "Enemy", ts: 1000 }]);
+  // New zone, new id, same death within the window.
+  rows = addKills(rows, [{ victim_id: 77, name: "Enemy", ts: 1500 }]);
+  rows = addKills(rows, [{ victim_id: 9, name: "Enemy", ts: 2000, died: true }]);
+  // Unknown names are never merged; a later kill of the same player counts.
+  rows = addKills(rows, [{ victim_id: 6, name: null, ts: 2100 }, { victim_id: 7, name: null, ts: 2100 }, { victim_id: 5, name: "Enemy", ts: 60000 }]);
+  assert.deepEqual(rows.map((r) => [r.kind, r.victim_id]), [["kill", 5], ["kill", 7], ["kill", 6], ["death", 9], ["kill", 5]]);
+  // A gain never goes to a death.
+  rows = addGain(rows.filter((r) => r.kind === "death"), 100, 2050);
+  assert.deepEqual(rows.map((r) => r.kind), ["assist", "death"]);
+  assert.deepEqual(totals(rows), { kills: 0, assists: 1, deaths: 1, ap: 100 });
+});
+
+test("sessions and seasons are saved; Reset closes a session, New season closes the season", () => {
+  let s = readPvpStore(null, 0)!;
+  s = withRows(s, addKills([], [{ victim_id: 1, name: "A", ts: 10 }]));
+  s = withRows(s, addGain(s.rows, 50, 20));
+  // Restart: the window reads it back, and new rows get new keys.
+  s = readPvpStore(JSON.stringify(s), 30)!;
+  s = withRows(s, addKills(s.rows, [{ victim_id: 2, name: "B", ts: 40, died: true }]));
+  assert.equal(new Set(s.rows.map((r) => r.key)).size, s.rows.length);
+  s = closeSession(s, 100);
+  assert.deepEqual(s.sessions, [{ start: 0, end: 100, kills: 1, assists: 0, deaths: 1, ap: 50 }]);
+  assert.equal(closeSession(s, 150).sessions.length, 1, "an empty session is not saved");
+  s = withRows(s, addKills(s.rows, [{ victim_id: 3, name: "C", ts: 120 }]));
+  assert.deepEqual(seasonTotals(s), { kills: 2, assists: 0, deaths: 1, ap: 50 });
+  s = newSeason(s, 200);
+  assert.deepEqual(s.seasons, [{ start: 0, end: 200, kills: 2, assists: 0, deaths: 1, ap: 50 }]);
+  assert.equal(s.sessions.length, 2);
+  assert.deepEqual(seasonTotals(s), { kills: 0, assists: 0, deaths: 0, ap: 0 });
+});
+
+test("a broken or newer store is not used", () => {
+  assert.equal(readPvpStore("{cut", 0), null);
+  assert.equal(readPvpStore(`{"v":${PVP_V + 1},"seasonStart":0,"start":0,"rows":[],"sessions":[],"seasons":[]}`, 0), null);
+  assert.equal(readPvpStore('{"v":1,"seasonStart":0,"start":0,"rows":[]}', 0), null);
 });

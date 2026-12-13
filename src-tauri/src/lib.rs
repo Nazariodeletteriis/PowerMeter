@@ -446,6 +446,31 @@ fn set_packet_logging(state: tauri::State<'_, AppState>, enabled: bool) -> Resul
     pm_account::set_log(&state, true, enabled)
 }
 
+/// The packet recordings in the app data folder, newest first (Settings > Diagnostics). Nothing is ever uploaded.
+#[tauri::command]
+fn pm_packet_logs(state: tauri::State<'_, AppState>) -> Vec<logging::logger::PacketLogFile> {
+    logging::logger::list_packet_logs(&state.app_data_dir)
+}
+
+/// Opens the folder that holds the recordings.
+#[tauri::command]
+fn pm_open_packet_logs(state: tauri::State<'_, AppState>) -> Result<(), String> {
+    tauri_plugin_opener::open_path(&state.app_data_dir, None::<&str>).map_err(|e| e.to_string())
+}
+
+/// Recordings older than `PACKET_LOG_DAYS_KEY` days go at startup and when the setting changes; 0 or unset keeps all.
+const PACKET_LOG_DAYS_KEY: &str = "dpsMeter.packetLogDays";
+
+fn prune_packet_logs(settings: &Settings, dir: &std::path::Path) -> usize {
+    let days = settings.get(PACKET_LOG_DAYS_KEY).and_then(|v| v.parse().ok()).unwrap_or(0);
+    logging::logger::prune_packet_logs(dir, days, chrono::Utc::now().timestamp_millis())
+}
+
+#[tauri::command]
+fn pm_prune_packet_logs(state: tauri::State<'_, AppState>) -> usize {
+    prune_packet_logs(&state.settings, &state.app_data_dir)
+}
+
 #[tauri::command]
 fn reset_auto_detection(state: tauri::State<'_, AppState>) {
     state.port_detector.reset();
@@ -1618,6 +1643,8 @@ pub fn run() {
             if may_log && settings.get("dpsMeter.debugLoggingEnabled").as_deref() == Some("true") {
                 logging::logger::set_debug_enabled(true, &app_data_dir);
             }
+            // Old recordings go before a new one opens, so the new one is never a candidate.
+            prune_packet_logs(&settings, &app_data_dir);
             if may_log && settings.get("dpsMeter.saveRawPackets").as_deref() == Some("true") {
                 logging::logger::set_packet_log_enabled(true, &app_data_dir);
             }
@@ -1976,6 +2003,8 @@ pub fn run() {
 
             // Separate task for boss fight auto-save (every 30s, on blocking thread)
             let handle_save = app.handle().clone();
+            // Boss kills a restart left in the upload queue go again.
+            pm_account::resume_uploads(&handle_save);
             tauri::async_runtime::spawn(async move {
                 loop {
                     tokio::time::sleep(Duration::from_secs(30)).await;
@@ -2013,6 +2042,9 @@ pub fn run() {
             delete_fight,
             export_fight_json,
             history::store::pm_store_read,
+            pm_packet_logs,
+            pm_open_packet_logs,
+            pm_prune_packet_logs,
             history::store::pm_store_write,
             get_settings,
             update_settings,

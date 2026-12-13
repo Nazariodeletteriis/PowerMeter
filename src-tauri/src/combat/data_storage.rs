@@ -43,11 +43,13 @@ pub struct Death {
 }
 
 /// A player you killed (the killing blow yours or your summon's), for the PvP popup: who, their name when known, when (ms).
+/// `died`: it is your own death instead, `victim_id` you and `name` the killer's when known.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct PvpKill {
     pub victim_id: i32,
     pub name: Option<String>,
     pub ts: i64,
+    pub died: bool,
 }
 
 pub(crate) fn now_ms() -> i64 {
@@ -927,20 +929,21 @@ impl DataStorage {
         true
     }
 
-    /// A `04 8D` death of a player and its killer: yours when the killer is you or a summon of yours. The same death
-    /// in a second record counts once.
+    /// A `04 8D` death of a player and its killer: yours when the killer is you or a summon of yours, or your own death
+    /// (`died`, named after the killer). The same death in a second record counts once.
     pub fn note_player_kill(&self, victim: i32, killer: i32) {
         let mut inner = self.inner.write();
         let Some(me) = inner.local_player_id else { return };
-        if victim as i64 == me || crate::entity::summon_resolver::resolve(killer, &inner.summon_storage) as i64 != me {
+        let died = victim as i64 == me;
+        if !died && crate::entity::summon_resolver::resolve(killer, &inner.summon_storage) as i64 != me {
             return;
         }
         let ts = now_ms();
         if inner.pvp_kills.iter().rev().any(|k| k.victim_id == victim && ts - k.ts < 3_000) {
             return;
         }
-        let name = inner.nickname_storage.get(&victim).cloned();
-        inner.pvp_kills.push(PvpKill { victim_id: victim, name, ts });
+        let name = inner.nickname_storage.get(if died { &killer } else { &victim }).cloned();
+        inner.pvp_kills.push(PvpKill { victim_id: victim, name, ts, died });
     }
 
     /// The PvP kills since the last call (lib.rs's tick, for the PvP popup).
@@ -2072,5 +2075,25 @@ mod cube_tests {
         // Its entity id back as a new cube: shown again, with 5 new minutes.
         s.add_cube(1, [7.0, 8.0, 9.0]);
         assert_eq!(s.cubes_seen().len(), 2);
+    }
+}
+
+#[cfg(test)]
+mod pvp_kill_tests {
+    use super::*;
+
+    #[test]
+    fn your_kills_and_your_deaths_count_once_each() {
+        let s = DataStorage::new();
+        s.set_local_player_id(Some(10));
+        s.append_nickname_authoritative(20, "Enemy");
+        s.append_nickname_authoritative(30, "Other");
+        s.note_player_kill(20, 10); // you kill Enemy
+        s.note_player_kill(20, 10); // the same death in a second record
+        s.note_player_kill(30, 20); // someone else's kill: not yours
+        s.note_player_kill(10, 20); // Enemy kills you
+        s.note_player_kill(10, 20);
+        let got: Vec<(i32, Option<String>, bool)> = s.take_pvp_kills().into_iter().map(|k| (k.victim_id, k.name, k.died)).collect();
+        assert_eq!(got, vec![(20, Some("Enemy".into()), false), (10, Some("Enemy".into()), true)]);
     }
 }

@@ -40,6 +40,14 @@ const AUTO_UPLOADED_MAX: usize = 500;
 const FIGHT_OVER_MS: i64 = 10_000;
 /// Wait before each upload attempt: the first right away, then a simple back-off.
 const AUTO_UPLOAD_WAITS_SECS: [u64; 4] = [0, 60, 300, 900];
+/// Boss kills still to upload automatically, `[fightId]` as JSON: a restart or a sign-in picks them up again.
+const UPLOAD_QUEUE_KEY: &str = "pm.uploadQueue";
+/// The queue keeps the newest fights only.
+const UPLOAD_QUEUE_MAX: usize = 50;
+/// Visibility of the automatic uploads: "public" (default: class stats and rankings count public logs only),
+/// "unlisted" or "private". Manual uploads pass theirs (the UI's own setting, "unlisted" by default).
+const AUTO_UPLOAD_VISIBILITY_KEY: &str = "pm.autoUploadVisibility";
+const VISIBILITIES: [&str; 3] = ["public", "unlisted", "private"];
 /// Public half of the server's ENTITLEMENT_KEY: only the server can sign a permit this accepts.
 const PERMIT_PUBLIC_KEY: &str = "d6ebo/vZAEGGK9R5qx+QSe6j5T/FAp67lRO3XshEzTE=";
 
@@ -78,6 +86,10 @@ async fn call(method: reqwest::Method, url: &str, token: Option<&str>, body: Opt
     }
     if let Some(device) = device_id() {
         req = req.header("X-PM-Device", device);
+    }
+    // POST /api/logs: the fight's own id makes a resend the log already made (the server's Idempotency-Key).
+    if let Some(id) = body.and_then(|b| b["fight"]["id"].as_str()) {
+        req = req.header("Idempotency-Key", id);
     }
     read_json(req.send().await.map_err(|e| e.to_string())?).await
 }
@@ -239,7 +251,7 @@ pub fn pm_account(state: tauri::State<'_, AppState>) -> Option<Value> {
 /// Opens Discord login in the browser and resolves with the user once the
 /// browser comes back. Times out after 5 minutes.
 #[tauri::command]
-pub async fn pm_login(state: tauri::State<'_, AppState>) -> Result<Value, String> {
+pub async fn pm_login(app: tauri::AppHandle, state: tauri::State<'_, AppState>) -> Result<Value, String> {
     let base = server_url(&state);
     let listener = TcpListener::bind("127.0.0.1:0").await.map_err(|e| e.to_string())?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
@@ -253,6 +265,7 @@ pub async fn pm_login(state: tauri::State<'_, AppState>) -> Result<Value, String
     let token = res["token"].as_str().ok_or("no token in server reply")?;
     state.settings.set(TOKEN_KEY, token);
     state.settings.set(USER_KEY, &res["user"].to_string());
+    resume_uploads(&app);
     Ok(res["user"].clone())
 }
 
@@ -369,9 +382,17 @@ pub(crate) fn auto_upload(app: &tauri::AppHandle, record: &FightRecord) {
             return;
         }
         busy.push(record.id.clone());
+        let mut queue = upload_queue(&state);
+        if !queue.contains(&record.id) {
+            queue.push(record.id.clone());
+            set_upload_queue(&state, queue);
+        }
     }
+    spawn_upload(app, record.clone());
+}
+
+fn spawn_upload(app: &tauri::AppHandle, record: FightRecord) {
     let app = app.clone();
-    let record = record.clone();
     tauri::async_runtime::spawn(async move {
         upload_with_retry(&app, &record).await;
         if let Ok(mut busy) = AUTO_UPLOADING.lock() {
@@ -380,22 +401,74 @@ pub(crate) fn auto_upload(app: &tauri::AppHandle, record: &FightRecord) {
     });
 }
 
+fn upload_queue(state: &AppState) -> Vec<String> {
+    state.settings.get(UPLOAD_QUEUE_KEY).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+}
+
+/// Called with AUTO_UPLOADING held (the queue's read-modify-write is guarded by it too).
+fn set_upload_queue(state: &AppState, mut queue: Vec<String>) {
+    if queue.len() > UPLOAD_QUEUE_MAX {
+        queue.drain(..queue.len() - UPLOAD_QUEUE_MAX);
+    }
+    state.settings.set(UPLOAD_QUEUE_KEY, &json!(queue).to_string());
+}
+
+fn unqueue(state: &AppState, id: &str) {
+    let Ok(_guard) = AUTO_UPLOADING.lock() else { return };
+    let mut queue = upload_queue(state);
+    let len = queue.len();
+    queue.retain(|q| q != id);
+    if queue.len() != len {
+        set_upload_queue(state, queue);
+    }
+}
+
+/// At startup and after a sign-in: the queued boss kills that a restart or a lost session left behind go again.
+/// A fight deleted meanwhile, or already uploaded, leaves the queue.
+pub(crate) fn resume_uploads(app: &tauri::AppHandle) {
+    let Some(state) = app.try_state::<AppState>() else { return };
+    if state.settings.get(AUTO_UPLOAD_KEY).as_deref() == Some("false") || state.settings.get(TOKEN_KEY).is_none() {
+        return;
+    }
+    for id in upload_queue(&state) {
+        let record = match state.fight_history.load_fight(&id) {
+            Ok(r) if !auto_uploaded(&state).contains_key(&id) => r,
+            _ => {
+                unqueue(&state, &id);
+                continue;
+            }
+        };
+        {
+            let Ok(mut busy) = AUTO_UPLOADING.lock() else { return };
+            if busy.contains(&id) {
+                continue;
+            }
+            busy.push(id.clone());
+        }
+        spawn_upload(app, record);
+    }
+}
+
 async fn upload_with_retry(app: &tauri::AppHandle, record: &FightRecord) {
     let Ok(fight) = serde_json::to_value(record) else { return };
     for wait in AUTO_UPLOAD_WAITS_SECS {
         tokio::time::sleep(Duration::from_secs(wait)).await;
         let Some(state) = app.try_state::<AppState>() else { return };
-        // Checked again on every try: the user may sign out or turn it off meanwhile.
-        if state.settings.get(AUTO_UPLOAD_KEY).as_deref() == Some("false") || state.settings.get(TOKEN_KEY).is_none() {
+        // Checked again on every try: the user may sign out (the fight stays queued) or turn it off (it leaves).
+        if state.settings.get(AUTO_UPLOAD_KEY).as_deref() == Some("false") {
+            return unqueue(&state, &record.id);
+        }
+        if state.settings.get(TOKEN_KEY).is_none() {
             return;
         }
-        let body = log_body(&state, fight.clone(), "public");
+        let visibility = state.settings.get(AUTO_UPLOAD_VISIBILITY_KEY).filter(|v| VISIBILITIES.contains(&v.as_str()));
+        let body = log_body(&state, fight.clone(), visibility.as_deref().unwrap_or("public"));
         match authed(&state, reqwest::Method::POST, "/api/logs", Some(&body)).await {
             Ok(res) => {
                 let url = res["url"].as_str().unwrap_or_default();
                 tracing::info!("Auto-uploaded fight {} as {url}", record.id);
                 remember_upload(app, &state, &record.id, url);
-                return;
+                return unqueue(&state, &record.id);
             }
             // The session is gone (authed already dropped it): nothing to retry until the next login.
             Err(e) if e == "unauthorized" => return,
