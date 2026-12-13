@@ -84,7 +84,7 @@ export function Home(props: Props) {
         <div className="homeGrid">
           <CharacterCard {...props} />
           <BuildCard t={t} />
-          <TimersCard t={t} />
+          <TimersCard t={t} region={props.settings["pm.region"]} />
           <Card
             title={t("home.fights")}
             style={{ gridColumn: "span 8" }}
@@ -181,15 +181,16 @@ function BuildCard({ t }: { t: T }) {
   );
 }
 
-function TimersCard({ t }: { t: T }) {
+// The active character's region (characters.ts mirrors it into pm.region): EU and NA reset at different hours.
+function TimersCard({ t, region }: { t: T; region?: string }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
   const timers: [name: string, end: number][] = [
-    [t("organizer.dailyReset"), nextDailyReset(new Date(now)).getTime()],
-    [t("organizer.weeklyReset"), nextWeeklyReset(new Date(now)).getTime()],
+    [t("organizer.dailyReset"), nextDailyReset(new Date(now), region).getTime()],
+    [t("organizer.weeklyReset"), nextWeeklyReset(new Date(now), region).getTime()],
   ];
   return (
     <Card title={t("home.timers")} style={{ gridColumn: "span 3", display: "flex", flexDirection: "column", gap: 8 }}>

@@ -1,6 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import type { T } from "../../i18n";
+import { instantAt, parts } from "./resets.ts";
+
+export { instantAt };
 
 // Event timer: the `events` table of the game data archive (rules in the event's own
 // time zone, Europe/Berlin: the EU servers keep their clock through daylight saving, 25/10/2026). Instants are UTC
@@ -34,32 +37,6 @@ export interface EventWindow {
 const MIN = 60e3;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
-
-const fmt = new Map<string, Intl.DateTimeFormat>();
-/** Wall clock of `ms` in `zone`. */
-function parts(ms: number, zone: string) {
-  let f = fmt.get(zone);
-  if (!f) {
-    f = new Intl.DateTimeFormat("en-GB", {
-      timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-    });
-    fmt.set(zone, f);
-  }
-  const p = Object.fromEntries(f.formatToParts(ms).filter((x) => x.type !== "literal").map((x) => [x.type, Number(x.value)]));
-  return p as Record<"year" | "month" | "day" | "hour" | "minute" | "second", number>;
-}
-
-/** UTC instant of the wall time y-m-d h:min in `zone` (converges in 1-2 steps, DST included). */
-export function instantAt(y: number, m: number, d: number, h: number, min: number, zone: string) {
-  const wall = Date.UTC(y, m - 1, d, h, min);
-  let ms = wall;
-  for (let i = 0; i < 3; i++) {
-    const p = parts(ms, zone);
-    ms += wall - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-  }
-  return ms;
-}
 
 /** The next windows still running or ahead of now, in start order, up to count and the latest start. */
 export function upcomingWindows(e: GameEvent, now: number, count = 8, until = Infinity): EventWindow[] {

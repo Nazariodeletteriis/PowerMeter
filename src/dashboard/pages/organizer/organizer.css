@@ -66,16 +66,115 @@
   color: var(--pm-redt);
 }
 
+/* List row (a div: the tick, the priority and delete are buttons side by side). */
+.orgTick,
+.orgBare {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.orgTick {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.orgDel {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--pm-t3);
+  opacity: 0;
+}
+.orgRow:hover .orgDel,
+.orgRow:focus-within .orgDel {
+  opacity: 1;
+}
+.orgDel:hover {
+  color: var(--pm-redt);
+}
+.orgAdd {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  color: var(--pm-t3);
+}
+.orgInput {
+  flex: 1;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--pm-t1);
+  outline: none;
+}
+/* The field has no outline of its own: the row shows the focus. */
+.orgAdd:focus-within {
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--pm-grey);
+}
+
+/* "From the game": the widget's counters, read only. */
+.orgGameHead {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px 2px;
+  font-size: 11px;
+  color: var(--pm-t3);
+}
+.orgGameRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  padding: 0 10px;
+}
+.orgGameName {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--pm-t2);
+}
+.orgGameName img {
+  width: 18px;
+  height: 18px;
+}
+.orgGameValue {
+  font-family: var(--pm-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.orgSep {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--pm-line);
+}
+
 .orgMatrix {
   background: var(--pm-s1);
   border: 1px solid var(--pm-line);
   border-radius: 8px;
   padding: 6px 10px;
   max-width: 900px;
+  overflow-x: auto;
 }
 .orgMatrix > div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(4, 110px);
+  /* One 110px column per character (--cols, set by the page). */
+  grid-template-columns: minmax(160px, 1fr) repeat(var(--cols, 4), 110px);
+  /* Same width on every row (each is its own grid), so the columns line up when the matrix scrolls. */
+  min-width: calc(160px + var(--cols, 4) * 118px);
   gap: 8px;
   align-items: center;
   min-height: 38px;

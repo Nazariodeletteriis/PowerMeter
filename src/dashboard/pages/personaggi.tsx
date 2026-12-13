@@ -5,6 +5,7 @@ import { NEW_CHARACTER_KEY } from "../AutoCharacter";
 import { usePoll } from "../usePoll";
 import { COUNTERS, ODYLE, REMEMBER_KEY } from "../../widget/counterDefs";
 import { openBuild, OWN_BUILD } from "./characters/shared";
+import { counterSnapshot, ownsCounters } from "./organizer/tasks";
 import { activate, activeId, FACTIONS, findCharacter, newId, readCharacters, saveCharacters, type Character, type Faction } from "../characters";
 import { REGIONS } from "../Onboarding";
 import { ClassAvatar, CLASSES, FactionTag, RELEASED_CLASSES as CLASS_OPTIONS } from "../ui";
@@ -19,15 +20,6 @@ const getCapture = () => invoke<Capture>("get_capture_status");
 // Odyle first (the one with the bar), then the meter's order.
 const CARD_COUNTERS = [...COUNTERS].sort(([a], [b]) => Number(b === ODYLE) - Number(a === ODYLE));
 
-/** The counters the meter last read for this character (src/widget/charBar.ts), id → [base, charged]. */
-function readCounters(name: string): Record<string, [number, number]> {
-  try {
-    const saved = JSON.parse(localStorage.getItem(REMEMBER_KEY + name) ?? "{}");
-    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
-  } catch {
-    return {};
-  }
-}
 const isPair = (v: unknown): v is [number, number] => Array.isArray(v) && Number.isFinite(v[0]) && Number.isFinite(v[1]);
 
 // A character from an imported file, or null if it is not one.
@@ -56,11 +48,8 @@ export default function Personaggi({ t, lang, settings, save, run, go }: PagePro
   const playingId = !playingName ? undefined : findCharacter(activeChar ? [activeChar] : [], playingName)?.id ?? findCharacter(list, playingName)?.id;
   // The meter remembers counters by name (charBar.ts): with a shared name they belong to one card only, the one in
   // game, else the active one; the others say they have none rather than show another character's.
-  const countersOf = (c: Character) => {
-    const twins = list.filter((x) => x.name.trim().toLowerCase() === c.name.trim().toLowerCase());
-    const owner = twins.find((x) => x.id === playingId) ?? twins.find((x) => x.id === active);
-    return twins.length > 1 && owner?.id !== c.id ? {} : readCounters(c.name);
-  };
+  const countersOf = (c: Character) =>
+    ownsCounters(list, c, [playingId, active]) ? counterSnapshot(localStorage.getItem(REMEMBER_KEY + c.name)).values : {};
   const num = (n: number) => n.toLocaleString(lang);
   const factionName = (f: string) => t(`collections.${f}`);
   // Coming from the "create the character you are playing" prompt (AutoCharacter): open the form with its name.

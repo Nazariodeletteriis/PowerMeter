@@ -9,6 +9,7 @@
 // Reads the settings keys of src/dashboard/characters.ts (not imported: it pulls in the dashboard shell).
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { counterSnapshot } from "../dashboard/pages/organizer/tasks.ts";
 import { COUNTERS, ODYLE, REMEMBER_KEY } from "./counterDefs";
 
 type Character = { id: string; name: string; cls: string };
@@ -37,6 +38,10 @@ if (bar && (window as { A2_VIEW?: string }).A2_VIEW === "main") {
   const i18n = () => (window as { i18n?: I18n }).i18n;
   let settings: Record<string, string> = {};
   let playing = ""; // the game's name for the character being played, once it tied one to an entity
+  let roster: Character[] = [];
+  const key = (s: string) => s.trim().toLowerCase();
+  // A game name as the roster writes it (the dashboard reads the counters under the roster's name), else as is.
+  const rosterName = (n: string) => roster.find((c) => key(c.name) === key(n))?.name ?? n;
 
   // The active character's name: the counters read this session are remembered under it (REMEMBER_KEY), so they show
   // from the start, before the game sends them again on entering the world.
@@ -52,9 +57,9 @@ if (bar && (window as { A2_VIEW?: string }).A2_VIEW === "main") {
       const onboarded = localStorage.getItem("dpsMeter.userName");
       list = onboarded && settings["pm.class"] ? [{ id: "c1", name: onboarded, cls: settings["pm.class"] }] : [];
     }
+    roster = list;
     // The character the game says you are playing wins over the roster's active one: another account's character
     // (not in the roster) used to leave the last active name here. Its class only when the roster knows it.
-    const key = (s: string) => s.trim().toLowerCase();
     const char = playing
       ? (list.find((c) => key(c.name) === key(playing)) ?? { id: "", name: playing, cls: "" })
       : (list.find((c) => c.id === settings["pm.activeCharacter"]) ?? list[0]);
@@ -101,13 +106,7 @@ if (bar && (window as { A2_VIEW?: string }).A2_VIEW === "main") {
 
   // Counter id → [base, charged]. Always shown: one not known yet reads "–" until the game sends it.
   let counts: Record<string, [number, number]> = {};
-  const remembered = (): Record<string, [number, number]> => {
-    try {
-      return JSON.parse(localStorage.getItem(REMEMBER_KEY + charName) ?? "{}");
-    } catch {
-      return {};
-    }
-  };
+  const remembered = (name = charName) => counterSnapshot(localStorage.getItem(REMEMBER_KEY + name)).values;
   // Controls window: "Counters" off hides them (pm.counters.off).
   const shown = (id: number) => (settings[SHOW_KEY + id] ?? (id === DEFAULT_SHOWN ? "1" : "0")) === "1";
   const showCounters = () => {
@@ -128,16 +127,24 @@ if (bar && (window as { A2_VIEW?: string }).A2_VIEW === "main") {
   const fold = () => {
     bar.hidden = name.hidden && (slot.hidden || !slot.childElementCount);
   };
+  // The counters are saved under the character the game says they are (capture/counters.rs owner), never just under
+  // the one shown: the list on logging in on an alt comes before its name, and went to the alt played before.
+  type Counters = { owner?: string | null; waiting?: boolean; counters: Record<string, [number, number]> };
   const poll = () =>
-    invoke<Record<string, [number, number]>>("get_counters").then((c) => {
-      if (!Object.keys(c).length) return; // nothing read yet this session: keep the remembered ones
+    invoke<Counters>("get_counters").then(({ owner, waiting, counters: c }) => {
+      if (!Object.keys(c).length || waiting) return; // nothing read yet, or a login's list not named yet: keep the remembered ones
+      // No owner and no list waiting: the meter (re)started in game, only changes read since; they are the shown character's.
+      const whose = owner ? rosterName(owner) : charName;
+      if (!whose) return;
       // Before the list on entering the world only the ones that changed are known: the others keep their remembered value.
-      counts = { ...counts, ...c };
+      const merged = { ...remembered(whose), ...c };
       try {
-        localStorage.setItem(REMEMBER_KEY + charName, JSON.stringify(counts));
+        localStorage.setItem(REMEMBER_KEY + whose, JSON.stringify({ ...merged, at: Date.now() }));
       } catch {
         // storage refused: they show until the app closes
       }
+      if (key(whose) !== key(charName)) return;
+      counts = merged;
       showCounters();
     }, () => {});
   type Capture = { locked?: boolean; localPlayerId?: number | null; characterName?: string | null };

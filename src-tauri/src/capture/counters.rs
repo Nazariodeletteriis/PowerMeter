@@ -16,8 +16,21 @@ use std::sync::Mutex;
 
 use super::stream_processor::read_varint;
 
-/// Counter id → (base, charged).
-static COUNTERS: Mutex<BTreeMap<u32, (i32, i32)>> = Mutex::new(BTreeMap::new());
+/// Counter id → (base, charged), the character they are, and whether a list is waiting for its owner: the list on
+/// entering the world comes before the self record that names who logged in (packets_20261212_220332: 4 s before).
+static COUNTERS: Mutex<(BTreeMap<u32, (i32, i32)>, Option<String>, bool)> = Mutex::new((BTreeMap::new(), None, false));
+
+/// The self record named the character played (stream_processor): a list with no owner yet is its; another name than
+/// the owner's with no list in between drops the values, they were the other character's.
+pub fn set_owner(name: &str) {
+    let name = name.trim();
+    let mut s = COUNTERS.lock().unwrap_or_else(|e| e.into_inner());
+    if s.1.as_deref().is_some_and(|o| o != name) {
+        s.0.clear();
+    }
+    s.1 = Some(name.to_string());
+    s.2 = false;
+}
 
 pub fn parse(packet: &[u8]) {
     let len = read_varint(packet, 0);
@@ -39,12 +52,12 @@ pub fn parse(packet: &[u8]) {
                 let Some((id, value)) = entry(body, &mut at) else { return };
                 all.insert(id, value);
             }
-            *COUNTERS.lock().unwrap_or_else(|e| e.into_inner()) = all;
+            *COUNTERS.lock().unwrap_or_else(|e| e.into_inner()) = (all, None, true);
         }
         (0x0C, 0x61) if body.first() == Some(&0) => {
             let mut at = 1;
             if let Some((id, value)) = entry(body, &mut at) {
-                COUNTERS.lock().unwrap_or_else(|e| e.into_inner()).insert(id, value);
+                COUNTERS.lock().unwrap_or_else(|e| e.into_inner()).0.insert(id, value);
             }
         }
         _ => {}
@@ -80,8 +93,11 @@ fn entry(body: &[u8], at: &mut usize) -> Option<(u32, (i32, i32))> {
     Some((id, (base, charged)))
 }
 
-pub fn snapshot() -> BTreeMap<u32, (i32, i32)> {
-    COUNTERS.lock().unwrap_or_else(|e| e.into_inner()).clone()
+/// The counters with the character they are. None: not named yet, either a fresh list waiting for its self record
+/// (`waiting`: they are nobody's yet) or the meter started in game with no list or self record seen.
+pub fn owned() -> (Option<String>, BTreeMap<u32, (i32, i32)>, bool) {
+    let s = COUNTERS.lock().unwrap_or_else(|e| e.into_inner());
+    (s.1.clone(), s.0.clone(), s.2)
 }
 
 #[cfg(test)]
@@ -100,21 +116,21 @@ mod tests {
         let mut packet = list.clone();
         packet[0] = list.len() as u8; // length varint
         parse(&packet);
-        let c = snapshot();
+        let c = owned().1;
         assert_eq!(c[&1], (0, 7));
         assert_eq!(c[&101], (0, 10));
         assert_eq!(c[&9], (0, 0));
         assert_eq!(c[&60000001], (85, 370));
         // Entering the dungeon (21:47:14.474).
         parse(&hex("09 0C 61 00 08 65000000 09 03"));
-        assert_eq!(snapshot()[&101], (0, 9));
+        assert_eq!(owned().1[&101], (0, 9));
     }
 
     /// The real list on entering the world (packets_20261118_235928, 00:02:36.745, out of an LZ4 bundle): 73 counters.
     #[test]
     fn reads_the_real_list_on_entering_the_world() {
         parse(&hex(include_str!("testdata/counters_0b61_20261119_000236.hex").trim()));
-        let c = snapshot();
+        let c = owned().1;
         assert_eq!(c.len(), 73);
         assert_eq!(c[&60000001], (0, 320));
     }
@@ -123,10 +139,38 @@ mod tests {
     #[test]
     fn reads_a_list_with_the_second_u64() {
         parse(&hex(include_str!("testdata/counters_0b61_20261202_162855.hex").trim()));
-        let c = snapshot();
+        let c = owned().1;
         assert_eq!(c.len(), 73);
         assert_eq!(c[&1], (8, 6));
         assert!(c.contains_key(&3) && c.contains_key(&101) && c.contains_key(&60000001));
+    }
+
+    /// Logging in on an alt: the list comes ~4 s before the self record (packets_20261212_220332: 0B 61 at 23:43:02.902,
+    /// 33 36 at 23:43:06.946). The list is the alt's, not the character named before it.
+    #[test]
+    fn the_list_belongs_to_the_self_record_after_it() {
+        set_owner("Main");
+        parse(&hex("09 0B 61 01 08 01000000 07"));
+        assert_eq!(owned().0, None, "a fresh list has no owner until the self record names it");
+        assert!(owned().2);
+        set_owner("Alt");
+        let (owner, c, waiting) = owned();
+        assert!(!waiting);
+        assert_eq!(owner.as_deref(), Some("Alt"));
+        assert_eq!(c[&1], (0, 7));
+        // A zone change: the same character again keeps them, and a change after it is still the alt's.
+        set_owner("Alt");
+        parse(&hex("09 0C 61 00 08 01000000 06 03"));
+        assert_eq!(owned(), (Some("Alt".into()), BTreeMap::from([(1, (0, 6))]), false));
+    }
+
+    /// Another character with no list seen for it (missed while the meter was closed): the last one's values are not its.
+    #[test]
+    fn another_character_without_a_list_starts_empty() {
+        parse(&hex("09 0B 61 01 08 01000000 07"));
+        set_owner("Main");
+        set_owner("Alt");
+        assert_eq!(owned(), (Some("Alt".into()), BTreeMap::new(), false));
     }
 }
 

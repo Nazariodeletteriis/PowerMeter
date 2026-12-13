@@ -1126,6 +1126,7 @@ impl StreamProcessor {
             self.data_storage.set_local_character_name(Some(name.clone()));
         }
         super::equip_parser::set_owner(&name);
+        super::counters::set_owner(&name);
         tracing::info!("self record: local player '{}' -> entity {}", name, id);
     }
 

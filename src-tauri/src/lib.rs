@@ -205,10 +205,12 @@ fn set_start_with_windows(on: bool) -> Result<(), String> {
     }
 }
 
-/// The character's recharging counters, id → [base, charged] (capture/counters.rs), for the widget's counters.
+/// The character's recharging counters, id → [base, charged] (capture/counters.rs), for the widget's counters, and the
+/// character they are: null until a self record names it, with `waiting` while a fresh list (a login) has no name yet.
 #[tauri::command]
-fn get_counters() -> std::collections::BTreeMap<u32, (i32, i32)> {
-    crate::capture::counters::snapshot()
+fn get_counters() -> serde_json::Value {
+    let (owner, counters, waiting) = crate::capture::counters::owned();
+    serde_json::json!({ "owner": owner, "waiting": waiting, "counters": counters })
 }
 
 /// Aion 2 is the window in front and shows the mouse pointer (a menu, the bag or the map is open; the pointer is locked
