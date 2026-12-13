@@ -434,6 +434,7 @@ pub fn parse(packet: &[u8]) {
         (0x26, 0xE2) => parse_daevanion(body),
         (0x00, 0x90) => parse_pets(body),
         (0x0D, 0x90) => parse_pet_progress(body),
+        (0x14, 0x90) => parse_pet_level(body),
         (0x91, 0x56) => parse_shop_list(body),
         (0x95, 0x56) => parse_shop_buy(body),
         (0x55, 0x8D) => parse_rank_list(body),
@@ -691,7 +692,7 @@ fn pet_exp_max(lvl: u8) -> u32 {
 /// +7 and +4 against the next `00 90`): `<count varint> { <pet id u32> <exp gained u32> } × count`, e.g.
 /// `01 93040000 01000000` = Cherubim_03 +1. Added to the collection read at login, so the counter moves with each kill;
 /// the next `00 90` replaces it with the game's own numbers. Level 1 needs 25 exp, level 2 75 (then MAX); the
-/// game's own level-up record has not been seen yet.
+/// game's own level up (`14 90`, parse_pet_level) follows the `0D 90` that made it.
 fn parse_pet_progress(b: &[u8]) {
     let n = read_varint(b, 0);
     if n.length <= 0 || n.value <= 0 {
@@ -735,6 +736,18 @@ fn parse_pet_progress(b: &[u8]) {
         // no teleport) and the card stayed silent. An unowned pet still needs the game's numbers (skipped above).
         s.pet_kills.push(kill);
     }
+}
+
+/// `14 90`, the game's level up of a pet, ~60 ms after the `0D 90` that made it (packets_20261124_192028 19:21:43,
+/// 1011 to level 3; packets_20261212_220332 23:02:43, four pets to level 2, with `0E 90` listing the same): `00 00
+/// <pet id u32> <level u32> ...`. A level 3 pet gets no more `0D 90`, so a kept collection behind the game's (meter
+/// restarted in game) left its card short of MAX for good: the game's level wins. Already there: counted, exp kept.
+fn parse_pet_level(b: &[u8]) {
+    let (Some(id), Some(lvl)) = (u32_at(b, 2), u32_at(b, 6)) else { return };
+    let mut s = STATE.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(p) = s.pets.iter_mut().find(|p| p.id == id && (p.lvl as u32) < lvl && lvl <= 3) else { return };
+    (p.lvl, p.exp) = (lvl as u8, 0);
+    s.pet_kills.push(PetKill { id, lvl: lvl as u8, exp: 0 });
 }
 
 /// Pet items ("Pet: Krall Laborer"): 534760001-534760334 in the Taiwan v105 datamine, and 574760001 (Black Dragon)
@@ -1217,6 +1230,32 @@ mod tests {
         assert_eq!(cp(), (None, None));
         set_power(900, 50000);
         assert_eq!(cp(), (Some(50000), Some(50000)));
+    }
+
+    /// packets_20261124_192028, 19:21:32-43: eight Lake Skyray kills (`0D 90` +1 for 1011), then `14 90` 1011 level 3;
+    /// after it the Skyrays kept dying with no `0D 90`, and the next `00 90` (19:24:24) says level 3. A kept collection
+    /// behind the game (meter restarted in game; a collection shared by the account's characters, each keeping its own
+    /// copy) stopped the card at 32/75 for good.
+    #[test]
+    fn the_games_level_up_moves_a_pet_the_kept_collection_left_behind() {
+        let _g = global();
+        parse(&hex("9758115610027800e9d8170000e90000e6e2140000f40000409b990601000000000000000b01000000000000000000000000000a0000000000000000000000000037000000010400000000000000"));
+        seed_pets(vec![CapturedPet { id: 1011, lvl: 2, exp: 24 }, CapturedPet { id: 1035, lvl: 1, exp: 23 }]);
+        take_pet_kills();
+        for _ in 0..8 {
+            parse(&hex("0f0d9001f303000001000000"));
+        }
+        let kill = |id, lvl, exp| PetKill { id, lvl, exp };
+        assert_eq!(take_pet_kills().last(), Some(&kill(1011, 2, 32)));
+        parse(&hex("1d14900000f303000003000000030a0000000000000000000000"));
+        assert_eq!(take_pet_kills(), [kill(1011, 3, 0)]);
+        // packets_20261212_220332, 23:02:43: 1035 +10 at level 1 23/25 is level 2 at 8 (the 23:43 `00 90`); its `14 90`
+        // comes after the `0D 90` already counted it: no second card, the carried exp stays.
+        parse(&hex("0f0d90010b0400000a000000"));
+        parse(&hex("1d149000000b04000002000000030a0000000000000000000000"));
+        assert_eq!(take_pet_kills(), [kill(1035, 2, 8)]);
+        let pets: Vec<(u32, u8, u8)> = snapshot().pets.iter().map(|p| (p.id, p.lvl, p.exp)).collect();
+        assert_eq!(pets, [(1011, 3, 0), (1035, 2, 8)]);
     }
 
     /// packets_20261118_231033, 23:10:54.790: the Black Market's Pets tab (10 pets), then the first two of the five
