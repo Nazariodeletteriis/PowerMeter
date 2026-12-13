@@ -320,6 +320,31 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
   };
   const packetOpen = packetLogs?.find((f) => f.open);
   const visibilities = VISIBILITY.map((v) => [v, t(`shell.share.${v}`)] as const);
+  // Upload settings, shown in both the Meter and the Account tab. Unset, the backend uploads
+  // automatic ones as public and manual ones as unlisted (pm_account.rs).
+  const uploadRows = (
+    <>
+      <Row label={t("organizer.set.autoUpload")} desc={t("organizer.set.autoUploadHint")}>
+        <Switch label={t("organizer.set.autoUpload")} on={settings["pm.autoUpload"] !== "false"} set={(on) => setting("pm.autoUpload", String(on))} />
+      </Row>
+      <Row label={t("organizer.set.autoUploadVisibility")} desc={t("organizer.set.autoUploadVisibilityHint")}>
+        <Select
+          label={t("organizer.set.autoUploadVisibility")}
+          value={settings["pm.autoUploadVisibility"] || "public"}
+          options={visibilities}
+          set={(v) => setting("pm.autoUploadVisibility", v)}
+        />
+      </Row>
+      <Row label={t("organizer.set.uploadVisibility")}>
+        <Select
+          label={t("organizer.set.uploadVisibility")}
+          value={settings["pm.uploadVisibility"] || "unlisted"}
+          options={visibilities}
+          set={(v) => setting("pm.uploadVisibility", v)}
+        />
+      </Row>
+    </>
+  );
   const bindActor = (raw: string) => {
     const id = Number(raw) || 0; // empty = back to auto-detection
     if (id !== (capture?.localPlayerId ?? 0)) run(() => invoke("bind_local_actor_id", { actorId: id }));
@@ -487,13 +512,7 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
           <Select label={t("organizer.set.actor")} options={same([`${capture?.characterName || name}${actor}`])} />
         </Row>
         {fixed("organizer.set.autosave", true)}
-        {fixed("organizer.set.autoUpload")}
-        <Row label={t("organizer.set.visibility")}>
-          <Select
-            label={t("organizer.set.visibility")}
-            options={["unlisted", "public", "private"].map((v) => [v, t(`organizer.set.vis.${v}`)])}
-          />
-        </Row>
+        {uploadRows}
       </>
     ),
     widget: (
@@ -826,30 +845,7 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
             {t("organizer.set.becomeSupporter")}
           </button>
         </Row>
-        <Row label={t("organizer.set.autoUpload")} desc={t("organizer.set.autoUploadHint")}>
-          <Switch
-            label={t("organizer.set.autoUpload")}
-            on={settings["pm.autoUpload"] !== "false"}
-            set={(on) => setting("pm.autoUpload", String(on))}
-          />
-        </Row>
-        {/* Unset, the backend uploads auto ones as public and manual ones as unlisted (pm_account.rs). */}
-        <Row label={t("organizer.set.autoUploadVisibility")} desc={t("organizer.set.autoUploadVisibilityHint")}>
-          <Select
-            label={t("organizer.set.autoUploadVisibility")}
-            value={settings["pm.autoUploadVisibility"] || "public"}
-            options={visibilities}
-            set={(v) => setting("pm.autoUploadVisibility", v)}
-          />
-        </Row>
-        <Row label={t("organizer.set.uploadVisibility")}>
-          <Select
-            label={t("organizer.set.uploadVisibility")}
-            value={settings["pm.uploadVisibility"] || "unlisted"}
-            options={visibilities}
-            set={(v) => setting("pm.uploadVisibility", v)}
-          />
-        </Row>
+        {uploadRows}
       </>
     ),
     dati: (
