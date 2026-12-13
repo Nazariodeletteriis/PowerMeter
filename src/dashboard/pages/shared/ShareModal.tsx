@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { CheckIcon, CopyIcon, DiscordLogoIcon, XIcon } from "@phosphor-icons/react";
 import type { T } from "../../i18n";
@@ -7,7 +7,7 @@ import "./shared.css";
 
 /** What is being shared: picks the title (shell.share.<kind>). */
 export type ShareKind = "log" | "party" | "build" | "skillPlan" | "daevanion" | "item";
-const VISIBILITY = ["public", "unlisted", "private"] as const;
+export const VISIBILITY = ["public", "unlisted", "private"] as const;
 
 /**
  * Prototype md.share. With `text` (first line = title) that text is what gets
@@ -37,10 +37,21 @@ export function ShareModal({
   const [copied, setCopied] = useState(false);
   const [vis, setVis] = useState<(typeof VISIBILITY)[number]>("unlisted");
   const link = text ?? url;
-  // An uploaded log (PUBLIC_URL/e/<id>): the choice is saved on the server. Uploads start unlisted.
+  const picked = useRef(false);
+  // An uploaded log (PUBLIC_URL/e/<id>): the choice is saved on the server. `url` comes from
+  // pm.uploadedFights, the manual uploads, which start at pm.uploadVisibility (unlisted when unset).
   const logId = !text && url ? /\/e\/([A-Za-z0-9]{10})$/.exec(url)?.[1] : undefined;
-  const pick = (v: (typeof VISIBILITY)[number]) =>
-    logId ? invoke("pm_set_log_visibility", { id: logId, visibility: v }).then(() => setVis(v), onError) : setVis(v);
+  useEffect(() => {
+    if (!logId) return;
+    invoke<Record<string, string>>("get_settings").then((s) => {
+      const v = VISIBILITY.find((x) => x === s["pm.uploadVisibility"]);
+      if (v && !picked.current) setVis(v); // a click before the answer wins
+    }, () => {});
+  }, [logId]);
+  const pick = (v: (typeof VISIBILITY)[number]) => {
+    picked.current = true;
+    return logId ? invoke("pm_set_log_visibility", { id: logId, visibility: v }).then(() => setVis(v), onError) : setVis(v);
+  };
   const copy = () => link && navigator.clipboard.writeText(link).then(() => setCopied(true), onError);
   const [head, ...lines] = text ? text.split("\n") : (preview ?? []);
   // Uploading needs a fight and an account: Storico → Upload. Other kinds have no online page yet.

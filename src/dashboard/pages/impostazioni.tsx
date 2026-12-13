@@ -24,6 +24,7 @@ import { usePoll } from "../usePoll";
 import { useEntitlement } from "../entitlement";
 import { ProfileAvatar } from "../ui";
 import { THEME_SETTING, THEMES, themeOf } from "./system/theme";
+import { VISIBILITY } from "./shared/ShareModal";
 import "./system/system.css";
 import type { PageProps } from "./types";
 
@@ -88,6 +89,10 @@ const WIDGET_DEFAULTS: Record<string, string> = {
 };
 const MONITOR = "dpsMeter.detailsMonitor";
 const LOGS = { debug: ["dpsMeter.debugLoggingEnabled", "set_debug_logging"], packets: ["dpsMeter.saveRawPackets", "set_packet_logging"] } as const;
+/** pm_packet_logs (src-tauri/src/lib.rs): newest first; `open` = the one being written now. */
+type PacketLog = { name: string; size: number; modified: number; open: boolean };
+/** Days a packet recording is kept; "0" (default) keeps all. The backend prunes on pm_prune_packet_logs. */
+const PACKET_DAYS = "dpsMeter.packetLogDays";
 /** list_monitors (src-tauri/src/lib.rs). */
 type Monitor = { index: number; width: number; height: number; isPrimary?: boolean; side?: string };
 
@@ -173,6 +178,7 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
   const [account, setAccount] = useState<Account | null>(); // undefined until pm_account answers
   const [monitors, setMonitors] = useState<Monitor[]>();
   const [mayLog, setMayLog] = useState(false);
+  const [packetLogs, setPacketLogs] = useState<PacketLog[]>();
   const [recording, setRecording] = useState<string>(); // hotkey setting being recorded
   const [keyHint, setKeyHint] = useState("");
   const capture = usePoll(getCapture, 2000).data;
@@ -194,6 +200,13 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
     run(() => invoke<string[]>("get_available_devices").then(setDevices));
     run(() => invoke<string>("get_app_version").then(setVersion));
   }, []); // once per visit: `run` is a new function every render
+
+  // Packet recordings: read when the Widget tab opens and when recording starts or stops.
+  const packetsOn = settings[LOGS.packets[0]] === "true";
+  const loadPacketLogs = () => run(() => invoke<PacketLog[]>("pm_packet_logs").then(setPacketLogs));
+  useEffect(() => {
+    if (tab === "widget" && mayLog) loadPacketLogs();
+  }, [tab, mayLog, packetsOn]);
 
   // The meter's lock also changes from its own button and the hotkey.
   useEffect(() => {
@@ -292,6 +305,21 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
       await invoke(command, { enabled }); // refused without the Debugger or Admin role; it stores the setting
       await save(key, String(enabled));
     });
+  // Saved first: the backend prunes with the stored number of days (the open recording never goes).
+  const setPacketDays = (days: string) =>
+    run(async () => {
+      await save(PACKET_DAYS, days);
+      await invoke("pm_prune_packet_logs");
+      setPacketLogs(await invoke<PacketLog[]>("pm_packet_logs"));
+    });
+  const fileSize = (bytes: number) => {
+    const mb = bytes >= 1024 * 1024;
+    return new Intl.NumberFormat(lang, { style: "unit", unit: mb ? "megabyte" : "kilobyte", maximumFractionDigits: 1 }).format(
+      bytes / (mb ? 1024 * 1024 : 1024),
+    );
+  };
+  const packetOpen = packetLogs?.find((f) => f.open);
+  const visibilities = VISIBILITY.map((v) => [v, t(`shell.share.${v}`)] as const);
   const bindActor = (raw: string) => {
     const id = Number(raw) || 0; // empty = back to auto-detection
     if (id !== (capture?.localPlayerId ?? 0)) run(() => invoke("bind_local_actor_id", { actorId: id }));
@@ -595,6 +623,44 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
             set={mayLog ? (on) => setLog("packets", on) : undefined}
           />
         </Row>
+        {mayLog && (
+          <>
+            <Row
+              label={t("widgetset.packetLogs")}
+              desc={packetOpen ? t("widgetset.packetLogs.recording", { name: packetOpen.name }) : t("widgetset.packetLogs.idle")}
+            >
+              {button(t("widgetset.packetLogs.refresh"), loadPacketLogs)}
+              {button(t("organizer.set.openFolder"), () => run(() => invoke("pm_open_packet_logs")))}
+            </Row>
+            <Row label={t("widgetset.packetLogs.expiry")} desc={t("widgetset.packetLogs.expiryHint")}>
+              <Select
+                label={t("widgetset.packetLogs.expiry")}
+                value={settings[PACKET_DAYS] || "0"}
+                options={["0", "7", "14", "30"].map((d) => [d, d === "0" ? t("widgetset.packetLogs.keep") : t("widgetset.packetLogs.days", { n: d })])}
+                set={setPacketDays}
+              />
+            </Row>
+            {packetLogs && (
+              <ul
+                aria-label={t("widgetset.packetLogs")}
+                tabIndex={0} // scrollable by keyboard when long
+                style={{ listStyle: "none", margin: 0, padding: "0 0 10px", maxHeight: 220, overflowY: "auto", fontSize: 12 }}
+              >
+                {packetLogs.length === 0 && <li style={{ color: "var(--pm-t3)" }}>{t("widgetset.packetLogs.empty")}</li>}
+                {packetLogs.map((f) => (
+                  <li key={f.name} style={{ display: "flex", gap: 12, padding: "3px 0" }}>
+                    <span className="mono" style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {f.name}
+                    </span>
+                    {f.open && <span style={{ color: "var(--pm-okt)" }}>{t("widgetset.packetLogs.open")}</span>}
+                    <span style={{ color: "var(--pm-t3)" }}>{fileSize(f.size)}</span>
+                    <span style={{ color: "var(--pm-t3)" }}>{new Date(f.modified).toLocaleString(lang, { dateStyle: "short", timeStyle: "short" })}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
 
         <h3 className="acctSection">{t("widgetset.advanced")}</h3>
         <Row label={t("widgetset.resetWidget")} desc={t("widgetset.resetHint")}>
@@ -765,6 +831,23 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
             label={t("organizer.set.autoUpload")}
             on={settings["pm.autoUpload"] !== "false"}
             set={(on) => setting("pm.autoUpload", String(on))}
+          />
+        </Row>
+        {/* Unset, the backend uploads auto ones as public and manual ones as unlisted (pm_account.rs). */}
+        <Row label={t("organizer.set.autoUploadVisibility")} desc={t("organizer.set.autoUploadVisibilityHint")}>
+          <Select
+            label={t("organizer.set.autoUploadVisibility")}
+            value={settings["pm.autoUploadVisibility"] || "public"}
+            options={visibilities}
+            set={(v) => setting("pm.autoUploadVisibility", v)}
+          />
+        </Row>
+        <Row label={t("organizer.set.uploadVisibility")}>
+          <Select
+            label={t("organizer.set.uploadVisibility")}
+            value={settings["pm.uploadVisibility"] || "unlisted"}
+            options={visibilities}
+            set={(v) => setting("pm.uploadVisibility", v)}
           />
         </Row>
       </>

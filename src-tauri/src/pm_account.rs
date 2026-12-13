@@ -45,8 +45,10 @@ const UPLOAD_QUEUE_KEY: &str = "pm.uploadQueue";
 /// The queue keeps the newest fights only.
 const UPLOAD_QUEUE_MAX: usize = 50;
 /// Visibility of the automatic uploads: "public" (default: class stats and rankings count public logs only),
-/// "unlisted" or "private". Manual uploads pass theirs (the UI's own setting, "unlisted" by default).
+/// "unlisted" or "private".
 const AUTO_UPLOAD_VISIBILITY_KEY: &str = "pm.autoUploadVisibility";
+/// Visibility of the manual uploads (Fight history, the meter's card) when the caller passes none: "unlisted" by default.
+const UPLOAD_VISIBILITY_KEY: &str = "pm.uploadVisibility";
 const VISIBILITIES: [&str; 3] = ["public", "unlisted", "private"];
 /// Public half of the server's ENTITLEMENT_KEY: only the server can sign a permit this accepts.
 const PERMIT_PUBLIC_KEY: &str = "d6ebo/vZAEGGK9R5qx+QSe6j5T/FAp67lRO3XshEzTE=";
@@ -319,7 +321,8 @@ pub async fn upload_combat_log(
     };
     // Local history id, so the UI can mark the fight uploaded (pm.uploadedFights).
     let fight_id = fight["id"].clone();
-    let body = log_body(&state, fight, &visibility.unwrap_or_else(|| "unlisted".into()));
+    let visibility = visibility.or_else(|| state.settings.get(UPLOAD_VISIBILITY_KEY)).filter(|v| VISIBILITIES.contains(&v.as_str()));
+    let body = log_body(&state, fight, visibility.as_deref().unwrap_or("unlisted"));
     authed(&state, reqwest::Method::POST, "/api/logs", Some(&body)).await.map(|mut v| {
         v["fightId"] = fight_id;
         v
