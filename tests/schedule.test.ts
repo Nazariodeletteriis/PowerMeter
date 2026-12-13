@@ -117,6 +117,18 @@ test("a late tick (throttled timer) still alerts; after the start it no longer d
   assert.equal(eventNotice([shugo], t0 + 60e3, LEAD, new Set()).soon.length, 0, "already started: nothing to announce");
 });
 
+test("an active window does not consume any of the upcoming widget alerts", () => {
+  const hour = at("2026-10-16T07:00:00Z");
+  const frequent = rule("frequent", { kind: "minuteOfHour", minutes: [0, 1, 3, 6, 9, 11] }, 2);
+  const seen = new Set<number>();
+  const now = hour + 30e3;
+  const lead = 8.5 * 60e3;
+  const first = eventNotice([frequent], now, lead, seen);
+  assert.deepEqual(first.soon.map(({ start }) => start), [1, 3, 6, 9].map((minute) => hour + minute * 60e3));
+  assert.equal(first.fresh, true);
+  assert.equal(eventNotice([frequent], now, lead, seen).fresh, false);
+});
+
 // Timer list: the rule in words. Fake t: key plus its vars.
 test("cadence in words", () => {
   const t = (key: string, vars?: Record<string, string | number>) => `${key} ${JSON.stringify(vars ?? {})}`;

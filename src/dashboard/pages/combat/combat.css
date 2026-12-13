@@ -245,3 +245,148 @@
     animation-name: pmfade;
   }
 }
+
+.cbReplay {
+  display: grid;
+  gap: 12px;
+}
+.cbReplaySection,
+.cbReplayEmpty {
+  padding: 14px 16px;
+  min-width: 0;
+}
+.cbReplayControls,
+.cbReplayChartHead,
+.cbReplaySelect,
+.cbReplayRange {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cbReplayControls,
+.cbReplayChartHead {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.cbReplayChartHead {
+  justify-content: space-between;
+}
+.cbReplayRange {
+  flex: 1 1 230px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cbReplayRange input {
+  flex: 1;
+  min-width: 70px;
+  accent-color: var(--pm-red);
+}
+.cbReplaySelect {
+  color: var(--pm-t2);
+  font-size: 12px;
+  min-width: 0;
+}
+.cbReplaySelect select {
+  max-width: 200px;
+}
+.cbReplayRange input:focus-visible,
+.cbReplayEvent:focus-visible {
+  outline: 2px solid var(--pm-red);
+  outline-offset: 3px;
+}
+.cbReplayCursor,
+.cbReplayDeathMark {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--pm-t1);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.cbReplayDeathMark {
+  background: var(--pm-err);
+  opacity: 0.6;
+}
+.cbReplayNote {
+  font-size: 12px;
+  color: var(--pm-t2);
+  margin: 8px 0 0;
+}
+.cbReplayPanels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.cbReplayTable {
+  overflow-x: auto;
+}
+.cbReplayTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.cbReplayTable td,
+.cbReplayTable th {
+  padding: 8px 5px;
+  border-bottom: 1px solid var(--pm-line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cbReplayTable thead th {
+  color: var(--pm-t2);
+  font-weight: 500;
+}
+.cbReplayTable th:first-child {
+  text-align: left;
+}
+.cbReplayWho {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.cbReplaySelected {
+  background: var(--pm-tint);
+}
+.cbReplayEvents {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  max-height: 335px;
+  overflow: auto;
+}
+.cbReplayEvent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--pm-line);
+  background: transparent;
+  color: var(--pm-t1);
+  cursor: pointer;
+  font-size: 12px;
+}
+.cbReplayEvent:hover {
+  background: var(--pm-s3);
+}
+.cbReplayEvent strong {
+  color: var(--pm-err);
+}
+.cbReplayEventText {
+  display: grid;
+  gap: 1px;
+  overflow-wrap: anywhere;
+}
+.cbReplayEvent small {
+  color: var(--pm-t2);
+}
+@media (max-width: 860px) {
+  .cbReplayPanels {
+    grid-template-columns: 1fr;
+  }
+}

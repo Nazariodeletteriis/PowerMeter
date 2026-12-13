@@ -61,25 +61,29 @@ export function instantAt(y: number, m: number, d: number, h: number, min: numbe
   return ms;
 }
 
-/** The next `count` windows of `e` still running or ahead of `now`, by start. */
-export function upcomingWindows(e: GameEvent, now: number, count = 8): EventWindow[] {
+/** The next windows still running or ahead of now, in start order, up to count and the latest start. */
+export function upcomingWindows(e: GameEvent, now: number, count = 8, until = Infinity): EventWindow[] {
   const c = e.cadence_json;
   const len = e.duration_minutes * MIN;
   const out: EventWindow[] = [];
   const add = (start: number) => {
     const end = start + len;
-    if (end > now || (len === 0 && start > now)) out.push({ event_id: e.event_id, start, end, active: len > 0 && start <= now && now < end });
+    if (start <= until && (end > now || (len === 0 && start > now))) out.push({ event_id: e.event_id, start, end, active: len > 0 && start <= now && now < end });
   };
   if (c.kind === "minuteOfHour") {
     // ponytail: whole-hour UTC base, right for every whole-hour zone (Europe/Berlin).
     const base = Math.floor((now - len) / HOUR) * HOUR;
     const minutes = [...c.minutes].sort((a, b) => a - b);
-    for (let h = 0; out.length < count && h < 400; h++) for (const m of minutes) add(base + h * HOUR + m * MIN);
+    for (let h = 0; out.length < count && h < 400 && base + h * HOUR <= until; h++) {
+      for (const m of minutes) add(base + h * HOUR + m * MIN);
+    }
   } else {
     const p = parts(now - len, e.timezone);
     const day0 = Date.UTC(p.year, p.month - 1, p.day);
     const hours = c.kind === "hourOfDay" ? [...c.hours].sort((a, b) => a - b) : [];
-    for (let n = 0; out.length < count && n < 400; n++) {
+    const end = Number.isFinite(until) ? parts(until, e.timezone) : null;
+    const lastDay = end ? Date.UTC(end.year, end.month - 1, end.day) : until;
+    for (let n = 0; out.length < count && n < 400 && day0 + n * DAY <= lastDay; n++) {
       const d = new Date(day0 + n * DAY);
       const at = (h: number, min: number) => add(instantAt(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), h, min, e.timezone));
       if (c.kind === "daysAtTime") {
@@ -136,8 +140,8 @@ export const startsBetween = (events: GameEvent[], from: number, to: number) =>
 export function eventNotice(events: GameEvent[], now: number, lead: number, announced: Set<number>) {
   const by = new Map<number, string[]>();
   for (const e of events)
-    for (const w of upcomingWindows(e, now, 2))
-      if (w.start > now && w.start - now <= lead && !by.get(w.start)?.includes(e.name)) by.set(w.start, [...(by.get(w.start) ?? []), e.name]);
+    for (const w of upcomingWindows(e, now, Infinity, now + lead))
+      if (w.start > now && !by.get(w.start)?.includes(e.name)) by.set(w.start, [...(by.get(w.start) ?? []), e.name]);
   const soon = [...by].sort((a, b) => a[0] - b[0]).map(([start, names]) => ({ start, names }));
   for (const s of announced) if (s <= now) announced.delete(s);
   const fresh = soon.some((s) => !announced.has(s.start));

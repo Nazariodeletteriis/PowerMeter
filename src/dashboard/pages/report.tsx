@@ -25,9 +25,10 @@ import type { PageProps } from "./types";
 import { canOpen, useEntitlement } from "../entitlement";
 import { Locked } from "../Locked";
 import { ROTATION_TIER } from "../nav";
+import FightReplay from "./combat/FightReplay";
 
 // The latest boss fight (the latest PVE/PvP session is often a few seconds of trash); its attempts are the saved fights on the same boss, oldest first.
-const TABS = ["overview", "skill", "tl", "rot", "taken", "heal", "deaths"] as const;
+const TABS = ["overview", "skill", "tl", "rot", "taken", "heal", "deaths", "replay"] as const;
 type Tab = (typeof TABS)[number];
 const OVERVIEW_COLS = "30px minmax(160px,1fr) 90px minmax(200px,1.4fr) 70px 64px";
 const SKILL_COLS = "minmax(220px,1.6fr) repeat(12,minmax(58px,1fr))";
@@ -280,78 +281,80 @@ function FightView({ t, lang, run, go, onError, name, rec, attempts, att, dungeo
         <Compare t={t} lang={lang} a={full} aDur={dur} aN={att + 1} b={other && fightParty(other, name)} bDur={other ? other.durationMs / 1000 : 0} bId={cmp} bN={nOf(cmp)} options={others.map((f) => [f.id, t("shell.attempt", { n: nOf(f.id) })])} onPick={setCmp} />
       )}
 
-      <section className="card" style={{ padding: "14px 16px", marginBottom: 12 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-          <h2 className="kicker">{t("combat.dpsOverTime")}</h2>
-          <span style={{ fontSize: 11, color: "var(--pm-t3)" }}>{t("combat.dragHint")}</span>
-          <div style={{ flex: 1 }} />
-          {range && (
-            <>
-              {/* The record keeps hit times but not each hit's damage: a window counts its hits at the skill's average hit. */}
-              {win && <span style={{ fontSize: 11, color: "var(--pm-t3)" }}>{t("combat.windowEstimate")}</span>}
-              <span className="mono" style={{ fontSize: 12, color: "var(--pm-redt)" }}>
-                {t("combat.range", { a: at(Math.min(...range)), b: at(Math.max(...range)) })}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setRange(null);
-                  setWin(null);
-                }}
-                style={{ height: 24, padding: "0 8px", borderRadius: 5, border: "1px solid var(--pm-line)", background: "transparent", color: "var(--pm-t2)", cursor: "pointer", fontSize: 11 }}
-              >
-                {t("combat.clear")}
-              </button>
-            </>
-          )}
-        </div>
-        <Chart
-          lines={series}
-          sel={p?.key ?? -1}
-          label={t("combat.dpsOverTime")}
-          style={{ cursor: "crosshair", userSelect: "none", touchAction: "none" }}
-          onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            // Captured: the drag keeps going (and ends) even when the pointer leaves the chart.
-            e.currentTarget.setPointerCapture(e.pointerId);
-            const f = pos(e);
-            drag.current = [f, f];
-            setRange([f, f]);
-          }}
-          onPointerMove={(e) => {
-            if (!drag.current) return;
-            drag.current = [drag.current[0], pos(e)];
-            frame.current ||= requestAnimationFrame(() => {
-              frame.current = 0;
-              if (drag.current) setRange(drag.current);
-            });
-          }}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          over={
-            range && (
-              <div
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  bottom: 0,
-                  left: `${Math.min(...range) * 100}%`,
-                  width: `${Math.abs(range[1] - range[0]) * 100}%`,
-                  background: "var(--pm-tint)",
-                  borderLeft: "1px solid var(--pm-red)",
-                  borderRight: "1px solid var(--pm-red)",
-                  pointerEvents: "none",
-                }}
-              />
-            )
-          }
-        />
-        <div className="cbTicks" style={{ marginTop: 6 }}>
-          {[0, 1, 2, 3, 4, 5].map((k) => clock((k * dur) / 5)).map((x, k) => (
-            <span key={k}>{x}</span>
-          ))}
-        </div>
-      </section>
+      {tab !== "replay" && (
+        <section className="card" style={{ padding: "14px 16px", marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+            <h2 className="kicker">{t("combat.dpsOverTime")}</h2>
+            <span style={{ fontSize: 11, color: "var(--pm-t3)" }}>{t("combat.dragHint")}</span>
+            <div style={{ flex: 1 }} />
+            {range && (
+              <>
+                {/* The record keeps hit times but not each hit's damage: a window counts its hits at the skill's average hit. */}
+                {win && <span style={{ fontSize: 11, color: "var(--pm-t3)" }}>{t("combat.windowEstimate")}</span>}
+                <span className="mono" style={{ fontSize: 12, color: "var(--pm-redt)" }}>
+                  {t("combat.range", { a: at(Math.min(...range)), b: at(Math.max(...range)) })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRange(null);
+                    setWin(null);
+                  }}
+                  style={{ height: 24, padding: "0 8px", borderRadius: 5, border: "1px solid var(--pm-line)", background: "transparent", color: "var(--pm-t2)", cursor: "pointer", fontSize: 11 }}
+                >
+                  {t("combat.clear")}
+                </button>
+              </>
+            )}
+          </div>
+          <Chart
+            lines={series}
+            sel={p?.key ?? -1}
+            label={t("combat.dpsOverTime")}
+            style={{ cursor: "crosshair", userSelect: "none", touchAction: "none" }}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              // Captured: the drag keeps going (and ends) even when the pointer leaves the chart.
+              e.currentTarget.setPointerCapture(e.pointerId);
+              const f = pos(e);
+              drag.current = [f, f];
+              setRange([f, f]);
+            }}
+            onPointerMove={(e) => {
+              if (!drag.current) return;
+              drag.current = [drag.current[0], pos(e)];
+              frame.current ||= requestAnimationFrame(() => {
+                frame.current = 0;
+                if (drag.current) setRange(drag.current);
+              });
+            }}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            over={
+              range && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    bottom: 0,
+                    left: `${Math.min(...range) * 100}%`,
+                    width: `${Math.abs(range[1] - range[0]) * 100}%`,
+                    background: "var(--pm-tint)",
+                    borderLeft: "1px solid var(--pm-red)",
+                    borderRight: "1px solid var(--pm-red)",
+                    pointerEvents: "none",
+                  }}
+                />
+              )
+            }
+          />
+          <div className="cbTicks" style={{ marginTop: 6 }}>
+            {[0, 1, 2, 3, 4, 5].map((k) => clock((k * dur) / 5)).map((x, k) => (
+              <span key={k}>{x}</span>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div ref={tabsRef} className="cbTabs" role="tablist">
         {TABS.map((id) => (
@@ -363,7 +366,7 @@ function FightView({ t, lang, run, go, onError, name, rec, attempts, att, dungeo
       </div>
 
       {/* Who the tab is about: on every tab but the overview (whose rows are the picker), always in view. */}
-      {tab !== "overview" && p && (
+      {tab !== "overview" && tab !== "replay" && p && (
         <div className="cbPicker" role="group" aria-label={t("combat.viewing")}>
           <span className="cbPickerLabel">{t("combat.viewing")}</span>
           {party.map((q) => {
@@ -378,6 +381,8 @@ function FightView({ t, lang, run, go, onError, name, rec, attempts, att, dungeo
           })}
         </div>
       )}
+
+      {tab === "replay" && <FightReplay record={rec} players={full} t={t} lang={lang} />}
 
       {tab === "overview" && (
         <div className="card" style={{ padding: "6px 8px", overflowX: "auto" }}>

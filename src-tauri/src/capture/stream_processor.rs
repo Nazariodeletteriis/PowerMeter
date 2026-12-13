@@ -2576,7 +2576,8 @@ fn parse_party_roster_at(
     let mut o = at.checked_add(4)?; // party_key u32
     let name_len = *data.get(o)? as usize;
     o += 1;
-    if !(1..=40).contains(&name_len) {
+    // 24 characters at up to 4 bytes each: a Cyrillic party name ("Nemedlenny start healer / chant") is 48.
+    if !(1..=96).contains(&name_len) {
         return None;
     }
     std::str::from_utf8(data.get(o..o + name_len)?).ok()?;
@@ -2642,10 +2643,15 @@ fn parse_party_roster_at(
         // on the member's world id instead: it is repeated here as a u16 and we
         // already know its value from the top half of `dbid`. Combat power then
         // sits a fixed distance past it.
-        let Some(anchor) = find_u16(data, o, o + 10, server_id) else {
+        // Your own record can carry a different world id there than in its `dbid` (packets_20261212_220332: dbid
+        // top `0x090f`, tail `ff ff 08 d7 10 04`): the anchor then fails, so fall back to the shape of the stretch.
+        let Some(power_at) = find_u16(data, o, o + 10, server_id)
+            .map(|anchor| anchor + 2 + 2 + 1) // world id, a second u16, one tag byte
+            .or_else(|| find_combat_power(data, o))
+        else {
             break;
         };
-        o = anchor + 2 + 2 + 1; // world id, a second u16, one tag byte
+        o = power_at;
         let combat_power = u64::from_le_bytes(data.get(o..o + 8)?.try_into().ok()?);
         o += 8;
         if combat_power > 100_000_000 {
@@ -2672,13 +2678,31 @@ fn parse_party_roster_at(
         // dbid, and a decodable name right behind it.
         match find_next_member(data, o, slot.wrapping_add(1)) {
             Some(next) => o = next,
-            None => break,
+            None => {
+                // The rest of a party with free seats: vacant slots are all zeros, the roster is whole.
+                complete = vacant_slot_follows(data, o, slot.wrapping_add(1));
+                break;
+            }
         }
     }
     if members.is_empty() {
         return None;
     }
     Some((members, complete))
+}
+
+/// A vacant seat in the next 32 bytes: `<mask 0> <slot> <eight zero bytes>`.
+fn vacant_slot_follows(data: &[u8], from: usize, slot: u8) -> bool {
+    (from..from + 32).any(|i| data.get(i..i + 10).is_some_and(|b| b[0] == 0 && b[1] == slot && b[2..].iter().all(|&x| x == 0)))
+}
+
+/// Where the combat power sits when the world id anchor is missing: the first spot in `data[from..from + 10]` that
+/// reads `<u16> <u16> <tag u8 <= 8> <u64 power, 1..=100M>`.
+fn find_combat_power(data: &[u8], from: usize) -> Option<usize> {
+    (from..=from + 10).find_map(|p| {
+        let power = u64::from_le_bytes(data.get(p + 5..p + 13)?.try_into().ok()?);
+        (*data.get(p + 4)? <= 8 && (1..=100_000_000).contains(&power)).then_some(p + 5)
+    })
 }
 
 /// Find a little-endian `u16` equal to `wanted` in `data[from..to]`.
@@ -3381,5 +3405,27 @@ mod battle_team_tests {
         let mut sp = StreamProcessor::new(storage.clone(), Arc::new(SkillLookup::new()), Arc::new(NpcLookup::new()));
         sp.consume_stream(&hex(include_str!("testdata/summon_4136_owner01_20261126_204852.hex").trim()));
         assert_eq!(storage.get_summon_data().get(&20489), Some(&6836));
+    }
+
+    /// packets_20261212_220332, 23:00:04: a ten-member party roster. Your own record (Arrotino, fourth) carries a
+    /// world id in its tail that is not the one in its `dbid`, so the world-id anchor failed and the walk stopped
+    /// there: the meter had a party of three, five, whatever sat in front of you.
+    #[test]
+    fn the_party_roster_survives_your_own_record() {
+        let packet = hex(include_str!("testdata/party_roster_0297_20261212_230004.hex").trim());
+        let at = packet.windows(2).position(|w| w == [0x02, 0x97]).unwrap() + 2;
+        let (members, complete) = parse_party_roster_at(&packet, at).unwrap();
+        let party: std::collections::HashMap<_, _> = members.into_iter().collect();
+        assert!(complete);
+        assert_eq!(party.len(), 10, "{:?}", party.keys().collect::<Vec<_>>());
+        assert_eq!(party["Arrotino"].combat_power, 177_829);
+        assert_eq!(party["Angs"].combat_power, 158_425);
+
+        // 23:42:46: two of ten seats taken. The vacant seats after them end the roster, which is whole.
+        let packet = hex(include_str!("testdata/party_roster_0297_vacant_20261212_234246.hex").trim());
+        let at = packet.windows(2).position(|w| w == [0x02, 0x97]).unwrap() + 2;
+        let (members, complete) = parse_party_roster_at(&packet, at).unwrap();
+        assert_eq!(members.len(), 2);
+        assert!(complete);
     }
 }

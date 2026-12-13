@@ -2956,6 +2956,7 @@ class DpsApp {
         return this.renderCurrentRows();
       case keys.showTotalDps:
         this.showTotalDps = on;
+        this.pmWidget?.renderTotal();
         return this.renderCurrentRows();
       case keys.pinMeToTop:
         return this.setPinMeToTop(on);

@@ -538,7 +538,12 @@ impl DpsCalculator {
                 }
             }
         }
+        // Only the deaths of the pull on screen: a boss attempted again starts its count over.
+        let pull_start = target_ids.iter().filter_map(|tid| combat_data.get(tid)).map(|td| td.first_damage_time).min().unwrap_or(0);
         for d in self.data_storage.get_deaths() {
+            if d.ts < pull_start {
+                continue;
+            }
             if let Some(p) = dps_data.map.get_mut(&d.actor_id) {
                 p.deaths += 1;
             }
@@ -2010,6 +2015,37 @@ mod mode_tests {
         assert_eq!((deaths[0].actor_id, deaths[0].killer_id, deaths[0].skill_code, deaths[0].damage), (ME, WOLF_A, MOB_SKILL, 900));
         calc.set_target_selection_mode("pveTargets");
         assert_eq!(calc.get_dps().map[&ME].deaths, 1);
+    }
+
+    /// A wipe on a boss that stays: dying and coming back after a pause starts the numbers over (and the death count
+    /// of the failed pull with them); a death with no pause, or a pause with no death, is the same pull.
+    #[test]
+    fn a_boss_attempted_again_after_a_death_starts_over() {
+        let (s, mut calc) = setup();
+        let t = now() - 120_000;
+        for k in 0..5 {
+            hit_at(&s, ME, BOSS, 100, t + k * 1000);
+        }
+        assert_eq!(mine(&mut calc, "bossTargets"), 500.0);
+        s.mark_entity_dead(ME);
+        hit_at(&s, ME, BOSS, 100, t + 4_000 + 5_000); // back within 5 s: a mate kept it busy, same pull
+        assert_eq!(mine(&mut calc, "bossTargets"), 600.0);
+        hit_at(&s, ME, BOSS, 100, t + 9_000 + 15_000); // the death is behind us, no new one: still the same pull
+        assert_eq!(mine(&mut calc, "bossTargets"), 700.0);
+        s.mark_entity_dead(WOLF_A); // a mob's death is nobody's wipe
+        hit_at(&s, ME, BOSS, 100, t + 24_000 + 15_000);
+        assert_eq!(mine(&mut calc, "bossTargets"), 800.0);
+        std::thread::sleep(std::time::Duration::from_millis(3_100)); // a second death, 3 s past the first one
+        s.append_heal(ME, ME, 1234, 500, false);
+        assert!(!s.get_heal_snapshot().is_empty());
+        s.mark_entity_dead(ME);
+        hit_at(&s, ME, BOSS, 100, now() + 1_000); // deaths are stamped by the clock, so is this hit
+        calc.set_target_selection_mode("bossTargets");
+        let d = calc.get_dps();
+        assert_eq!(d.map[&ME].amount, 100.0);
+        assert_eq!(d.map[&ME].deaths, 0, "the failed pull's death is not this attempt's");
+        assert!(s.get_heal_snapshot().is_empty(), "the failed pull's heals start over too");
+        assert!(s.get_heals_received().is_empty());
     }
 
     #[test]

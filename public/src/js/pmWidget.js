@@ -637,7 +637,7 @@ const createPmWidget = (app) => {
     const el = $(".pmTotal");
     const rows = frame?.rows || [];
     if (!el) return;
-    el.hidden = !rows.length;
+    el.hidden = !app.showTotalDps || !rows.length;
     if (el.hidden) return;
     const sum = rows.reduce((acc, r) => acc + (Number(TOTAL_OF[mode](r)) || 0), 0);
     setText(".pmTotalDps", `${app.meterUI.formatShort(sum)}${mode === "aggro" ? "" : "/s"}`);
@@ -878,5 +878,5 @@ const createPmWidget = (app) => {
   syncTheme();
   render();
 
-  return { isActive, syncTheme, tick, onFrame, openDetail, getStat: () => mode, rowLimit };
+  return { isActive, syncTheme, tick, onFrame, openDetail, getStat: () => mode, rowLimit, renderTotal };
 };

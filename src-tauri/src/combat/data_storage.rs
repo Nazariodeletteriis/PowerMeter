@@ -12,6 +12,9 @@ use crate::entity::summon_resolver;
 
 /// Maximum idle gap before a fight is considered ended and a new one begins.
 const IDLE_RESET_MS: i64 = 30_000;
+/// A boss pull that a player's death ended: the pause on the boss after which its next hit starts the numbers over,
+/// without waiting for `IDLE_RESET_MS` (a quick revive and run back is shorter than that).
+const WIPE_GAP_MS: i64 = 10_000;
 
 /// A zone-change auto-reset is ignored if any damage was recorded within this
 /// window, so an in-combat self-teleport (boss knockback/pull) can't wipe an
@@ -203,6 +206,8 @@ pub struct TargetCombatData {
     pub first_damage_time: i64,
     pub last_damage_time: i64,
     pub last_packet_id: i64,
+    /// `deaths.len()` at the last hit: a death since then, then a pause, is a new attempt (`WIPE_GAP_MS`).
+    pub deaths_seen: usize,
     /// Per raw-actor aggregated combat data
     pub actors: HashMap<i32, ActorCombatData>,
 }
@@ -215,6 +220,7 @@ impl TargetCombatData {
             first_damage_time: timestamp,
             last_damage_time: timestamp,
             last_packet_id: -1,
+            deaths_seen: 0,
             actors: HashMap::new(),
         }
     }
@@ -739,19 +745,36 @@ impl DataStorage {
         let timestamp = pdp.timestamp();
         let packet_id = pdp.id();
 
+        // A boss that someone died on, left alone for a while and hit again, is a new attempt: its numbers, the
+        // hits it landed and the deaths of the failed pull start over (the failed pull is already in the history).
+        let deaths_now = inner.deaths.len();
+        let new_attempt = inner.boss_entity_ids.contains(&target_id)
+            && inner.target_combat.get(&target_id).is_some_and(|t| {
+                t.last_damage_time > 0 && timestamp - t.last_damage_time >= WIPE_GAP_MS && deaths_now > t.deaths_seen
+            });
+        if new_attempt {
+            tracing::info!("Boss attempt reset: target {} — a death and a pause before this hit", target_id);
+            inner.mob_hits.remove(&target_id);
+            // Heals are kept per healer, not per target: the failed pull's go with the rest.
+            inner.heal_storage.clear();
+            inner.heal_received.clear();
+        }
+
         // Get or create target combat data
         let target_data = inner.target_combat.entry(target_id).or_insert_with(|| {
             TargetCombatData::new(target_id, timestamp)
         });
 
         // Idle reset check (30s gap)
-        if target_data.last_damage_time > 0
-            && timestamp - target_data.last_damage_time > IDLE_RESET_MS
+        if new_attempt
+            || (target_data.last_damage_time > 0
+                && timestamp - target_data.last_damage_time > IDLE_RESET_MS)
         {
             tracing::info!("Idle reset: target {} — gap {}ms", target_id,
                 timestamp - target_data.last_damage_time);
             *target_data = TargetCombatData::new(target_id, timestamp);
         }
+        target_data.deaths_seen = deaths_now;
 
         // Update target timing
         if timestamp < target_data.first_damage_time {
@@ -1350,6 +1373,7 @@ impl DataStorage {
                         first_damage_time: td.first_damage_time,
                         last_damage_time: td.last_damage_time,
                         last_packet_id: td.last_packet_id,
+                        deaths_seen: td.deaths_seen,
                         actors,
                     },
                 )
