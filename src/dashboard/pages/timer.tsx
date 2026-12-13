@@ -40,7 +40,7 @@ const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 /** Prototype pg.timer: next of each kind, alert settings, and every window of the archive's event rules. */
 export default function Timer({ t, lang, settings, save, run, onError }: PageProps) {
   const now = useNow();
-  const events = useGameEvents(onError);
+  const events = useGameEvents(onError, settings["pm.region"]);
   const [tab, setTab] = useState("all");
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const sound = settings[SOUND] === "1";

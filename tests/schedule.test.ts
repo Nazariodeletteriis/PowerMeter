@@ -1,9 +1,10 @@
 // Event timer engine. Run: node --test tests/schedule.test.ts  (Node 22.18+ strips the types)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cadenceText, eventNotice, eventStatus, instantAt, leadNotice, startsBetween, upcomingWindows, type GameEvent } from "../src/dashboard/pages/organizer/schedule.ts";
+import { cadenceText, eventNotice, eventStatus, instantAt, leadNotice, regionResets, startsBetween, upcomingWindows, type GameEvent } from "../src/dashboard/pages/organizer/schedule.ts";
 import { fieldBossRespawns } from "../src/dashboard/pages/organizer/fieldbosses.ts";
 import { clock } from "../src/dashboard/pages/shugo/events.ts";
+import { nextDailyReset, nextWeeklyReset } from "../src/dashboard/pages/organizer/resets.ts";
 
 const rule = (event_id: string, cadence_json: GameEvent["cadence_json"], duration_minutes = 0): GameEvent => ({
   event_id, category: "event", name: event_id, timezone: "Asia/Seoul", duration_minutes, cadence_json, location: null, server_verified: 0,
@@ -338,4 +339,30 @@ test("field bosses: soonest respawn first; an overdue one stays listed; a clock 
   // Clock 1 h back: the kill is now in the future, still kept, respawn unchanged.
   const back = fieldBossRespawns([kill(KORIN, now - 5 * m)], now - 60 * m);
   assert.deepEqual(back.map((r) => r.respawnAt), [now + 55 * m]);
+});
+
+test("reset rows follow the region's reset clock, as the Home timers (4.4)", () => {
+  // The archive's rows as on the server: EU only, 17:00 Seoul = 08:00 UTC.
+  const csv = [
+    { ...daily, category: "reset", cadence_json: { kind: "hourOfDay", hours: [17] } } as GameEvent,
+    { ...weekly, category: "reset", cadence_json: { kind: "daysAtTime", weekdays: [3], hour: 17, minute: 0 } } as GameEvent,
+    shugo,
+  ];
+  // Around the US (8/3, 1/11/2026) and EU (29/3, 25/10/2026) clock changes, and a plain winter week.
+  const days = ["2026-03-07T20:00:00Z", "2026-03-09T12:00:00Z", "2026-03-28T12:00:00Z", "2026-10-24T12:00:00Z", "2026-10-31T20:00:00Z", "2026-12-13T07:59:59Z"];
+  for (const region of ["global-eu", "us-na", undefined]) {
+    const [d, w, s] = regionResets(csv, region);
+    assert.equal(s, shugo); // other rows untouched
+    for (const iso of days) {
+      const now = new Date(iso);
+      assert.equal(upcomingWindows(d, now.getTime(), 1)[0].start, nextDailyReset(now, region).getTime(), `${region} daily ${iso}`);
+      assert.equal(upcomingWindows(w, now.getTime(), 1)[0].start, nextWeeklyReset(now, region).getTime(), `${region} weekly ${iso}`);
+    }
+  }
+  // EU stays 08:00 UTC in summer; NA is 09:00 New York: 13:00 UTC in summer, 14:00 in winter.
+  const [euD] = regionResets(csv, "global-eu");
+  const [naD] = regionResets(csv, "us-na");
+  assert.equal(upcomingWindows(euD, at("2026-07-01T00:00:00Z"), 1)[0].start, at("2026-07-01T08:00:00Z"));
+  assert.equal(upcomingWindows(naD, at("2026-07-01T00:00:00Z"), 1)[0].start, at("2026-07-01T13:00:00Z"));
+  assert.equal(upcomingWindows(naD, at("2026-12-14T00:00:00Z"), 1)[0].start, at("2026-12-14T14:00:00Z"));
 });

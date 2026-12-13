@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { T } from "../../i18n";
-import { instantAt, parts } from "./resets.ts";
+import { instantAt, parts, resetClock, WEDNESDAY } from "./resets.ts";
 
 export { instantAt };
 
@@ -37,6 +37,26 @@ export interface EventWindow {
 const MIN = 60e3;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
+
+/**
+ * The archive's reset rows on the region's reset clock (resets.ts, as the Home timers): the archive has the EU
+ * reset only (17:00 Seoul = 08:00 UTC), NA resets at 09:00 New York time. Daily = hourOfDay, weekly = daysAtTime.
+ */
+export function regionResets(events: GameEvent[], region?: string): GameEvent[] {
+  const [timezone, hour] = resetClock(region);
+  return events.map((e) =>
+    e.category !== "reset"
+      ? e
+      : {
+          ...e,
+          timezone,
+          cadence_json:
+            e.cadence_json.kind === "daysAtTime"
+              ? { kind: "daysAtTime", weekdays: [WEDNESDAY], hour, minute: 0 }
+              : { kind: "hourOfDay", hours: [hour] },
+        },
+  );
+}
 
 /** The next windows still running or ahead of now, in start order, up to count and the latest start. */
 export function upcomingWindows(e: GameEvent, now: number, count = 8, until = Infinity): EventWindow[] {
@@ -141,10 +161,10 @@ export function leadNotice(events: GameEvent[], now: number, leads: number[], se
 }
 
 /**
- * Event rules from the archive; [] when the archive is not downloaded yet (empty state,
+ * Event rules from the archive, resets on the region's clock; [] when the archive is not downloaded yet (empty state,
  * not an error), undefined while loading. Other failures go to `onError`.
  */
-export function useGameEvents(onError: (e: unknown) => void) {
+export function useGameEvents(onError: (e: unknown) => void, region?: string) {
   const [events, setEvents] = useState<GameEvent[]>();
   useEffect(() => {
     invoke<GameEvent[]>("gamedata_events").then(setEvents, (e) => {
@@ -152,5 +172,5 @@ export function useGameEvents(onError: (e: unknown) => void) {
       if (!String(e).includes("not downloaded")) onError(e);
     });
   }, []); // once per visit
-  return events;
+  return useMemo(() => events && regionResets(events, region), [events, region]);
 }

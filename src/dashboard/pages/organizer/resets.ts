@@ -5,7 +5,9 @@ const REGION_RESET: Record<string, [zone: string, hour: number]> = {
   "global-eu": ["UTC", 8],
   "us-na": ["America/New_York", 9],
 };
-const WEDNESDAY = 3;
+export const WEDNESDAY = 3;
+/** The region's reset clock: zone and hour (EU when the region is unknown). */
+export const resetClock = (region?: string) => REGION_RESET[region ?? ""] ?? REGION_RESET["global-eu"];
 
 const fmt = new Map<string, Intl.DateTimeFormat>();
 /** Wall clock of `ms` in `zone`. */
@@ -39,7 +41,7 @@ export function instantAt(y: number, m: number, d: number, h: number, min: numbe
 
 /** The next reset strictly after `now`, or the last one at or before it; daily without a weekday, else weekly. */
 function reset(now: Date, region: string | undefined, next: boolean, weekday?: number): Date {
-  const [zone, hour] = REGION_RESET[region ?? ""] ?? REGION_RESET["global-eu"];
+  const [zone, hour] = resetClock(region);
   const { year, month, day } = parts(now.getTime(), zone);
   const step = weekday === undefined ? 1 : 7;
   // Days from the region's today to the reset day on or after it (0 daily), or before it when looking back.

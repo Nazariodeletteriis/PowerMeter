@@ -7,7 +7,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { chime, LEAD_KEY, leadList, MUTED_KEY, mutedNames, POPUP_KEY, SOUND_KEY, VOLUME_KEY } from "../dashboard/chime";
-import { leadNotice, type GameEvent } from "../dashboard/pages/organizer/schedule";
+import { leadNotice, regionResets, type GameEvent } from "../dashboard/pages/organizer/schedule";
 
 const RELOAD = 60 * 60e3; // the archive can bring new rules while the app runs
 const OFF_KEY = "pm.eventAlerts.off"; // Controls window: "1" = no event notice
@@ -23,12 +23,13 @@ if (w.A2_VIEW === "main") {
   // The settings follow every page live: update_settings broadcasts setting-changed to every window.
   let settings: Record<string, string> = {};
   const leads = () => leadList(settings[LEAD_KEY]).map((n) => n * 60e3);
+  const rules = () => regionResets(events, settings["pm.region"]); // resets on the character's region clock
   listen<{ key: string; value: string }>("setting-changed", ({ payload }) => {
     const before = leads();
     settings = { ...settings, [payload.key]: String(payload.value) };
     // A lead just added starts quiet: what is already inside it rang at a longer lead or is not wanted now.
     const added = leads().filter((l) => !before.includes(l));
-    if (added.length) leadNotice(events, Date.now(), added, seen);
+    if (added.length) leadNotice(rules(), Date.now(), added, seen);
   }).catch(() => {});
 
   const say = (key: string, vars: Record<string, string>, fallback: string) => w.i18n?.format?.(key, vars, fallback) ?? fallback;
@@ -49,7 +50,7 @@ if (w.A2_VIEW === "main") {
     // Every start that rings now, earliest first: one chime, a popup line each (the popup keeps them in a queue).
     // Worked out also while off or muted, so turning a notice back on does not ring for what already went by.
     const muted = mutedNames(settings[MUTED_KEY]);
-    const due = leadNotice(events, now, leads(), seen)
+    const due = leadNotice(rules(), now, leads(), seen)
       .map((d) => ({ ...d, names: d.names.filter((n) => !muted.includes(n)) }))
       .filter((d) => d.names.length);
     if (settings[OFF_KEY] === "1" || !due.length) return;
