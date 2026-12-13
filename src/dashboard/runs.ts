@@ -27,7 +27,8 @@ export function readRunStore(text: string | null | undefined): RunStore | null {
   try {
     const o = JSON.parse(text);
     if (!(typeof o?.v === "number" && o.v <= RUNS_V) || !Array.isArray(o.runs)) return null;
-    return { v: RUNS_V, runs: o.runs };
+    const ok = (r: RunRec) => typeof r?.id === "string" && typeof r.dungeon === "string" && Array.isArray(r.fightIds) && r.fightIds.every((id) => typeof id === "string");
+    return o.runs.every(ok) ? { v: RUNS_V, runs: o.runs.map((r: RunRec) => ({ ...r, kind: typeof r.kind === "string" ? r.kind : "" })) } : null;
   } catch {
     return null;
   }
@@ -45,28 +46,45 @@ export function dungeonOf(f: Fight, db: Db): { dungeon: string; kind: string; in
 
 /**
  * Fight id → run, over the whole history (newest first, as the backend lists it). Saved runs keep their fights;
- * a new boss fight joins the run before it (same dungeon, within RUN_GAP) or starts one. `store` comes back
- * with `changed` when it needs saving.
+ * a new boss fight joins the run before it (same dungeon, within RUN_GAP), else the saved run right after it
+ * (a boss the game data learned late, a fight file back), else starts one. `store` comes back with `changed`
+ * when it needs saving.
  */
 export function assignRuns<F extends Fight>(fights: F[], db: Db, saved: RunStore): { store: RunStore; changed: boolean; byFight: Map<string, Run<F>> } {
   const alive = new Set(fights.map((f) => f.id));
   const runs = saved.runs.map((r) => ({ ...r, fightIds: r.fightIds.filter((id) => alive.has(id)) })).filter((r) => r.fightIds.length);
   let changed = runs.length !== saved.runs.length || runs.some((r, i) => r.fightIds.length !== saved.runs[i].fightIds.length);
   const owner = new Map(runs.flatMap((r) => r.fightIds.map((id) => [id, r] as const)));
+  const ids = new Set(runs.map((r) => r.id));
   const view = new Map<RunRec, Run<F>>();
   const byFight = new Map<string, Run<F>>();
+  const chron = [...fights].reverse().filter(isBoss);
+  /** The saved run of the next fight that has a dungeon, when it is `dungeon`'s and starts within RUN_GAP of `after`. */
+  const nextRun = (i: number, dungeon: string, after: number) => {
+    for (let j = i + 1; j < chron.length; j++) {
+      const g = chron[j];
+      const r = owner.get(g.id);
+      if (!r && !dungeonOf(g, db)) continue;
+      return r?.dungeon === dungeon && g.startTimeMs - after <= RUN_GAP ? r : undefined;
+    }
+  };
   let cur: RunRec | undefined;
   let end = 0;
-  for (const f of [...fights].reverse()) {
-    if (!isBoss(f)) continue;
+  for (const [i, f] of chron.entries()) {
     const d = dungeonOf(f, db);
     let r = owner.get(f.id);
     if (!r) {
       // Fights outside dungeons (trash PVE sessions, field bosses) in between do not break a run.
       if (!d) continue;
       if (cur?.dungeon === d.dungeon && f.startTimeMs - end <= RUN_GAP) r = cur;
-      else runs.push((r = { id: `run_${f.startTimeMs}`, dungeon: d.dungeon, kind: d.kind, fightIds: [] }));
-      r.fightIds.push(f.id);
+      else if ((r = nextRun(i, d.dungeon, f.startTimeMs + f.durationMs))) r.fightIds.unshift(f.id);
+      else {
+        let id = `run_${f.startTimeMs}`;
+        for (let k = 2; ids.has(id); k++) id = `run_${f.startTimeMs}_${k}`;
+        ids.add(id);
+        runs.push((r = { id, dungeon: d.dungeon, kind: d.kind, fightIds: [] }));
+      }
+      if (!r.fightIds.includes(f.id)) r.fightIds.push(f.id);
       changed = true;
     }
     cur = r;

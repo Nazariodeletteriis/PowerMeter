@@ -10,16 +10,18 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let tmp = path.with_extension(format!("{n}.tmp"));
-    {
-        let mut f = std::fs::File::create(&tmp)?;
-        f.write_all(bytes)?;
-        f.sync_all()?;
+    let done = std::fs::File::create(&tmp)
+        .and_then(|mut f| f.write_all(bytes).and_then(|_| f.sync_all()))
+        .and_then(|_| std::fs::rename(&tmp, path));
+    if done.is_err() {
+        // A full disk or a locked target: no half-written temp left behind.
+        let _ = std::fs::remove_file(&tmp);
     }
-    std::fs::rename(&tmp, path)
+    done
 }
 
 /// The stores the dashboard may read and write (one JSON file each, with its own `v`).
-const STORES: &[&str] = &["runs"];
+const STORES: &[&str] = &["runs", "training"];
 
 fn store_path(app_data_dir: &Path, name: &str) -> Result<std::path::PathBuf, String> {
     if !STORES.contains(&name) {

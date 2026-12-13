@@ -98,3 +98,33 @@ test("the store file: missing is empty, broken or from a newer app is not used",
   assert.equal(readRunStore(`{"v":${RUNS_V + 1},"runs":[]}`), null);
   assert.equal(readRunStore('{"v":1}'), null);
 });
+
+test("a fight that comes back, or a boss the game data learns late, joins its run instead of a new one", () => {
+  const a = fight("Krao", 0);
+  const b = fight("Krao", 10 * MIN);
+  const c = fight("Krao", 20 * MIN);
+  const full = assignRuns(newest([a, b, c]), db, empty()).store;
+  // a's file unreadable for one read, then back.
+  const without = assignRuns(newest([b, c]), db, full).store;
+  const back = assignRuns(newest([a, b, c]), db, without);
+  assert.deepEqual(back.store.runs.map((r) => r.fightIds), [[a.id, b.id, c.id]]);
+  // A first boss unknown to the game data at first.
+  const x = fight("Late Boss", 30 * MIN + RUN_GAP);
+  const y = fight("Krao", 40 * MIN + RUN_GAP);
+  const before = assignRuns(newest([x, y]), db, empty()).store;
+  const later = { ...db, bosses: [...db.bosses, { dungeon_id: "600001", boss_index: 3, monster_id: null, name: "Late Boss" }] };
+  const after = assignRuns(newest([x, y]), later, before).store;
+  assert.deepEqual(after.runs.map((r) => r.fightIds), [[x.id, y.id]]);
+  assert.equal(new Set(after.runs.map((r) => r.id)).size, after.runs.length);
+});
+
+test("run ids stay unique when two runs start in the same millisecond", () => {
+  const a = fight("Krao", 0);
+  const b = fight("Kromede", 0);
+  const ids = assignRuns(newest([a, b]), db, empty()).store.runs.map((r) => r.id);
+  assert.equal(new Set(ids).size, 2);
+});
+
+test("a store of the wrong shape is not used", () => {
+  for (const bad of ['{"v":1,"runs":[{}]}', '{"v":1,"runs":[null]}', '{"v":1,"runs":[{"id":"r","dungeon":"X","fightIds":"abc"}]}']) assert.equal(readRunStore(bad), null);
+});
