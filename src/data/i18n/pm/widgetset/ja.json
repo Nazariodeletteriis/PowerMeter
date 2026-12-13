@@ -85,5 +85,12 @@
   "widgetset.petUnknown": "コレクション未読み込み",
   "widgetset.petMarketAllMax": "販売中のペットはすべてMAXです",
   "widgetset.petMarket": "ブラックマーケットのペット",
+  "widgetset.petMarketShowMax": "ブラックマーケット：MAXのペットも表示",
+  "widgetset.petMarketOnlyMissing": "ブラックマーケット：未所持のペットのみ",
+  "widgetset.petMarketSort": "ブラックマーケット：並び順",
+  "widgetset.petMarketSort.hard": "入手困難を優先",
+  "widgetset.petMarketSort.level": "レベルの低い順",
+  "widgetset.petMarketSort.name": "名前",
+  "widgetset.petMarketAllOwned": "販売中のペットはすべて所持しています",
   "widgetset.petMarketHint": "ブラックマーケットを開くと、ゲーム上にMAX未到達の販売中ペットを表示（入手困難なものが先）"
 }

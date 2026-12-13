@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildStats, ownedPets, petCollection, petLevelEffects, petsFromGame, petStatKey, petStatus, type PetEffect, type PetSet } from "../src/dashboard/pages/characters/calc.ts";
+import { buildStats, marketPets, ownedPets, petCollection, petLevelEffects, petsFromGame, petStatKey, petStatus, type MarketOptions, type PetEffect, type PetSet } from "../src/dashboard/pages/characters/calc.ts";
 
 // The Pet window's "owned effects" list as the game shows it (screenshot, 2026-10).
 const effects: PetEffect[] = [
@@ -86,4 +86,32 @@ test("a pet's status: max, owned, none, or unknown when no collection is known",
   assert.equal(petStatus("C", owned), "none");
   assert.equal(petStatus("C", {}), "none");
   assert.equal(petStatus("A", undefined), "unknown");
+});
+
+test("Black Market rows: filters and order follow the settings", () => {
+  // A at MAX, B level 2, C level 1, D and E not owned; E and C hard to farm.
+  const owned: PetSet = { A: { lvl: 3, exp: 0 }, B: { lvl: 2, exp: 10 }, C: { lvl: 1, exp: 4 } };
+  const sale = ["A", "B", "C", "D", "E"].map((code) => ({ code, gone: false }));
+  const hard = (code: string) => code === "E" || code === "C";
+  const names: Record<string, string> = { A: "Zeta", B: "Alfa", C: "Mu", D: "Beta", E: "Kappa" };
+  const opts = (o: Partial<MarketOptions> = {}): MarketOptions => ({ showMax: false, onlyMissing: false, sort: "hard", name: (c) => names[c], lang: "en", ...o });
+  const codes = (rows: { code: string }[]) => rows.map((r) => r.code).join("");
+
+  // Defaults: no MAX, hard first then lowest level (the panel before these settings).
+  assert.equal(codes(marketPets(sale, owned, hard, opts())), "ECDB");
+  assert.equal(codes(marketPets(sale, owned, hard, opts({ showMax: true }))), "ECDBA");
+  assert.equal(marketPets(sale, owned, hard, opts({ showMax: true })).at(-1)?.status, "max");
+  assert.equal(codes(marketPets(sale, owned, hard, opts({ sort: "level" }))), "DECB");
+  assert.equal(codes(marketPets(sale, owned, hard, opts({ sort: "name", showMax: true }))), "BDECA");
+  // A pet at MAX goes last even when hard to farm: it never pushes a missing one out of the panel.
+  assert.equal(codes(marketPets(sale, owned, (c) => c === "A" || hard(c), opts({ showMax: true }))), "ECDBA");
+  // Only missing wins over show MAX.
+  assert.equal(codes(marketPets(sale, owned, hard, opts({ onlyMissing: true, showMax: true }))), "ED");
+  // Unknown collection: nothing is hidden, every row is "unknown".
+  const unknown = marketPets(sale, undefined, hard, opts({ onlyMissing: true }));
+  assert.equal(codes(unknown), "CEABD");
+  assert.ok(unknown.every((r) => r.status === "unknown"));
+  // The pet just bought keeps its row whatever the filters; a pet on sale twice is one row.
+  const bought = [...sale, { code: "B", gone: false }, { code: "A", gone: true }];
+  assert.equal(codes(marketPets(bought, owned, hard, opts({ onlyMissing: true }))), "EDA");
 });

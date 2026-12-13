@@ -46,7 +46,7 @@ export function usePetWindow() {
   useEffect(() => applyPalette(settings), [settings]);
   const list = useGd(() => gd.list("creature"), "creature");
   const icons = useIcons(list.data?.map((r) => r.icon) ?? []);
-  return { t: translator(lang), list, icons };
+  return { t: translator(lang), lang, settings, list, icons };
 }
 
 /**

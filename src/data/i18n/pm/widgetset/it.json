@@ -85,5 +85,12 @@
   "widgetset.petUnknown": "Collezione non ancora letta",
   "widgetset.petMarketAllMax": "Tutti i pet in vendita sono a MAX",
   "widgetset.petMarket": "Pet al Mercato nero",
+  "widgetset.petMarketShowMax": "Mercato nero: anche i pet a MAX",
+  "widgetset.petMarketOnlyMissing": "Mercato nero: solo i pet non posseduti",
+  "widgetset.petMarketSort": "Mercato nero: ordine",
+  "widgetset.petMarketSort.hard": "Prima i difficili da farmare",
+  "widgetset.petMarketSort.level": "Livello, dal più basso",
+  "widgetset.petMarketSort.name": "Nome",
+  "widgetset.petMarketAllOwned": "Possiedi già tutti i pet in vendita",
   "widgetset.petMarketHint": "Quando apri il Mercato nero, sopra il gioco: i pet in vendita non ancora a MAX, prima quelli difficili da farmare"
 }

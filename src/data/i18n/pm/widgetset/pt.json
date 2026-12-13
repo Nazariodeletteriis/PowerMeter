@@ -85,5 +85,12 @@
   "widgetset.petUnknown": "Coleção ainda não lida",
   "widgetset.petMarketAllMax": "Todos os mascotes à venda estão no MAX",
   "widgetset.petMarket": "Mascotes do Mercado negro",
+  "widgetset.petMarketShowMax": "Mercado negro: também mascotes no MAX",
+  "widgetset.petMarketOnlyMissing": "Mercado negro: só mascotes que não tens",
+  "widgetset.petMarketSort": "Mercado negro: ordem",
+  "widgetset.petMarketSort.hard": "Primeiro os difíceis de farmar",
+  "widgetset.petMarketSort.level": "Nível, do mais baixo",
+  "widgetset.petMarketSort.name": "Nome",
+  "widgetset.petMarketAllOwned": "Já tens todos os mascotes à venda",
   "widgetset.petMarketHint": "Ao abrir o Mercado negro, sobre o jogo: os mascotes à venda ainda não no MAX, primeiro os difíceis de farmar"
 }

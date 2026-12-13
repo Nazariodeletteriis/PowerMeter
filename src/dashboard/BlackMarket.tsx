@@ -6,7 +6,7 @@ import { PawPrintIcon } from "@phosphor-icons/react";
 import { usePetWindow } from "./PetPopup";
 import { startMove } from "./pages/world/Minimap";
 import { GameIcon } from "./pages/world/db";
-import { ownedPets, petExpMax, petsFromGame, petStatus, type PetSet } from "./pages/characters/calc";
+import { marketPets, ownedPets, petExpMax, petsFromGame, type PetSet } from "./pages/characters/calc";
 import { CAPTURED_PETS_KEY, PETS_KEY, readPets } from "./pages/characters/shared";
 import { activeId, readCharacters } from "./characters";
 import type { Settings } from "./App";
@@ -54,10 +54,11 @@ const loadPets = () =>
 
 /**
  * The Black Market panel, window "petmarket" (powermeter.rs pet_overlay). lib.rs's tick sends "black-market" with the pets on sale (item ids)
- * when a shop tab opens, and again without the one just bought. It lists those not at MAX yet, hard to farm first.
+ * when a shop tab opens, and again without the one just bought. Which pets and in what order: the petMarket.* settings
+ * (by default those not at MAX yet, hard to farm first).
  */
 export function BlackMarket() {
-  const { t, list, icons } = usePetWindow();
+  const { t, lang, settings, list, icons } = usePetWindow();
   const creatures = list.data;
   const [items, setItems] = useState<number[]>();
   const [bought, setBought] = useState<number>(); // the item just bought: its row leaves instead of vanishing
@@ -98,27 +99,19 @@ export function BlackMarket() {
     return () => clearTimeout(id);
   }, [bought]);
 
-  // The bought item stays in its place for its exit; the rest: one row per pet, not at MAX, hard first, then lowest level.
+  // The bought item stays in its place for its exit; the rest as the settings say (impostazioni.tsx WIDGET_DEFAULTS).
+  const onlyMissing = settings["petMarket.onlyMissing"] === "true";
+  const showMax = settings["petMarket.showMax"] === "true";
+  const sort = settings["petMarket.sort"] || "hard";
   const pets = useMemo(() => {
     if (!items || owned === undefined || !points) return undefined;
-    const known = owned ?? undefined;
-    const out = new Map<string, { code: string; lvl: number; exp: number; hard: boolean; gone: boolean; unknown: boolean }>();
-    for (const id of bought === undefined ? items : [...items, bought]) {
+    const sale = (bought === undefined ? items : [...items, bought]).flatMap((id) => {
       const code = ITEM_PET[String(id)];
-      const gone = id === bought;
-      const status = code ? petStatus(code, known) : "unknown";
-      if (!code || out.has(code) || (!gone && status === "max")) continue;
-      out.set(code, {
-        code,
-        lvl: known?.[code]?.lvl ?? 0,
-        exp: known?.[code]?.exp ?? 0,
-        unknown: status === "unknown",
-        hard: spotCount(points, code) < HARD_SPOTS,
-        gone,
-      });
-    }
-    return [...out.values()].sort((a, b) => Number(b.hard) - Number(a.hard) || a.lvl - b.lvl);
-  }, [items, bought, owned, points]);
+      return code ? [{ code, gone: id === bought }] : [];
+    });
+    const name = (code: string) => creatures?.find((r) => r.id === code)?.name ?? code;
+    return marketPets(sale, owned ?? undefined, (code) => spotCount(points, code) < HARD_SPOTS, { showMax, onlyMissing, sort, name, lang });
+  }, [items, bought, owned, points, creatures, showMax, onlyMissing, sort, lang]);
   const empty = !!pets && !pets.some((p) => !p.gone);
 
   // The panel stays while the shop is open (the pointer shows), goes once the pointer is locked again; every new list
@@ -186,7 +179,7 @@ export function BlackMarket() {
             ×
           </button>
           {empty && bought === undefined ? (
-            <p className="bmEmpty">{t("widgetset.petMarketAllMax")}</p>
+            <p className="bmEmpty">{t(onlyMissing ? "widgetset.petMarketAllOwned" : "widgetset.petMarketAllMax")}</p>
           ) : (
             <ul className="bmList">
               {pets.slice(0, MAX_ROWS).map((p, i) => {
@@ -203,8 +196,8 @@ export function BlackMarket() {
                     </span>
                     <span className="bmLevel">
                       {p.lvl ? (
-                        <span className="bmCount">{`${Math.min(petExpMax(p.lvl), p.exp)}/${petExpMax(p.lvl)}`}</span>
-                      ) : p.unknown ? (
+                        <span className="bmCount">{p.status === "max" ? "MAX" : `${Math.min(petExpMax(p.lvl), p.exp)}/${petExpMax(p.lvl)}`}</span>
+                      ) : p.status === "unknown" ? (
                         <span className="bmLocked" role="img" aria-label={t("widgetset.petUnknown")} title={t("widgetset.petUnknown")}>
                           ?
                         </span>

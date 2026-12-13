@@ -212,6 +212,34 @@ export type PetStatus = "max" | "owned" | "none" | "unknown";
 export const petStatus = (code: string, owned: PetSet | undefined): PetStatus =>
   !owned ? "unknown" : !owned[code] ? "none" : owned[code].lvl === PET_MAX ? "max" : "owned";
 
+/** One row of the Black Market panel. */
+export type MarketPet = { code: string; lvl: number; exp: number; status: PetStatus; hard: boolean; gone: boolean };
+/** The Black Market panel's settings (Settings, Widget DPS tab); sort "hard" = hard to farm first, then level. */
+export type MarketOptions = { showMax: boolean; onlyMissing: boolean; sort: string; name: (code: string) => string; lang: string };
+/**
+ * The Black Market rows: one per pet on sale, in shop order (`gone` = the one just bought, kept for its exit whatever the
+ * filters). Pets at MAX only with showMax, and then last; with onlyMissing only the ones not owned (an unknown collection hides none).
+ */
+export function marketPets(sale: { code: string; gone: boolean }[], owned: PetSet | undefined, hard: (code: string) => boolean, o: MarketOptions): MarketPet[] {
+  const out = new Map<string, MarketPet>();
+  for (const { code, gone } of sale) {
+    const status = petStatus(code, owned);
+    const hidden = (status === "max" && !o.showMax) || (o.onlyMissing && (status === "max" || status === "owned"));
+    if (out.has(code) || (!gone && hidden)) continue;
+    out.set(code, { code, lvl: owned?.[code]?.lvl ?? 0, exp: owned?.[code]?.exp ?? 0, status, hard: hard(code), gone });
+  }
+  const byLevel = (a: MarketPet, b: MarketPet) => a.lvl - b.lvl;
+  const by =
+    o.sort === "name"
+      ? (a: MarketPet, b: MarketPet) => o.name(a.code).localeCompare(o.name(b.code), o.lang)
+      : o.sort === "level"
+        ? byLevel
+        : (a: MarketPet, b: MarketPet) => Number(b.hard) - Number(a.hard) || byLevel(a, b);
+  // Pets at MAX last in any order: nothing left to buy for them, they never push a missing one out of the panel.
+  const max = (x: MarketPet) => Number(x.status === "max");
+  return [...out.values()].sort((a, b) => max(a) - max(b) || by(a, b));
+}
+
 /**
  * Stats that are no stat of the character: the mount's (the Pet window lists them) and the wings' Flight Power
  * (FPMax: no class base value to add it to, so a total would only repeat the wing's figure).
