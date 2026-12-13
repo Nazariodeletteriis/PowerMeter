@@ -3158,6 +3158,17 @@ mod stagger_tests {
         assert!(!storage.is_entity_dead(11895));
     }
 
+    /// Gerardo 13-12 (5.3): the same packet, the local player 2902 killed by MOB 11895. A death to a monster is not a
+    /// PvP death: nothing reaches the PVP MOD.
+    #[test]
+    fn a_mob_killing_you_is_not_a_pvp_death() {
+        let (storage, mut sp) = processor();
+        storage.set_local_player_id(Some(2902));
+        sp.consume_stream(&hex("1f048dd61692971200f7dc01000000000000e6cd8d01000000000102"));
+        let got: Vec<(i32, Option<String>, bool)> = storage.take_pvp_kills().into_iter().map(|k| (k.victim_id, k.name, k.died)).collect();
+        assert_eq!(got, vec![], "a PvE death counted as a PvP death");
+    }
+
     /// packets_20261126_204704, 20:47:07.050: Abyss, player 12347 killed by player 9918 ("Kuiyo", the killer's name
     /// and legion follow) with skill 18060340. As 9918, or as the owner of summon 9918, that is a PvP kill, once; as
     /// anyone else it is not.
@@ -3182,6 +3193,14 @@ mod stagger_tests {
         storage.append_nickname_authoritative(12348, "Foe2");
         sp.consume_stream(&hex("2c048dbc6034941301be4d0009054b7569796f0c3230696e556e627566666564020000000000000101"));
         assert_eq!(storage.take_pvp_kills().len(), 1);
+
+        // As 12347: your death to a player (known by name, as nearby players are), named after the killer.
+        let (storage, mut sp) = processor();
+        storage.append_nickname_authoritative(9918, "Kuiyo");
+        storage.set_local_player_id(Some(12347));
+        sp.consume_stream(&hex(KILL));
+        let got: Vec<(i32, Option<String>, bool)> = storage.take_pvp_kills().into_iter().map(|k| (k.victim_id, k.name, k.died)).collect();
+        assert_eq!(got, vec![(12347, Some("Kuiyo".to_string()), true)]);
     }
 
     /// A known player's own `8D <id> 02 01 00 <hp>` record must not land in the

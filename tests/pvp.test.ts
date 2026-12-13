@@ -1,7 +1,7 @@
 // PVP MOD: kills and Abyss Points paired. Run: node --test tests/pvp.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addGain, addKills, closeSession, newSeason, PVP_V, readPvpStore, seasonTotals, totals, withRows, type PvpRow } from "../src/dashboard/pvpLog.ts";
+import { addGain, addKills, closeSession, newSeason, PVP_V, readPvpStore, seasonTotals, sessionTotals, totals, withRows, type PvpRow } from "../src/dashboard/pvpLog.ts";
 
 // packets_20261129_231712 (NanaMaIefica, Abyss), ms of the day. Her notes: 222178 at start, then assist 222275,
 // kill 223204, kill 223366, kill 223576, assist 223920, "kill" 224568 (the game's final hit there is another player's).
@@ -89,4 +89,18 @@ test("a broken or newer store is not used", () => {
   assert.equal(readPvpStore("{cut", 0), null);
   assert.equal(readPvpStore(`{"v":${PVP_V + 1},"seasonStart":0,"start":0,"rows":[],"sessions":[],"seasons":[]}`, 0), null);
   assert.equal(readPvpStore('{"v":1,"seasonStart":0,"start":0,"rows":[]}', 0), null);
+});
+
+test("rows dropped past the cap still count in the session, the season and the closed session", () => {
+  let s = readPvpStore(null, 0)!;
+  for (let i = 0; i < 501; i++) s = withRows(s, addGain(addKills(s.rows, [{ victim_id: i, name: `P${i}`, ts: i * 10_000 }]), 100, i * 10_000 + 60));
+  assert.equal(s.rows.length, 500);
+  assert.deepEqual(sessionTotals(s), { kills: 501, assists: 0, deaths: 0, ap: 50_100 });
+  assert.equal(seasonTotals(s).ap, 50_100);
+  const again = readPvpStore(JSON.stringify(s), 1)!;
+  assert.deepEqual(sessionTotals(again), sessionTotals(s));
+  const closed = closeSession(again, 2);
+  assert.equal(closed.carry, undefined);
+  assert.equal(closed.sessions.at(-1)!.kills, 501);
+  assert.equal(seasonTotals(closed).ap, 50_100);
 });

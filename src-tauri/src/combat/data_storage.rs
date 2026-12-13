@@ -935,7 +935,10 @@ impl DataStorage {
         let mut inner = self.inner.write();
         let Some(me) = inner.local_player_id else { return };
         let died = victim as i64 == me;
-        if !died && crate::entity::summon_resolver::resolve(killer, &inner.summon_storage) as i64 != me {
+        let killer_owner = crate::entity::summon_resolver::resolve(killer, &inner.summon_storage);
+        // Yours: a kill by you or your summon. Your death counts only to a player (or a player's summon), not to a mob.
+        let mine = if died { inner.known_player_ids.contains(&killer_owner) } else { killer_owner as i64 == me };
+        if !mine {
             return;
         }
         let ts = now_ms();

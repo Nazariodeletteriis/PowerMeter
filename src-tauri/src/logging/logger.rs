@@ -292,4 +292,22 @@ mod packet_log_tests {
         assert!(dir.join("settings.json").exists() && dir.join("packets_x.log").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
+
+    /// Gerardo 13-12 (5.5): the recording being written is never deleted, however old the limit says it is.
+    #[test]
+    fn the_open_recording_never_goes() {
+        let dir = std::env::temp_dir().join(format!("pm_packets_open_test_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        set_packet_log_enabled(true, &dir);
+        let listed = list_packet_logs(&dir);
+        assert_eq!(listed.len(), 1);
+        assert!(listed[0].open, "the recording being written is marked open");
+        let far = chrono::Utc::now().timestamp_millis() + 400 * 86_400_000;
+        assert_eq!(prune_packet_logs(&dir, 7, far), 0);
+        assert!(dir.join(&listed[0].name).exists());
+        set_packet_log_enabled(false, &dir);
+        // Closed, the same file is an ordinary old recording and goes.
+        assert_eq!(prune_packet_logs(&dir, 7, far), 1);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

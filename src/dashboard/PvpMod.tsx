@@ -6,7 +6,7 @@ import type { Settings } from "./App";
 import { errorText, initialLanguage, LANGUAGE_SETTING, translator } from "./i18n";
 import { applyPalette } from "./pages/system/theme";
 import { startMove, useLock } from "./pages/world/Minimap";
-import { addGain, addKills, closeSession, newSeason, readPvpStore, seasonTotals, totals, withRows, type PvpKill, type PvpRow, type PvpStore } from "./pvpLog";
+import { addGain, addKills, closeSession, newSeason, readPvpStore, seasonTotals, sessionTotals, withRows, type PvpKill, type PvpRow, type PvpStore } from "./pvpLog";
 import "./pvpMod.css";
 
 /** Second press on Reset or New season within this time does it. */
@@ -107,7 +107,7 @@ export function PvpMod() {
   const t = translator(lang);
 
   const kills = store.rows;
-  const session = totals(kills);
+  const session = sessionTotals(store);
   const season = seasonTotals(store);
   // AP saved with the session shows at once; otherwise unknown until the first total.
   const apTotal = apKnown || kills.some((k) => k.ap !== undefined) ? session.ap : undefined;

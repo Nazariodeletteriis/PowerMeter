@@ -51,7 +51,8 @@ const MAX_SESSIONS = 1000;
 
 export type PvpTotals = { kills: number; assists: number; deaths: number; ap: number };
 export type PvpSession = PvpTotals & { start: number; end: number };
-export type PvpStore = { v: number; seasonStart: number; start: number; rows: PvpRow[]; sessions: PvpSession[]; seasons: PvpSession[] };
+/** `carry`: the totals of the open session's rows dropped past MAX_ROWS, so its numbers never shrink. */
+export type PvpStore = { v: number; seasonStart: number; start: number; rows: PvpRow[]; carry?: PvpTotals; sessions: PvpSession[]; seasons: PvpSession[] };
 
 export function totals(rows: PvpRow[]): PvpTotals {
   const n = (kind: PvpRow["kind"]) => rows.filter((r) => r.kind === kind).length;
@@ -60,8 +61,11 @@ export function totals(rows: PvpRow[]): PvpTotals {
 
 const sum = (a: PvpTotals, b: PvpTotals): PvpTotals => ({ kills: a.kills + b.kills, assists: a.assists + b.assists, deaths: a.deaths + b.deaths, ap: a.ap + b.ap });
 
+/** The open session: its rows and the ones already dropped. */
+export const sessionTotals = (s: PvpStore) => (s.carry ? sum(totals(s.rows), s.carry) : totals(s.rows));
+
 /** The season so far: its closed sessions and the open one. */
-export const seasonTotals = (s: PvpStore) => s.sessions.filter((x) => x.start >= s.seasonStart).reduce(sum, totals(s.rows));
+export const seasonTotals = (s: PvpStore) => s.sessions.filter((x) => x.start >= s.seasonStart).reduce(sum, sessionTotals(s));
 
 /** The saved store (a new one when missing), or null when it cannot be read or comes from a newer app (then never overwritten). */
 export function readPvpStore(text: string | null | undefined, now: number): PvpStore | null {
@@ -72,19 +76,23 @@ export function readPvpStore(text: string | null | undefined, now: number): PvpS
     if (!ok || ![o.rows, o.sessions, o.seasons].every(Array.isArray)) return null;
     // Rows come back with keys past the saved ones, so new rows never share a key with them.
     nextKey = Math.max(nextKey, ...o.rows.map((r: PvpRow) => r.key + 1));
-    return { v: PVP_V, seasonStart: o.seasonStart, start: o.start, rows: o.rows, sessions: o.sessions, seasons: o.seasons };
+    return { v: PVP_V, seasonStart: o.seasonStart, start: o.start, rows: o.rows, carry: typeof o.carry?.kills === "number" ? o.carry : undefined, sessions: o.sessions, seasons: o.seasons };
   } catch {
     return null;
   }
 }
 
-/** The open session with new rows, the oldest dropped past MAX_ROWS. */
-export const withRows = (s: PvpStore, rows: PvpRow[]): PvpStore => ({ ...s, rows: rows.slice(0, MAX_ROWS) });
+/** The open session with new rows, the oldest dropped past MAX_ROWS (their totals kept in `carry`). */
+export function withRows(s: PvpStore, rows: PvpRow[]): PvpStore {
+  if (rows.length <= MAX_ROWS) return { ...s, rows };
+  const dropped = totals(rows.slice(MAX_ROWS));
+  return { ...s, rows: rows.slice(0, MAX_ROWS), carry: s.carry ? sum(s.carry, dropped) : dropped };
+}
 
 /** Reset: the open session is saved as closed (when anything happened) and an empty one opens. */
 export function closeSession(s: PvpStore, now: number): PvpStore {
-  const sessions = s.rows.length ? [...s.sessions, { start: s.start, end: now, ...totals(s.rows) }].slice(-MAX_SESSIONS) : s.sessions;
-  return { ...s, start: now, rows: [], sessions };
+  const sessions = s.rows.length ? [...s.sessions, { start: s.start, end: now, ...sessionTotals(s) }].slice(-MAX_SESSIONS) : s.sessions;
+  return { ...s, start: now, rows: [], carry: undefined, sessions };
 }
 
 /** New season: the open session closes and the season's totals are saved; the next one starts now. */
