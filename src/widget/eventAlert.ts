@@ -64,10 +64,18 @@ if (w.A2_VIEW === "main") {
     invoke<Record<string, string>>("get_settings").then(
       (s) => {
         settings = { ...s, ...settings };
-        tick();
-        setInterval(tick, 1000);
         const readOnline = () => serverOnline().then((o) => (online = o), () => {}); // offline: keep the last ones
-        readOnline();
+        // The first tick waits for the week's server return (5 s at most): ticking before it rang an event at its
+        // usual time and again at the moved one.
+        let started = false;
+        const start = () => {
+          if (started) return;
+          started = true;
+          tick();
+          setInterval(tick, 1000);
+        };
+        readOnline().finally(start);
+        setTimeout(start, 5000);
         setInterval(readOnline, ONLINE_RELOAD);
       },
       () => setTimeout(boot, 5000),

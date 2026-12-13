@@ -74,9 +74,11 @@ export function readPvpStore(text: string | null | undefined, now: number): PvpS
     const o = JSON.parse(text);
     const ok = typeof o?.v === "number" && o.v <= PVP_V && typeof o.seasonStart === "number" && typeof o.start === "number";
     if (!ok || ![o.rows, o.sessions, o.seasons].every(Array.isArray)) return null;
-    // Rows come back with keys past the saved ones, so new rows never share a key with them.
-    nextKey = Math.max(nextKey, ...o.rows.map((r: PvpRow) => r.key + 1));
-    return { v: PVP_V, seasonStart: o.seasonStart, start: o.start, rows: o.rows, carry: typeof o.carry?.kills === "number" ? o.carry : undefined, sessions: o.sessions, seasons: o.seasons };
+    // Rows come back with keys past the saved ones, so new rows never share a key with them; a row without a
+    // numeric key (a damaged file) is dropped, or every new key would be NaN.
+    const rows = o.rows.filter((r: PvpRow) => Number.isFinite(r?.key));
+    nextKey = Math.max(nextKey, ...rows.map((r: PvpRow) => r.key + 1));
+    return { v: PVP_V, seasonStart: o.seasonStart, start: o.start, rows, carry: typeof o.carry?.kills === "number" ? o.carry : undefined, sessions: o.sessions, seasons: o.seasons };
   } catch {
     return null;
   }

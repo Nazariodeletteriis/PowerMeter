@@ -490,7 +490,11 @@ impl DpsCalculator {
         // lists them; their job comes from the cache or their heal skills.
         let orphan_owner: HashMap<i32, i32> = orphan_merges.into_iter().collect();
         let heal_party = self.data_storage.get_party_members();
+        // Your force / battlefield side, once you are on its roster: the first packets name other groups before yours
+        // (20:47:10, your group at 20:50:19), and a force you left no longer names you.
         let force = self.data_storage.battle_team_names();
+        let me = self.data_storage.local_character_name();
+        let in_force = force.len() > 1 && me.as_deref().is_some_and(|m| force.contains(m.trim()));
         for (&actor_id, skills) in &self.data_storage.get_heal_snapshot() {
             let raw_uid = summon_resolver::resolve(actor_id, &summon_data);
             if raw_uid <= 0 { continue; }
@@ -505,7 +509,7 @@ impl DpsCalculator {
             if !known_players.contains(&uid) && !nickname_data.contains_key(&uid) { continue; }
             // A heal-only row is for your party or force (and you): a stranger who healed or buffed
             // nearby was the 6th row in a 5-man instance.
-            if (!heal_party.is_empty() || !force.is_empty()) && !heal_party.contains_key(&nickname) && !force.contains(&nickname) && !local_ids.as_ref().is_some_and(|l| l.contains(&uid)) { continue; }
+            if (!heal_party.is_empty() || in_force) && !heal_party.contains_key(&nickname) && !(in_force && force.contains(&nickname)) && !local_ids.as_ref().is_some_and(|l| l.contains(&uid)) { continue; }
             let job = self.cached_job(&nickname).or_else(|| {
                 skills.keys()
                     .find_map(|&(code, _)| JobClass::convert_from_skill(code))
@@ -520,11 +524,9 @@ impl DpsCalculator {
         // In a force (Abyss) or on a battlefield side the meter shows that force and you: the hundreds of strangers on
         // the same boss go (packets_20261126_204704: 1200 rows, the top ones strangers, the party nowhere). Shares are
         // of the force's damage.
-        // Only once you are on that roster: the first packets name other groups before yours (20:47:10, your group at
-        // 20:50:19), and a force you left no longer names you.
-        let me = self.data_storage.local_character_name();
+        // Only once you are on that roster (`in_force`).
         let mut share_total = total_damage;
-        if force.len() > 1 && me.is_some_and(|m| force.contains(m.trim())) {
+        if in_force {
             let party = self.data_storage.get_party_members();
             let keep = |uid: &i32, name: &String| {
                 force.contains(name) || party.contains_key(name) || local_ids.as_ref().is_some_and(|l| l.contains(uid))
@@ -802,6 +804,30 @@ impl DpsCalculator {
             .unwrap_or(0);
 
         let mut records = Vec::new();
+
+        // A pull the boss was wiped on, whole, under the id the periodic save already used for it.
+        for td in self.data_storage.take_wiped_attempts() {
+            let battle_time = (td.last_damage_time - td.first_damage_time).max(0);
+            if battle_time < 5_000 || td.total_damage <= 0 {
+                continue;
+            }
+            let tid = td.target_id;
+            let one = HashMap::from([(tid, td)]);
+            let td = &one[&tid];
+            let details = self.details_of(&one, tid, None);
+            records.push(self.build_record(
+                format!("auto_{}_{}", tid, td.first_damage_time),
+                self.resolve_target_name(tid),
+                tid,
+                mob_data.get(&tid).copied().unwrap_or(0),
+                "boss",
+                td.first_damage_time,
+                battle_time,
+                td.total_damage,
+                details,
+                &one,
+            ));
+        }
 
         // Boss fights: one record per target, saved 10 s after the last hit.
         let boss_target_ids: Vec<i32> = combat_data.iter()
@@ -2173,6 +2199,9 @@ mod mode_tests {
         hit_at(&s, ME, BOSS, 100, t + 9_000 + 15_000); // the death is behind us, no new one: still the same pull
         assert_eq!(mine(&mut calc, "bossTargets"), 700.0);
         s.mark_entity_dead(WOLF_A); // a mob's death is nobody's wipe
+        s.append_nickname_authoritative(MATE, "Mate");
+        hit_at(&s, MATE, BOSS, 0, t + 24_000);
+        s.mark_entity_dead(MATE); // nor a mate's: only yours is
         hit_at(&s, ME, BOSS, 100, t + 24_000 + 15_000);
         assert_eq!(mine(&mut calc, "bossTargets"), 800.0);
         std::thread::sleep(std::time::Duration::from_millis(3_100)); // a second death, 3 s past the first one
@@ -2186,6 +2215,8 @@ mod mode_tests {
         assert_eq!(d.map[&ME].deaths, 0, "the failed pull's death is not this attempt's");
         assert!(s.get_heal_snapshot().is_empty(), "the failed pull's heals start over too");
         assert!(s.get_heals_received().is_empty());
+        let recs = calc.snapshot_boss_fights_force();
+        assert!(recs.iter().any(|r| r.mode == "boss" && r.total_damage == 800), "the failed pull is saved whole");
     }
 
     #[test]

@@ -309,6 +309,8 @@ struct Inner {
     dead_entity_ids: HashSet<i32>,
     /// Players' deaths since the last flush, in order (see `mark_entity_dead`).
     deaths: Vec<Death>,
+    /// Boss pulls ended by a wipe and replaced by the next attempt, until the auto-save takes them.
+    wiped_attempts: Vec<TargetCombatData>,
     /// Your PvP kills since the last `take_pvp_kills`; kept apart from combat, which a zone change resets.
     pvp_kills: Vec<PvpKill>,
     /// The last hit a mob landed on each player: (mob, skill, damage). Becomes the death's killing blow.
@@ -367,6 +369,7 @@ impl DataStorage {
                 battle_team: HashMap::new(),
                 dead_entity_ids: HashSet::new(),
                 deaths: Vec::new(),
+                wiped_attempts: Vec::new(),
                 pvp_kills: Vec::new(),
                 last_hit_on: HashMap::new(),
                 boss_entity_ids: HashSet::new(),
@@ -754,9 +757,12 @@ impl DataStorage {
         let timestamp = pdp.timestamp();
         let packet_id = pdp.id();
 
-        // A boss that someone died on, left alone for a while and hit again, is a new attempt: its numbers, the
-        // hits it landed and the deaths of the failed pull start over (the failed pull is already in the history).
-        let deaths_now = inner.deaths.len();
+        // A boss you died on, left alone for a while and hit again, is a new attempt: its numbers, the hits it landed
+        // and the deaths of the failed pull start over; the failed pull goes to `wiped_attempts`, saved whole by the
+        // next auto-save. Only your own death: a stranger dying at a field boss, or a mate during a phase the boss
+        // can't be hit, is no wipe (if you lived through it, the 30 s idle reset still ends the fight).
+        let local = inner.local_player_id;
+        let deaths_now = inner.deaths.iter().filter(|d| local == Some(d.actor_id as i64)).count();
         let new_attempt = inner.boss_entity_ids.contains(&target_id)
             && inner.target_combat.get(&target_id).is_some_and(|t| {
                 t.last_damage_time > 0 && timestamp - t.last_damage_time >= WIPE_GAP_MS && deaths_now > t.deaths_seen
@@ -767,6 +773,9 @@ impl DataStorage {
             // Heals are kept per healer, not per target: the failed pull's go with the rest.
             inner.heal_storage.clear();
             inner.heal_received.clear();
+            if let Some(old) = inner.target_combat.remove(&target_id) {
+                inner.wiped_attempts.push(old);
+            }
         }
 
         // Get or create target combat data
@@ -937,6 +946,8 @@ impl DataStorage {
         let Some(me) = inner.local_player_id else { return };
         let died = victim as i64 == me;
         let killer_owner = crate::entity::summon_resolver::resolve(killer, &inner.summon_storage);
+        // A known mob is never a player killer, whatever the bytes where a player's name would be.
+        let killer_name = killer_name.filter(|_| !inner.mob_storage.contains_key(&killer_owner));
         let mine = if died { killer_name.is_some() || inner.known_player_ids.contains(&killer_owner) } else { killer_owner as i64 == me };
         if !mine {
             return;
@@ -1345,6 +1356,11 @@ impl DataStorage {
 
     /// Get a snapshot of all target combat aggregates.
     /// This is cheap: clones a small map of aggregates, not raw packets.
+    /// The wiped boss pulls not saved yet (`wiped_attempts`), handed over once.
+    pub fn take_wiped_attempts(&self) -> Vec<TargetCombatData> {
+        std::mem::take(&mut self.inner.write().wiped_attempts)
+    }
+
     pub fn get_combat_snapshot(&self) -> HashMap<i32, TargetCombatData> {
         self.inner.read().target_combat.clone()
     }
