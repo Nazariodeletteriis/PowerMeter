@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { errorText, initialLanguage, LANGUAGE_SETTING, translator } from "./i18n";
 import { Onboarding, TERMS_VERSION } from "./Onboarding";
 import { applyPalette } from "./pages/system/theme";
+import { ServerOnlinePrompt } from "./ServerOnlinePrompt";
 import { Shell } from "./Shell";
 import { TitleBar } from "./TitleBar";
 
@@ -67,7 +68,10 @@ export function App() {
       )}
       {settings &&
         (onboarded && settings["pm.termsAccepted"] === TERMS_VERSION ? (
-          <Shell t={t} lang={lang} settings={settings} save={save} onError={onError} reviewOnboarding={reviewOnboarding} />
+          <>
+            <Shell t={t} lang={lang} settings={settings} save={save} onError={onError} reviewOnboarding={reviewOnboarding} />
+            <ServerOnlinePrompt t={t} region={settings["pm.region"]} />
+          </>
         ) : (
           // Onboarded under older terms: only the legal step until accepted.
           <Onboarding t={t} lang={lang} settings={settings} save={save} startStep={startStep} termsOnly={onboarded} />

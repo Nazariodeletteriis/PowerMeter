@@ -7,7 +7,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { chime, LEAD_KEY, leadList, MUTED_KEY, mutedNames, POPUP_KEY, SOUND_KEY, VOLUME_KEY } from "../dashboard/chime";
-import { leadNotice, regionResets, type GameEvent } from "../dashboard/pages/organizer/schedule";
+import { leadNotice, serverOnline, timerRules, type GameEvent, type ServerOnline } from "../dashboard/pages/organizer/schedule";
 
 const RELOAD = 60 * 60e3; // the archive can bring new rules while the app runs
 const OFF_KEY = "pm.eventAlerts.off"; // Controls window: "1" = no event notice
@@ -18,12 +18,14 @@ const w = window as unknown as { A2_VIEW?: string; i18n?: I18n };
 // index.html also hosts the details/history windows: the notice is the overlay's only.
 if (w.A2_VIEW === "main") {
   let events: GameEvent[] = [];
+  let online: ServerOnline[] = []; // the servers' return after the maintenance moves the week's boss times
   let loadedAt = -RELOAD;
   const seen = new Map<number, Set<number>>(); // by lead (ms): starts already rung
   // The settings follow every page live: update_settings broadcasts setting-changed to every window.
   let settings: Record<string, string> = {};
   const leads = () => leadList(settings[LEAD_KEY]).map((n) => n * 60e3);
-  const rules = () => regionResets(events, settings["pm.region"]); // resets on the character's region clock
+  // Resets on the character's region clock, boss times moved by the week's server return.
+  const rules = () => timerRules(events, settings["pm.region"], online);
   listen<{ key: string; value: string }>("setting-changed", ({ payload }) => {
     const before = leads();
     settings = { ...settings, [payload.key]: String(payload.value) };
@@ -46,6 +48,7 @@ if (w.A2_VIEW === "main") {
       loadedAt = now;
       // Not downloaded yet or a failed read: keep what we have and retry in a minute, not in an hour.
       invoke<GameEvent[]>("gamedata_events").then((e) => (events = e), () => (loadedAt = now - RELOAD + 60e3));
+      serverOnline().then((o) => (online = o), () => {}); // offline: keep the last ones
     }
     // Every start that rings now, earliest first: one chime, a popup line each (the popup keeps them in a queue).
     // Worked out also while off or muted, so turning a notice back on does not ring for what already went by.

@@ -342,5 +342,10 @@
   "admin.u.deleteConfirm": "Excluir para sempre",
   "admin.u.deleteBody": "Isto exclui de forma permanente a conta de {name}, seus {n} logs, PCs, sessões e notas. Restam só a impressão digital do teste e a entrada no registro.",
   "admin.u.deleteExportHint": "Se precisar de uma cópia, exporte os dados antes de excluir.",
-  "admin.u.deleted": "Conta de {name} excluída."
+  "admin.u.deleted": "Conta de {name} excluída.",
+  "admin.online.title": "Servidores online de novo",
+  "admin.online.text": "A que horas os servidores {region} voltaram a ficar online após a manutenção desta semana? Cada PowerMeter ajusta por ela os horários dos chefes da semana.",
+  "admin.online.field": "Online de novo às",
+  "admin.online.hint": "Hora do seu PC. Preenchida com o horário habitual.",
+  "admin.online.save": "Salvar para todos"
 }

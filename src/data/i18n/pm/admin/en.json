@@ -342,5 +342,10 @@
   "admin.u.deleteConfirm": "Delete forever",
   "admin.u.deleteBody": "This permanently deletes the account of {name}, its {n} logs, PCs, sessions and notes. Only the trial fingerprint and the log entry remain.",
   "admin.u.deleteExportHint": "If you need a copy, export the data before deleting.",
-  "admin.u.deleted": "Account of {name} deleted."
+  "admin.u.deleted": "Account of {name} deleted.",
+  "admin.online.title": "Servers back online",
+  "admin.online.text": "When did the {region} servers come back online after this week's maintenance? Every PowerMeter moves this week's boss times by it.",
+  "admin.online.field": "Back online at",
+  "admin.online.hint": "Your PC's time. Pre-filled with the usual time.",
+  "admin.online.save": "Save for everyone"
 }

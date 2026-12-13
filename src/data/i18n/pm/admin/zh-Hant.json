@@ -342,5 +342,10 @@
   "admin.u.deleteConfirm": "永久刪除",
   "admin.u.deleteBody": "這將永久刪除 {name} 的帳號，及其 {n} 筆記錄、PC、連線和備註。僅保留試用指紋和記錄項目。",
   "admin.u.deleteExportHint": "如需副本，請在刪除前匯出資料。",
-  "admin.u.deleted": "已刪除 {name} 的帳號。"
+  "admin.u.deleted": "已刪除 {name} 的帳號。",
+  "admin.online.title": "伺服器已恢復",
+  "admin.online.text": "本週維護後，{region} 伺服器幾點恢復上線？所有 PowerMeter 都會據此調整本週的首領時間。",
+  "admin.online.field": "恢復上線時間",
+  "admin.online.hint": "你電腦的時間。已預填常規時間。",
+  "admin.online.save": "為所有人儲存"
 }

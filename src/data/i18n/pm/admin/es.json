@@ -342,5 +342,10 @@
   "admin.u.deleteConfirm": "Eliminar para siempre",
   "admin.u.deleteBody": "Esto elimina para siempre la cuenta de {name}, sus {n} logs, PC, sesiones y notas. Solo permanecen la huella de la prueba y la entrada del registro.",
   "admin.u.deleteExportHint": "Si necesitas una copia, exporta los datos antes de eliminar.",
-  "admin.u.deleted": "Cuenta de {name} eliminada."
+  "admin.u.deleted": "Cuenta de {name} eliminada.",
+  "admin.online.title": "Servidores de nuevo en línea",
+  "admin.online.text": "¿A qué hora volvieron a estar en línea los servidores {region} tras el mantenimiento de esta semana? Cada PowerMeter ajusta según eso los horarios de los jefes de la semana.",
+  "admin.online.field": "De nuevo en línea a las",
+  "admin.online.hint": "Hora de tu PC. Rellenada con la hora habitual.",
+  "admin.online.save": "Guardar para todos"
 }

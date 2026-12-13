@@ -342,5 +342,10 @@
   "admin.u.deleteConfirm": "Supprimer définitivement",
   "admin.u.deleteBody": "Cela supprime définitivement le compte de {name}, ses {n} logs, PC, sessions et notes. Seules l'empreinte de l'essai et l'entrée du journal subsistent.",
   "admin.u.deleteExportHint": "Si tu as besoin d'une copie, exporte les données avant de supprimer.",
-  "admin.u.deleted": "Compte de {name} supprimé."
+  "admin.u.deleted": "Compte de {name} supprimé.",
+  "admin.online.title": "Serveurs de nouveau en ligne",
+  "admin.online.text": "À quelle heure les serveurs {region} sont-ils revenus en ligne après la maintenance de cette semaine ? Chaque PowerMeter décale en conséquence les horaires des boss de la semaine.",
+  "admin.online.field": "De retour en ligne à",
+  "admin.online.hint": "Heure de ton PC. Préremplie avec l'heure habituelle.",
+  "admin.online.save": "Enregistrer pour tous"
 }

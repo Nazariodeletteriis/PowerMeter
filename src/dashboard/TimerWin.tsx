@@ -6,7 +6,7 @@ import type { Settings } from "./App";
 import { errorText, initialLanguage, LANGUAGE_SETTING, translator } from "./i18n";
 import { applyPalette } from "./pages/system/theme";
 import { startMove, useLock } from "./pages/world/Minimap";
-import { regionResets, upcomingWindows, type EventWindow, type GameEvent } from "./pages/organizer/schedule";
+import { timerRules, upcomingWindows, useServerOnline, type EventWindow, type GameEvent } from "./pages/organizer/schedule";
 import { clock, countdown, dayLabel, useNow } from "./pages/shugo/events";
 import "./pvpMod.css";
 
@@ -24,6 +24,7 @@ export function TimerWin() {
   const run = (action: () => Promise<unknown>) => void action().catch((e) => setError(String(e)));
   const [locked, toggleLock] = useLock("timers", run);
   const now = useNow();
+  const online = useServerOnline();
 
   useEffect(() => {
     invoke<Settings>("get_settings").then(setSettings, () => {});
@@ -64,7 +65,7 @@ export function TimerWin() {
   const groups = new Map<string, { w: EventWindow; names: Set<string> }>();
   // Rules sharing a name (Arena of Tactics morning/evening, Argo) give one row: the running or nearest one.
   const byName = new Map<string, EventWindow>();
-  for (const e of regionResets(events ?? [], settings["pm.region"])) {
+  for (const e of timerRules(events ?? [], settings["pm.region"], online)) {
     const w = upcomingWindows(e, now, 1)[0];
     const best = byName.get(e.name);
     if (w && (!best || (w.active && !best.active) || (w.active === best.active && w.start < best.start))) byName.set(e.name, w);

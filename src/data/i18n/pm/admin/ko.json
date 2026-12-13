@@ -342,5 +342,10 @@
   "admin.u.deleteConfirm": "영구 삭제",
   "admin.u.deleteBody": "{name}의 계정과 로그 {n}개, PC, 세션, 메모가 영구적으로 삭제됩니다. 무료 체험 식별값과 기록 항목만 남습니다.",
   "admin.u.deleteExportHint": "사본이 필요하면 삭제하기 전에 데이터를 내보내세요.",
-  "admin.u.deleted": "{name}의 계정이 삭제되었습니다."
+  "admin.u.deleted": "{name}의 계정이 삭제되었습니다.",
+  "admin.online.title": "서버 재오픈",
+  "admin.online.text": "이번 주 점검 후 {region} 서버는 몇 시에 다시 열렸나요? 모든 PowerMeter가 이번 주 보스 시간을 이에 맞춰 조정합니다.",
+  "admin.online.field": "재오픈 시각",
+  "admin.online.hint": "PC 시간 기준입니다. 평소 시간이 미리 입력되어 있습니다.",
+  "admin.online.save": "모두에게 저장"
 }

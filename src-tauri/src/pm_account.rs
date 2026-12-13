@@ -576,6 +576,13 @@ pub async fn pm_item_map(state: tauri::State<'_, AppState>) -> Result<Value, Str
     call(reqwest::Method::GET, &format!("{}/api/item-map", server_url(&state)), None, None).await
 }
 
+/// When the game servers came back after each recent weekly maintenance, by region (`{anchors: [{region, weekOf,
+/// onlineAt}]}`): the Timer moves that week's boss times by it (organizer/schedule.ts). No account needed.
+#[tauri::command]
+pub async fn pm_server_online(state: tauri::State<'_, AppState>) -> Result<Value, String> {
+    call(reqwest::Method::GET, &format!("{}/api/server-online", server_url(&state)), None, None).await
+}
+
 /// Your vote for which archive item a game id is.
 #[tauri::command]
 pub async fn pm_item_map_vote(state: tauri::State<'_, AppState>, game_id: String, code: String) -> Result<Value, String> {

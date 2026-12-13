@@ -342,5 +342,10 @@
   "admin.u.deleteConfirm": "永久删除",
   "admin.u.deleteBody": "这将永久删除 {name} 的账号，及其 {n} 条日志、PC、会话和备注。仅保留试用指纹和日志记录。",
   "admin.u.deleteExportHint": "如需副本，请在删除前导出数据。",
-  "admin.u.deleted": "已删除 {name} 的账号。"
+  "admin.u.deleted": "已删除 {name} 的账号。",
+  "admin.online.title": "服务器已恢复",
+  "admin.online.text": "本周维护后，{region} 服务器几点恢复上线？所有 PowerMeter 都会据此调整本周的首领时间。",
+  "admin.online.field": "恢复上线时间",
+  "admin.online.hint": "你电脑的时间。已预填常规时间。",
+  "admin.online.save": "为所有人保存"
 }

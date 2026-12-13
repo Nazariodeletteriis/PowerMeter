@@ -342,5 +342,10 @@
   "admin.u.deleteConfirm": "Endgültig löschen",
   "admin.u.deleteBody": "Dies löscht dauerhaft das Konto von {name}, seine {n} Logs, PCs, Sitzungen und Notizen. Nur der Fingerabdruck des Gratis-Tests und der Protokolleintrag bleiben erhalten.",
   "admin.u.deleteExportHint": "Wenn du eine Kopie brauchst, exportiere die Daten vor dem Löschen.",
-  "admin.u.deleted": "Konto von {name} gelöscht."
+  "admin.u.deleted": "Konto von {name} gelöscht.",
+  "admin.online.title": "Server wieder online",
+  "admin.online.text": "Wann waren die {region}-Server nach der Wartung dieser Woche wieder online? Jeder PowerMeter verschiebt die Bosszeiten dieser Woche entsprechend.",
+  "admin.online.field": "Wieder online um",
+  "admin.online.hint": "Uhrzeit deines PCs. Mit der üblichen Zeit vorausgefüllt.",
+  "admin.online.save": "Für alle speichern"
 }

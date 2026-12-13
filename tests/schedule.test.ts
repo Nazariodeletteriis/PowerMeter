@@ -1,7 +1,7 @@
 // Event timer engine. Run: node --test tests/schedule.test.ts  (Node 22.18+ strips the types)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cadenceText, eventNotice, eventStatus, instantAt, leadNotice, regionResets, startsBetween, upcomingWindows, type GameEvent } from "../src/dashboard/pages/organizer/schedule.ts";
+import { cadenceText, eventNotice, eventStatus, instantAt, leadNotice, regionResets, startsBetween, timerRules, upcomingWindows, type GameEvent } from "../src/dashboard/pages/organizer/schedule.ts";
 import { fieldBossRespawns } from "../src/dashboard/pages/organizer/fieldbosses.ts";
 import { clock } from "../src/dashboard/pages/shugo/events.ts";
 import { nextDailyReset, nextWeeklyReset } from "../src/dashboard/pages/organizer/resets.ts";
@@ -365,4 +365,41 @@ test("reset rows follow the region's reset clock, as the Home timers (4.4)", () 
   assert.equal(upcomingWindows(euD, at("2026-07-01T00:00:00Z"), 1)[0].start, at("2026-07-01T08:00:00Z"));
   assert.equal(upcomingWindows(naD, at("2026-07-01T00:00:00Z"), 1)[0].start, at("2026-07-01T13:00:00Z"));
   assert.equal(upcomingWindows(naD, at("2026-12-14T00:00:00Z"), 1)[0].start, at("2026-12-14T14:00:00Z"));
+});
+
+// 4.6: the servers' return after the Wednesday maintenance moves that week's boss windows (usual: reset 08:00 UTC + 1:30).
+const argo: GameEvent = {
+  ...rule("argo-spirit-king-morning", { kind: "daysAtTime", weekdays: [0, 1, 2, 3, 4, 5, 6], hour: 10, minute: 30 }, 30),
+  name: "Argo", timezone: "Europe/Berlin",
+};
+const kaira: GameEvent = { ...rule("watcher-kaira", { kind: "hourOfDay", hours: [1, 4, 7, 10, 13, 16, 19, 22] }, 30), timezone: "Europe/Berlin" };
+const back = (iso: string, region = "EU") => [{ region, weekOf: iso.slice(0, 10), onlineAt: at(iso) }];
+
+test("a later return moves the week's boss windows, up to the next weekly reset; other rules and weeks keep their times", () => {
+  const [a, sh] = timerRules([argo, shugo], "global-eu", back("2026-12-16T09:50:00Z"));
+  const starts = upcomingWindows(a, at("2026-12-16T08:00:00Z"), 8).map((w) => new Date(w.start).toISOString());
+  assert.deepEqual(starts, [
+    "2026-12-16T09:50:00.000Z", "2026-12-17T09:50:00.000Z", "2026-12-18T09:50:00.000Z", "2026-12-19T09:50:00.000Z",
+    "2026-12-20T09:50:00.000Z", "2026-12-21T09:50:00.000Z", "2026-12-22T09:50:00.000Z",
+    "2026-12-23T09:30:00.000Z", // next week: no return entered yet, the usual time
+  ]);
+  assert.equal(upcomingWindows(sh, at("2026-12-16T09:55:00Z"), 1)[0].start, at("2026-12-16T10:00:00Z"));
+  // Still running at 10:05: it ends at 10:20, not 10:00.
+  const w = upcomingWindows(a, at("2026-12-16T10:05:00Z"), 1)[0];
+  assert.deepEqual([w.active, w.end], [true, at("2026-12-16T10:20:00Z")]);
+});
+
+test("an earlier return moves windows earlier, notices included; other regions, typos and no entry change nothing", () => {
+  const [k] = timerRules([kaira], "global-eu", back("2026-12-16T09:00:00Z")); // 30 min early
+  assert.equal(upcomingWindows(k, at("2026-12-16T08:30:00Z"), 1)[0].start, at("2026-12-16T08:30:00Z"));
+  const seen = new Set<number>();
+  assert.deepEqual(eventNotice([k], at("2026-12-16T11:20:00Z"), 10 * 60e3, seen).due.map((d) => d.start), [at("2026-12-16T11:30:00Z")]);
+  const usual = (online: ReturnType<typeof back>) => upcomingWindows(timerRules([kaira], "global-eu", online)[0], at("2026-12-16T08:30:00Z"), 1)[0].start;
+  assert.equal(usual([]), at("2026-12-16T09:00:00Z"));
+  assert.equal(usual(back("2026-12-16T09:00:00Z", "NA")), at("2026-12-16T09:00:00Z"));
+  assert.equal(usual(back("2026-12-17T10:00:00Z")), at("2026-12-16T09:00:00Z"), "over a day after the reset");
+  assert.equal(usual(back("2026-12-16T09:30:00Z")), at("2026-12-16T09:00:00Z"), "the usual return");
+  // NA: the return counts from the NA reset (09:00 New York = 14:00 UTC), the windows keep Europe/Berlin.
+  const [na] = timerRules([kaira], "us-na", back("2026-12-16T16:00:00Z", "NA")); // usual 15:30 UTC, 30 min late
+  assert.equal(upcomingWindows(na, at("2026-12-16T15:00:00Z"), 1)[0].start, at("2026-12-16T15:30:00Z"));
 });

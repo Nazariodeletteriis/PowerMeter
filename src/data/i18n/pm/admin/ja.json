@@ -342,5 +342,10 @@
   "admin.u.deleteConfirm": "完全に削除",
   "admin.u.deleteBody": "{name}のアカウント、{n}件のログ、PC、セッション、メモを完全に削除します。トライアルのフィンガープリントとログの記録だけが残ります。",
   "admin.u.deleteExportHint": "コピーが必要な場合は、削除する前にデータをエクスポートしてください。",
-  "admin.u.deleted": "{name}のアカウントを削除しました。"
+  "admin.u.deleted": "{name}のアカウントを削除しました。",
+  "admin.online.title": "サーバー再開",
+  "admin.online.text": "今週のメンテナンス後、{region}サーバーは何時に再開しましたか？すべてのPowerMeterが今週のボス時刻をこれに合わせてずらします。",
+  "admin.online.field": "再開時刻",
+  "admin.online.hint": "PCの時刻です。通常の時刻が入力済みです。",
+  "admin.online.save": "全員に保存"
 }
