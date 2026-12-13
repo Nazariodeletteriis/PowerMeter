@@ -232,7 +232,7 @@ export default function Timer({ t, lang, settings, save, run, onError }: PagePro
                             <span className="evTlMain">
                               <span className="evTlName">{r.name}</span>
                               <small>
-                                {[r.zone, t("events.fb.killed", { time: clock(r.killedAt, lang) }), t("events.fb.every", { d: interval(r.every, lang) })].join(" · ")}
+                                {[r.zone, t(r.presumed ? "events.fb.presumed" : "events.fb.killed", { time: clock(r.killedAt, lang) }), t("events.fb.every", { d: interval(r.every, lang) })].join(" · ")}
                               </small>
                             </span>
                             <span className="evTlLeft" role="timer" data-soon={!up && r.respawnAt - now <= lead * 60e3}>

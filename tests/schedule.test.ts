@@ -321,11 +321,10 @@ test("field boss killed twice: only the newest kill counts", () => {
   assert.equal(fieldBossRespawns([kill(KORIN, now - 90 * m), kill(KORIN, now - 10 * m)], now)[0].killedAt, now - 10 * m);
 });
 
-test("field boss kills older than 24 h are dropped, wipes and unknown mobs ignored", () => {
+test("a prediction expires one interval after the respawn; wipes and unknown mobs ignored", () => {
   const now = t0;
-  const day = 24 * 3600e3;
-  assert.equal(fieldBossRespawns([kill(KORIN, now - day)], now).length, 1, "exactly 24 h is kept");
-  assert.equal(fieldBossRespawns([kill(KORIN, now - day - 1)], now).length, 0);
+  assert.equal(fieldBossRespawns([kill(KORIN, now - 120 * m)], now).length, 1, "Korin (1 h): kept until 1 h after its respawn");
+  assert.equal(fieldBossRespawns([kill(KORIN, now - 120 * m - 1)], now).length, 0);
   assert.deepEqual(fieldBossRespawns([kill(KORIN, now - 5 * m, false), kill(1, now - 5 * m)], now), []);
   // A wipe after the kill does not replace it.
   assert.equal(fieldBossRespawns([kill(KORIN, now - m, false), kill(KORIN, now - 20 * m)], now)[0].killedAt, now - 20 * m);
@@ -402,4 +401,15 @@ test("an earlier return moves windows earlier, notices included; other regions, 
   // NA: the return counts from the NA reset (09:00 New York = 14:00 UTC), the windows keep Europe/Berlin.
   const [na] = timerRules([kaira], "us-na", back("2026-12-16T16:00:00Z", "NA")); // usual 15:30 UTC, 30 min late
   assert.equal(upcomingWindows(na, at("2026-12-16T15:00:00Z"), 1)[0].start, at("2026-12-16T15:30:00Z"));
+});
+
+test("field boss without death tracking (not boss mode): a presumed kill at the fight's end; a seen death is observed", () => {
+  const now = t0;
+  const pve = { ...kill(KORIN, now - 10 * m), mode: "pve", killed: undefined };
+  const [r] = fieldBossRespawns([pve], now);
+  assert.deepEqual([r.presumed, r.killedAt, r.respawnAt], [true, now - 10 * m, now + 50 * m]);
+  assert.equal(fieldBossRespawns([kill(KORIN, now - 10 * m)], now)[0].presumed, false);
+  // The newest wins, whichever kind.
+  const [n] = fieldBossRespawns([kill(KORIN, now - 30 * m), pve], now);
+  assert.deepEqual([n.presumed, n.killedAt], [true, now - 10 * m]);
 });

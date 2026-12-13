@@ -63,19 +63,27 @@ export interface Respawn {
   zone: string;
   every: number; // minutes
   killedAt: number;
+  /** No death seen: the fight was not in boss mode (no death tracking), so its end stands for the kill. */
+  presumed: boolean;
   respawnAt: number;
 }
 
-const KEEP = 24 * 60 * 60e3; // older kills say nothing about the boss today
-
-/** The last kill of each field boss in the fight history (any order), and when it comes back; soonest first. */
+/**
+ * The last kill of each field boss in the fight history (any order), and when it comes back; soonest first.
+ * Observed: a boss fight that saw the boss die. Presumed: a fight without death tracking (not boss mode), its end.
+ * A boss fight that did not see the death (a wipe, you left) says nothing. A prediction expires one interval after
+ * the respawn: by then the boss has likely died and come back unseen.
+ */
 export function fieldBossRespawns(fights: FightSummary[], now: number): Respawn[] {
   const out = new Map<number, Respawn>();
   for (const f of fights) {
     const b = FIELD_BOSSES[f.mobCode];
     const killedAt = f.startTimeMs + f.durationMs;
-    if (!b || !f.killed || (out.get(f.mobCode)?.killedAt ?? -Infinity) >= killedAt || now - killedAt > KEEP) continue;
-    out.set(f.mobCode, { code: f.mobCode, name: f.bossName, zone: b.zone, every: b.every, killedAt, respawnAt: killedAt + b.every * 60e3 });
+    if (!b || f.killed === false || (out.get(f.mobCode)?.killedAt ?? -Infinity) >= killedAt || now - killedAt > 2 * b.every * 60e3) continue;
+    out.set(f.mobCode, {
+      code: f.mobCode, name: f.bossName, zone: b.zone, every: b.every, killedAt, presumed: f.killed !== true,
+      respawnAt: killedAt + b.every * 60e3,
+    });
   }
   return [...out.values()].sort((a, b) => a.respawnAt - b.respawnAt);
 }
