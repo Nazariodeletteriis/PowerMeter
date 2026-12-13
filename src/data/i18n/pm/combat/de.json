@@ -167,6 +167,7 @@
   "combat.healsOff": "Aus — noch niemand wurde geheilt",
   "combat.healSelf": "selbst",
   "combat.healOthers": "von anderen",
+  "combat.healsNd": "Effektiv / Overheal / Schilde: k. A.",
   "combat.aggro": "Aggro",
   "combat.aggroObserved": "Anteil erhaltener Mob-Treffer (aus Paketen)",
   "combat.aggroEstimated": "Geschätzt: Schaden ×2 für Templer/Gladiator",

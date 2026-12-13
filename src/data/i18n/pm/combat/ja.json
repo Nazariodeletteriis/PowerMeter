@@ -167,6 +167,7 @@
   "combat.healsOff": "オフ — まだ誰も回復されていません",
   "combat.healSelf": "自己",
   "combat.healOthers": "他者から",
+  "combat.healsNd": "実効 / Overheal / シールド: データなし",
   "combat.aggro": "ヘイト",
   "combat.aggroObserved": "モブから受けた攻撃の割合（パケット）",
   "combat.aggroEstimated": "推定：守護星・剣星はダメージ×2",

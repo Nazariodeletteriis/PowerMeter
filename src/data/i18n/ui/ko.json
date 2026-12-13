@@ -220,6 +220,7 @@
       "total": "총 피해량"
     },
     "berserkTip": "광폭화 타이머: 마지막 30초 동안 빨간색으로 표시됩니다",
+    "etaTip": "최근 5초 DPS 기준 처치 예상 시간",
     "phase": "페이즈 {n}",
     "detail": {
       "skill": "스킬",
@@ -327,8 +328,10 @@
     "you": "(나)",
     "total": "합계",
     "totalNow": "합계 5초",
+    "shownTip": "{total}명 중 {shown}명 표시 · %와 순위는 {total}명 전체 기준",
     "dpsNowTip": "최근 5초간 DPS",
     "dpsAvgTip": "전투 평균 DPS",
+    "healTip": "게임에서 읽은 총 치유량 · 유효 / Overheal / 보호막: 데이터 없음 (게임 데이터에서 구분되지 않음)",
     "custom": {
       "open": "옵션"
     },

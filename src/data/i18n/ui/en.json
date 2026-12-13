@@ -220,6 +220,7 @@
       "total": "Total damage"
     },
     "berserkTip": "Berserk timer: turns red in the last 30 s",
+    "etaTip": "Kill estimate at the last 5 s DPS",
     "phase": "Phase {n}",
     "detail": {
       "skill": "Skill",
@@ -327,8 +328,10 @@
     "you": "(you)",
     "total": "Total",
     "totalNow": "Total 5s",
+    "shownTip": "Showing {shown} of {total} players · % and position count all {total}",
     "dpsNowTip": "DPS over the last 5 seconds",
     "dpsAvgTip": "Average DPS over the fight",
+    "healTip": "Total healing read from the game · effective / overheal / shields: n/a (the game data does not separate them)",
     "custom": {
       "open": "Options"
     },

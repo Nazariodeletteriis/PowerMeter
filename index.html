@@ -60,7 +60,11 @@
           <span class="pmPillDot" aria-hidden="true"></span>
           <span class="pmPillDps"></span>
           <span class="pmPillReady" data-i18n="pmWidget.ready">Ready</span>
+          <!-- Boss HP left (pmWidget.js onFrame) and the ping (core.js updatePing), each with its own switch
+               in Settings > DPS widget (dpsMeter.pillHp, dpsMeter.pillPing). -->
+          <span class="pmPillHp"></span>
           <span class="pmPillTime"></span>
+          <span class="pmPillPing" hidden><svg class="pmLogo" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="0" y="11" width="3" height="4"/><rect x="4" y="8" width="3" height="7"/><rect x="8" y="5" width="3" height="10"/><rect x="12" y="1" width="3" height="14"/></svg><span class="pmPillPingMs"></span></span>
         </button>
         <!-- PowerMeter: the row over the header (design): the event notice on the left, the active character and its
              counters on the right (src/widget/charBar.ts). Hidden while both are. -->
@@ -105,9 +109,15 @@
             <!-- PowerMeter: what the engine is counting right now (BOSS / TRAIN / PVE / PVP
                  + target), whatever mode is on screen. Filled by core.js updateRecordingBadge. -->
             <span class="pmOnly recBadge" hidden><span class="recKind"></span><span class="recName"></span></span>
+            <!-- PowerMeter: the boss timers share one grid slot side by side, so neither covers the other. -->
+            <span class="pmOnly pmTimers">
             <!-- PowerMeter: berserk countdown (design 8.2). The engine does not report it
                  yet, so it stays hidden until a payload carries targetBerserkMs. -->
             <span class="pmOnly pmBerserk" hidden title="Berserk timer" data-i18n-title="pmWidget.berserkTip"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M200,75.64V40a16,16,0,0,0-16-16H72A16,16,0,0,0,56,40V76a16.07,16.07,0,0,0,6.4,12.8L114.67,128,62.4,167.2A16.07,16.07,0,0,0,56,180v36a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V180.36a16.09,16.09,0,0,0-6.35-12.77L141.27,128l52.38-39.6A16.05,16.05,0,0,0,200,75.64ZM72,40H184V75.64L178.23,80H77.33L72,76Zm56,78L98.67,96h58.4Zm56,98H72V180l48-36v24a8,8,0,0,0,16,0V144.08l48,36.28Z"/></svg> <span class="pmBerserkTime"></span></span>
+            <!-- PowerMeter: kill ETA at the group's last-5-s DPS (engine targetEtaMs). Phosphor Skull (regular):
+                 the hourglass is the berserk's, the timer the fight duration's. -->
+            <span class="pmOnly pmEta" hidden title="Kill estimate at the last 5 s DPS" data-i18n-title="pmWidget.etaTip"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M92,104a28,28,0,1,0,28,28A28,28,0,0,0,92,104Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,92,144Zm72-40a28,28,0,1,0,28,28A28,28,0,0,0,164,104Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,164,144ZM128,16C70.65,16,24,60.86,24,116c0,34.1,18.27,66,48,84.28V216a16,16,0,0,0,16,16h80a16,16,0,0,0,16-16V200.28C213.73,182,232,150.1,232,116,232,60.86,185.35,16,128,16Zm44.12,172.69a8,8,0,0,0-4.12,7V216H152V192a8,8,0,0,0-16,0v24H120V192a8,8,0,0,0-16,0v24H88V195.69a8,8,0,0,0-4.12-7C56.81,173.69,40,145.84,40,116c0-46.32,39.48-84,88-84s88,37.68,88,84C216,145.83,199.19,173.69,172.12,188.69Z"/></svg> <span class="pmEtaTime"></span></span>
+            </span>
           </div>
 
           <div class="headerBtns">
@@ -185,7 +195,7 @@
             <div class="detailsHeaderControls">
               <div class="detailsModeToggle" role="group" aria-label="Damage or healing">
                 <button class="detailsModeBtn isActive" type="button" data-mode="dmg" data-i18n="details.mode.dmg">DMG</button>
-                <button class="detailsModeBtn" type="button" data-mode="heal" data-i18n="details.mode.heal">HEAL</button>
+                <button class="detailsModeBtn" type="button" data-mode="heal" data-i18n="details.mode.heal" title="Total healing read from the game · effective / overheal / shields: n/a (the game data does not separate them)" data-i18n-title="pmWidget.healTip">HEAL</button>
               </div>
               <div class="detailsScreenshotWrapper">
                 <button class="detailsScreenshotBtn" type="button" aria-label="Save screenshot to clipboard">
@@ -637,6 +647,8 @@
           </div>
           <!-- PowerMeter: the party's total DPS, Compact footer (pmWidget.js renderTotal). -->
           <span class="pmOnly pmTotal" hidden><span class="pmTotalLabel" data-i18n="pmWidget.total">Total</span><span class="pmTotalDps"></span></span>
+          <!-- PowerMeter: players on screen / in the fight when the row limit leaves some out (pmWidget.js renderShown). -->
+          <span class="pmOnly pmShown" hidden></span>
           <div class="footerBtns">
             <!-- What the meter shows. A native select: keyboard, screen readers and an
                  OS list that may overflow the small overlay window come for free.

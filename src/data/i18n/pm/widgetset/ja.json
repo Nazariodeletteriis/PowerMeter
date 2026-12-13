@@ -27,6 +27,8 @@
   "widgetset.pinMeToTop": "常に自分を一番上に表示",
   "widgetset.autoHideMeter": "メーターを自動的に隠す",
   "widgetset.showPing": "pingを表示",
+  "widgetset.pillHp": "ピルにボスHPを表示",
+  "widgetset.pillPing": "ピルにpingを表示",
   "widgetset.showTotalDps": "合計DPS/ダメージを表示",
   "widgetset.dpsNow": "直近5秒のDPS",
   "widgetset.dpsNowHint": "オフ：戦闘全体の平均DPS（ゲーム内メーターと同じ）。オン：直近5秒間のダメージ。攻撃をやめると0に戻ります。バーと並び順は平均のままです。",

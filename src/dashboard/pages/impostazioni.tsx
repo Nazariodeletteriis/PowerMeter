@@ -75,6 +75,8 @@ const WIDGET_DEFAULTS: Record<string, string> = {
   "dpsMeter.pinMeToTop": "false",
   "dpsMeter.autoHideMeter": "false",
   "dpsMeter.showPing": "true",
+  "dpsMeter.pillHp": "true", // the pill: boss HP left
+  "dpsMeter.pillPing": "true", // the pill: the ping (with "Show ping" on)
   "dpsMeter.showTotalDps": "true",
   "dpsMeter.dpsNow": "false", // the DPS figure: the fight's average; "true" = the last 5 s
   "dpsMeter.roundDps": "false",
@@ -532,6 +534,8 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
         {widgetSwitch("dpsMeter.pinMeToTop", t("widgetset.pinMeToTop"))}
         {widgetSwitch("dpsMeter.autoHideMeter", t("widgetset.autoHideMeter"))}
         {widgetSwitch("dpsMeter.showPing", t("widgetset.showPing"))}
+        {widgetSwitch("dpsMeter.pillHp", t("widgetset.pillHp"))}
+        {widgetSwitch("dpsMeter.pillPing", t("widgetset.pillPing"))}
         {widgetSwitch("dpsMeter.showTotalDps", t("widgetset.showTotalDps"))}
         {widgetSwitch("dpsMeter.dpsNow", t("widgetset.dpsNow"), t("widgetset.dpsNowHint"))}
         {widgetSwitch("dpsMeter.roundDps", t("widgetset.roundDps"))}

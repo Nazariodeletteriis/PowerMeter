@@ -167,6 +167,7 @@
   "combat.healsOff": "Inactif — personne n'a encore été soigné",
   "combat.healSelf": "soi",
   "combat.healOthers": "des autres",
+  "combat.healsNd": "Effectifs / overheal / boucliers : n.d.",
   "combat.aggro": "Aggro",
   "combat.aggroObserved": "Part des coups de monstres reçus (paquets)",
   "combat.aggroEstimated": "Estimée : dégâts ×2 pour Templier/Gladiateur",

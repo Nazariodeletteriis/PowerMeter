@@ -27,6 +27,8 @@
   "widgetset.pinMeToTop": "Always show me at the top",
   "widgetset.autoHideMeter": "Auto-hide meter",
   "widgetset.showPing": "Show ping",
+  "widgetset.pillHp": "Boss HP in the pill",
+  "widgetset.pillPing": "Ping in the pill",
   "widgetset.showTotalDps": "Show total DPS/DMG",
   "widgetset.dpsNow": "DPS of the last 5 s",
   "widgetset.dpsNowHint": "Off: the fight's average DPS, as the game's meter. On: damage of the last 5 seconds, back to 0 when you stop. Bars and order stay on the average.",

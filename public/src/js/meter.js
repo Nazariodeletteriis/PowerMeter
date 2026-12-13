@@ -11,6 +11,7 @@ const createMeterUI = ({
   getPlayerLimit,
   getOnlyUser,
   getCompact,
+  onRowsShown, // (shown, total) after each render: the list may hold fewer players than the % count
 }) => {
   const MAX_CACHE = 32;
   const cjkRegex = /[\u3400-\u9FFF\uF900-\uFAFF]/;
@@ -464,9 +465,10 @@ const createMeterUI = ({
     // Only my DPS: your row alone, measured against everyone. Until the meter
     // knows which row is yours it cannot pick one, so it shows them all.
     const onlyUser = typeof getOnlyUser === "function" && getOnlyUser() && arr.some((row) => row.isUser);
-    if (onlyUser) renderRows(arr.filter((row) => row.isUser), rankById, arr);
     // Shares against everyone, not the visible rows: the 3/5/8 rows setting must not change a player's %.
-    else renderRows(getDisplayRows(arr), rankById, arr);
+    const shown = onlyUser ? arr.filter((row) => row.isUser) : getDisplayRows(arr);
+    renderRows(shown, rankById, arr);
+    onRowsShown?.(shown.length, arr.length);
   };
 
   const updateFromRows = (rows) => {

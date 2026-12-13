@@ -43,6 +43,8 @@ class DpsApp {
       showPing: "dpsMeter.showPing",
       showTotalDps: "dpsMeter.showTotalDps",
       dpsNow: "dpsMeter.dpsNow",
+      pillHp: "dpsMeter.pillHp",
+      pillPing: "dpsMeter.pillPing",
       roundDps: "dpsMeter.roundDps",
       playerLimit: "dpsMeter.playerLimit",
       theme: "dpsMeter.theme",
@@ -247,6 +249,7 @@ class DpsApp {
       getPlayerLimit: () => this.pmWidget?.rowLimit?.() || this.playerLimit,
       getOnlyUser: () => this.onlyShowUser,
       getCompact: () => this.slimMode && !!this.pmWidget?.isActive(),
+      onRowsShown: (shown, total) => this.pmWidget?.setRowsShown?.(shown, total),
       onHoverUserRow: (row, event) => {
         if (this.shouldSuppressRowInteractions()) return;
         this.openHoverDetailsRow(row, event);
@@ -353,6 +356,10 @@ class DpsApp {
     this.pingEl = document.querySelector(".pingDisplay");
     this.signalEl = document.querySelector(".pmSignal");
     this.showPing = this.safeGetSetting(this.storageKeys.showPing) !== "false";
+    // The pill's boss HP and ping (index.html .pmPill), both on unless set "false"; the ping also needs showPing.
+    this.pillPingEl = document.querySelector(".pmPillPing");
+    this.pillPing = this.safeGetSetting(this.storageKeys.pillPing) !== "false";
+    document.querySelector(".meter")?.classList.toggle("pmPillHpOff", this.safeGetSetting(this.storageKeys.pillHp) === "false");
     // Ping is pushed immediately from PingTracker via window._dpsApp.updatePing().
     // A slow fallback poll handles edge cases (e.g. push not wired yet on startup).
     this._pingTimer = setInterval(() => this.updatePing(), 30000);
@@ -929,6 +936,7 @@ class DpsApp {
       targetBerserkMs,
       targetPhase,
       targetStagger,
+      targetEtaMs,
       recordingKind,
       recordingName,
     } = this.buildRowsFromPayload(raw);
@@ -1120,6 +1128,7 @@ class DpsApp {
       targetBerserkMs,
       targetPhase,
       targetStagger,
+      targetEtaMs,
     });
   }
 
@@ -1164,6 +1173,10 @@ class DpsApp {
       targetPhase: payload?.targetPhase ?? null,
       // Stagger gauge { cur, max, broken } of the current target, null when it has none.
       targetStagger: payload?.targetStagger ?? null,
+      // Kill ETA (ms) at the group's last-5-s DPS, -1 = no estimate. != null first: Number(null) is 0,
+      // which would read "~0:00" on old payloads and history.
+      targetEtaMs:
+        payload?.targetEtaMs != null && Number.isFinite(Number(payload.targetEtaMs)) ? Number(payload.targetEtaMs) : -1,
       recordingKind: typeof payload?.recordingKind === "string" ? payload.recordingKind : "",
       recordingName: typeof payload?.recordingName === "string" ? payload.recordingName : "",
     };
@@ -2976,6 +2989,11 @@ class DpsApp {
       case keys.showPing:
         this.showPing = on;
         return this.updatePing();
+      case keys.pillPing:
+        this.pillPing = on;
+        return this.updatePing();
+      case keys.pillHp:
+        return document.querySelector(".meter")?.classList.toggle("pmPillHpOff", !on);
       case keys.bossNameSize:
         return this.applyBossNameSize(value);
       case keys.windowOpacity:
@@ -3144,11 +3162,18 @@ class DpsApp {
   updatePing(pushedMs) {
     const ms = typeof pushedMs === "number" ? pushedMs : window.javaBridge?.getPingMs?.();
     const known = this.showPing && typeof ms === "number" && ms >= 0;
+    const level = known ? (ms < 100 ? "good" : ms < 200 ? "warn" : "bad") : "";
     // PowerMeter: the signal at the head of the bar (index.html .pmSignal).
     if (this.signalEl) {
-      this.signalEl.dataset.level = known ? (ms < 100 ? "good" : ms < 200 ? "warn" : "bad") : "";
+      this.signalEl.dataset.level = level;
       this.signalEl.setAttribute("aria-label", known ? `Ping ${ms} ms` : "Ping");
       this.signalEl.querySelector(".pmSignalMs").textContent = known ? String(ms) : ""; // the bars say it's the ping; the label says ms
+    }
+    // The pill's copy of the signal: gone, not grey, while the ping is unknown or switched off.
+    if (this.pillPingEl) {
+      this.pillPingEl.hidden = !(known && this.pillPing);
+      this.pillPingEl.dataset.level = level;
+      this.pillPingEl.querySelector(".pmPillPingMs").textContent = known ? String(ms) : "";
     }
     if (!this.pingEl) return;
     if (!known) {

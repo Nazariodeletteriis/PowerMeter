@@ -167,6 +167,7 @@
   "combat.healsOff": "关闭 — 尚无人受到治疗",
   "combat.healSelf": "自身",
   "combat.healOthers": "来自他人",
+  "combat.healsNd": "有效 / 过量治疗 / 护盾：无数据",
   "combat.aggro": "仇恨",
   "combat.aggroObserved": "承受怪物攻击占比（来自封包）",
   "combat.aggroEstimated": "估算：守护星/剑星伤害×2",

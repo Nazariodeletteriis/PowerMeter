@@ -53,7 +53,7 @@ const createPmWidget = (app) => {
   // the footer in both layouts.
   const moves = [
     [document.querySelector(".battleTime"), $(".pmBarTitle"), "before"],
-    [document.querySelector(".targetModeBtn"), $(".pmBerserk"), "after"],
+    [document.querySelector(".targetModeBtn"), $(".pmTimers"), "after"],
     [$(".bossHpBar"), $(".bossNames"), "append"],
     [$(".pmDuration"), $(".bossNames"), "append", true],
   ]
@@ -188,6 +188,8 @@ const createPmWidget = (app) => {
 
   // --- player breakdown (8.3)
   const detailEl = $(".pmDetail");
+  // The decoder reads one amount per heal tick: effective / overheal / shields are not observable, so "n/a", not guessed.
+  const healTip = () => t("pmWidget.healTip", "Total healing read from the game · effective / overheal / shields: n/a (the game data does not separate them)");
   // root: the player breakdown, or the Trainer's own copy of the badges and skills (heal: false there).
   const renderDetail = (row, d, root = detailEl, healTab = mode === "heal") => {
     const $in = (sel) => root.querySelector(sel);
@@ -200,6 +202,7 @@ const createPmWidget = (app) => {
       $(".pmDetailUnit").textContent = heal ? "HPS" : "DPS";
     }
     $in(".pmDetailColL").textContent = heal ? t("pmWidget.detail.heal", "Healing") : t("pmWidget.detail.damage", "Damage");
+    $in(".pmDetailColL").title = heal ? healTip() : "";
     $in(".pmBadges").innerHTML = [
       ["CRIT", d.totalCritPct],
       ["BACK", d.totalBackPct],
@@ -645,6 +648,23 @@ const createPmWidget = (app) => {
     const sum = rows.reduce((acc, r) => acc + (Number(TOTAL_OF[mode](r)) || 0), 0);
     setText(".pmTotalDps", `${app.meterUI.formatShort(sum)}${mode === "aggro" ? "" : "/s"}`);
   };
+  // Footer, both layouts: "5/8" when the row limit (or Only my DPS) leaves players out, as the % and rank
+  // count the whole group (meter.js onRowsShown). The sentence in its tooltip.
+  let rowsShown = { shown: 0, total: 0 };
+  const renderShown = () => {
+    const el = $(".pmShown");
+    if (!el) return;
+    const { shown, total } = rowsShown;
+    el.hidden = shown >= total;
+    if (el.hidden) return;
+    setText(".pmShown", `${shown}/${total}`);
+    const tip = tf("pmWidget.shownTip", { shown, total }, `Showing ${shown} of ${total} players · % and position count all ${total}`);
+    if (el.title !== tip) el.title = tip;
+  };
+  const setRowsShown = (shown, total) => {
+    rowsShown = { shown, total };
+    renderShown();
+  };
   const render = () => {
     meter.querySelectorAll(".pmTab").forEach((tab) => {
       const on = tab.dataset.pmMode === mode;
@@ -653,7 +673,8 @@ const createPmWidget = (app) => {
     });
     // DPS heads say which figure the rows show: the fight's average or the last 5 s; the full words in the tooltip.
     const dpsHead = isDpsNow() ? t("pmWidget.cols.dpsNow", "DPS 5s") : "DPS";
-    const dpsTip = mode !== "dps" ? "" : isDpsNow() ? t("pmWidget.dpsNowTip", "DPS over the last 5 seconds") : t("pmWidget.dpsAvgTip", "Average DPS over the fight");
+    const dpsTip =
+      mode === "heal" ? healTip() : mode !== "dps" ? "" : isDpsNow() ? t("pmWidget.dpsNowTip", "DPS over the last 5 seconds") : t("pmWidget.dpsAvgTip", "Average DPS over the fight");
     setText(".pmColStat", mode === "heal" ? "HPS" : mode === "aggro" ? t("pmWidget.cols.hits", "Hits") : dpsHead);
     setText(".pmColRate", mode === "heal" ? "HPS" : dpsHead); // Compact's per-second column (hidden on Aggro); was a bare "/s"
     for (const sel of [".pmColStat", ".pmColRate", ".pmTotal"]) $(sel)?.setAttribute("title", dpsTip);
@@ -682,6 +703,7 @@ const createPmWidget = (app) => {
     setText(".pmModeTitle", app.getDefaultTargetLabel?.(frame?.targetMode || app.targetSelection) || "");
     if (avgOn) renderAvg();
     renderTotal();
+    renderShown(); // the tooltip's words follow a language change
   };
 
   const setView = (next) => {
@@ -763,12 +785,24 @@ const createPmWidget = (app) => {
     // HP as the design writes it ("5.076.235 HP - 61,8%"), same remaining-HP rule as core.js updateBossHpBar.
     const maxHp = Number(next.targetMaxHp) || 0;
     meter.classList.toggle("hasPmHp", maxHp > 0);
+    const live = Number(next.targetCurrentHp);
+    const left = live >= 0 ? Math.min(maxHp, live) : Math.max(0, maxHp - (Number(next.targetTotalDamage) || 0));
     if (maxHp > 0) {
-      const live = Number(next.targetCurrentHp);
-      const left = live >= 0 ? Math.min(maxHp, live) : Math.max(0, maxHp - (Number(next.targetTotalDamage) || 0));
       setText(".pmHpText", `${num(left)} HP - ${oneDec((left / maxHp) * 100)}%`);
       setText(".pmHpPct", pct((left / maxHp) * 100));
+      // Pill: whole percent, rounded up so a boss still alive never reads 0%; its bar is the underline.
+      const pillHp = Math.ceil((left * 100) / maxHp); // times 100 first: 7/100 stays 7, not 8
+      setText(".pmPillHp", `${pillHp}%`);
+      $(".pmPillHp")?.style.setProperty("--pm-pill-hp", `${pillHp}%`);
       $(".bossHpBar")?.classList.toggle("isPmKilled", left <= 0);
+    }
+    // Kill ETA at the group's last-5-s DPS (core.js: -1 = no estimate); not on a dead boss or without boss HP,
+    // nor past an hour (a trickle of damage: no real estimate, and it would widen the compact row).
+    const eta = $(".pmEta");
+    const etaMs = Number(next.targetEtaMs);
+    if (eta) {
+      eta.hidden = !(maxHp > 0 && left > 0 && etaMs > 0 && etaMs <= 3_600_000);
+      if (!eta.hidden) setText(".pmEtaTime", `~${clock(Math.ceil(etaMs / 1000))}`);
     }
     const berserk = $(".pmBerserk");
     const berserkMs = Number(next.targetBerserkMs);
@@ -886,5 +920,5 @@ const createPmWidget = (app) => {
   syncTheme();
   render();
 
-  return { isActive, syncTheme, tick, onFrame, openDetail, getStat: () => mode, rowLimit, render, renderTotal };
+  return { isActive, syncTheme, tick, onFrame, openDetail, getStat: () => mode, rowLimit, render, renderTotal, setRowsShown };
 };

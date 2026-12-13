@@ -167,6 +167,7 @@
   "combat.healsOff": "Desactivado — nadie ha recibido curación aún",
   "combat.healSelf": "propia",
   "combat.healOthers": "de otros",
+  "combat.healsNd": "Efectiva / overheal / escudos: n/d",
   "combat.aggro": "Aggro",
   "combat.aggroObserved": "Parte de golpes de mobs recibidos (de paquetes)",
   "combat.aggroEstimated": "Estimada: daño ×2 para Templario/Gladiador",

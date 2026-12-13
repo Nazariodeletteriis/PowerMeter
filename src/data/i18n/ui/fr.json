@@ -220,6 +220,7 @@
       "total": "Dégâts totaux"
     },
     "berserkTip": "Minuteur de rage : devient rouge dans les 30 dernières s",
+    "etaTip": "Estimation du kill au DPS des 5 dernières s",
     "phase": "Phase {n}",
     "detail": {
       "skill": "Compétence",
@@ -327,8 +328,10 @@
     "you": "(vous)",
     "total": "Total",
     "totalNow": "Total 5s",
+    "shownTip": "{shown} joueurs affichés sur {total} · % et position calculés sur les {total}",
     "dpsNowTip": "DPS des 5 dernières secondes",
     "dpsAvgTip": "DPS moyen du combat",
+    "healTip": "Soins totaux lus depuis le jeu · effectifs / overheal / boucliers : n.d. (les données du jeu ne les distinguent pas)",
     "custom": {
       "open": "Options"
     },

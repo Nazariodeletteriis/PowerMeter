@@ -546,7 +546,10 @@ function FightView({ t, lang, run, go, onError, name, rec, attempts, att, dungeo
 
       {(tab === "taken" || tab === "heal") && (
         <>
-          <div style={{ fontSize: 12, color: "var(--pm-t3)", marginBottom: 8 }}>{t(`combat.caption.${tab}`)}</div>
+          <div style={{ fontSize: 12, color: "var(--pm-t3)", marginBottom: 8 }}>
+            {t(`combat.caption.${tab}`)}
+            {tab === "heal" && ` · ${t("combat.healsNd")}`}
+          </div>
           {!list(tab).length && noData}
           {list(tab).map(({ id, a, b, v }, _, rows) => (
             <div

@@ -27,6 +27,8 @@
   "widgetset.pinMeToTop": "Всегда показывать меня сверху",
   "widgetset.autoHideMeter": "Автоматически скрывать счётчик",
   "widgetset.showPing": "Показывать пинг",
+  "widgetset.pillHp": "HP босса в плашке",
+  "widgetset.pillPing": "Пинг в плашке",
   "widgetset.showTotalDps": "Показывать общий DPS/урон",
   "widgetset.dpsNow": "DPS за последние 5 с",
   "widgetset.dpsNowHint": "Выкл.: средний DPS за бой, как во встроенном счётчике игры. Вкл.: урон за последние 5 секунд, падает до 0, когда вы останавливаетесь. Полосы и порядок остаются по среднему.",

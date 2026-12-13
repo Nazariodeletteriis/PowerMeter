@@ -220,6 +220,7 @@
       "total": "Danno totale"
     },
     "berserkTip": "Timer berserk: diventa rosso negli ultimi 30 s",
+    "etaTip": "Stima kill al DPS degli ultimi 5 s",
     "phase": "Fase {n}",
     "detail": {
       "skill": "Skill",
@@ -327,8 +328,10 @@
     "you": "(tu)",
     "total": "Totale",
     "totalNow": "Totale 5s",
+    "shownTip": "Mostrati {shown} giocatori su {total} · % e posizione calcolati su tutti ({total})",
     "dpsNowTip": "DPS degli ultimi 5 secondi",
     "dpsAvgTip": "DPS medio dello scontro",
+    "healTip": "Cura totale letta dal gioco · effettiva / overheal / scudi: n.d. (il gioco non li distingue nei dati)",
     "custom": {
       "open": "Opzioni"
     },

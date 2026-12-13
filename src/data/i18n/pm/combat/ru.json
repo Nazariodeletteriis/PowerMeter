@@ -167,6 +167,7 @@
   "combat.healsOff": "Выкл. — никого ещё не лечили",
   "combat.healSelf": "свои",
   "combat.healOthers": "от других",
+  "combat.healsNd": "Эффективное / overheal / щиты: н/д",
   "combat.aggro": "Агро",
   "combat.aggroObserved": "Доля полученных ударов мобов (из пакетов)",
   "combat.aggroEstimated": "Оценка: урон ×2 для Стража/Гладиатора",

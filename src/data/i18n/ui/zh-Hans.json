@@ -220,6 +220,7 @@
       "total": "总伤害"
     },
     "berserkTip": "狂暴计时器：最后 30 秒变为红色",
+    "etaTip": "按最近 5 秒 DPS 估算的击杀时间",
     "phase": "阶段 {n}",
     "detail": {
       "skill": "技能",
@@ -327,8 +328,10 @@
     "you": "(你)",
     "total": "总计",
     "totalNow": "总计 5秒",
+    "shownTip": "显示 {total} 名玩家中的 {shown} 名 · % 和排名按全部 {total} 名计算",
     "dpsNowTip": "最近5秒的DPS",
     "dpsAvgTip": "整场战斗的平均DPS",
+    "healTip": "从游戏读取的治疗总量 · 有效 / 过量治疗 / 护盾：无数据（游戏数据不区分）",
     "custom": {
       "open": "选项"
     },

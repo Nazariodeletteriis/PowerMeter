@@ -231,17 +231,17 @@
     border-right: 1px solid var(--pm-ui-line);
     color: var(--pm-ui-icon);
   }
-  .pmSignal[data-level="good"] { color: #46c46e; }
-  .pmSignal[data-level="warn"] { color: #e8b03a; }
-  .pmSignal[data-level="bad"] { color: #ff4d4d; }
+  :is(.pmSignal, .pmPillPing)[data-level="good"] { color: #46c46e; }
+  :is(.pmSignal, .pmPillPing)[data-level="warn"] { color: #e8b03a; }
+  :is(.pmSignal, .pmPillPing)[data-level="bad"] { color: #ff4d4d; }
   .pmLogo {
     display: block;
     width: 14px;
     height: 14px;
   }
   .pmLogo rect { fill: currentColor; }
-  .pmSignal[data-level="warn"] rect:nth-child(n + 3),
-  .pmSignal[data-level="bad"] rect:nth-child(n + 2) { opacity: 0.25; }
+  :is(.pmSignal, .pmPillPing)[data-level="warn"] rect:nth-child(n + 3),
+  :is(.pmSignal, .pmPillPing)[data-level="bad"] rect:nth-child(n + 2) { opacity: 0.25; }
   .pmSignalMs {
     font: 600 10px/1 var(--pm-mono);
     font-variant-numeric: tabular-nums;
@@ -492,9 +492,15 @@
   .pmAvgTitle { display: none; }
   .meter.hasPmHp :is(.pmModeTitle, .recBadge) { display: none; }
   .meter:not(.hasPmHp) .header .bossNames .bossName { display: none; }
-  /* Berserk countdown (hidden until the engine reports it), red for the last 30 s. */
-  .pmBerserk {
+  /* Boss timers, side by side in one slot: the berserk countdown (hidden until the engine reports it,
+     red for the last 30 s) and the kill ETA (hidden without an estimate), same badge. */
+  .pmTimers {
     grid-area: 1 / 5 / 3 / 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 11px; /* the boss row's column gap */
+  }
+  :is(.pmBerserk, .pmEta) {
     display: inline-flex;
     align-items: center;
     gap: 0.3em;
@@ -502,9 +508,12 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
-  .pmBerserk svg { width: 13px; height: 13px; }
+  :is(.pmBerserk, .pmEta) svg { width: 13px; height: 13px; }
   .pmBerserk.isUrgent { color: #ff4d4d; }
-  .pmBerserk[hidden] { display: none; }
+  :is(.pmBerserk, .pmEta)[hidden] { display: none; }
+  /* With a boss on the meter a hidden ETA keeps its room (last text), so the HP bar does not resize
+     each time the estimate drops out (nobody hitting for 5 s, a regen tick). */
+  .meter.hasPmHp .pmEta[hidden] { display: inline-flex; visibility: hidden; }
   /* What the engine is counting now (kind chip + target), under the title when
      no boss is on the meter (core.js updateRecordingBadge). */
   .recBadge {
@@ -1350,6 +1359,16 @@
   .meterTotalBar[style] { display: none !important; }
   .pmSample,
   .pmTotal { display: none; } /* the total: Compact only, see .meter.slim .pmTotal */
+  /* Players on screen / in the fight ("5/8") when the row limit leaves some out (pmWidget.js renderShown),
+     muted as the total's label; Reset stays first, the count beside it. Not over an empty list or the averages. */
+  .pmShown {
+    flex: none;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--pm-ui-muted);
+  }
+  .meter:not(.slim) .pmLiveResetBtn { order: -1; }
+  .meter:is(.isPmAvg, :not(:has(.list.hasRows))) .pmShown { display: none; }
   /* Live: blinks while the meter runs; amber / red when the ping is high. */
   .pmLiveDot {
     display: block;
@@ -1495,7 +1514,9 @@
   @media (hover: hover) and (pointer: fine) {
     .meter.slim .targetModeBtn:hover { background: transparent; color: var(--pm-c-text); }
   }
-  .meter.slim .pmBerserk { grid-area: 2 / 3; margin-top: 8px; font-size: 11px; }
+  .meter.slim .pmTimers { grid-area: 2 / 3; gap: 8px; }
+  /* The margin on the badges, not the slot: an empty slot adds no height. */
+  .meter.slim :is(.pmBerserk, .pmEta) { margin-top: 8px; font-size: 11px; }
   .meter.slim .battleTime {
     grid-area: 1 / 4;
     min-width: 0;
@@ -1746,12 +1767,13 @@
     display: flex;
     align-items: baseline;
     gap: 6px;
-    margin-right: auto;
     font-size: 11px;
     color: var(--pm-c-muted);
     white-space: nowrap;
   }
   .meter.slim .pmTotal[hidden] { display: none; }
+  .meter.slim .pmShown { color: var(--pm-c-muted); }
+  .meter.slim .pmTotal:not([hidden]) + .pmShown { margin-left: 4px; }
   .meter.slim .pmTotalDps { font-size: 13px; font-weight: 700; color: var(--pm-c-text); }
   .meter.slim .footerBtns :is(.pmLiveResetBtn, .onlyMeBtn, .pmTrainerBtn, .pmCustomBtn) {
     display: grid;
@@ -1769,6 +1791,9 @@
   }
   .meter.slim .footerBtns :is(.pmLiveResetBtn, .onlyMeBtn, .pmTrainerBtn) svg { width: 13px; height: 13px; }
   .meter.slim .pmLiveResetBtn span { display: none; } /* icon only; named by aria-label */
+  /* The buttons' left margin, not the total's right one: the total and the count stay together on the left,
+     either of them hidden or both. */
+  .meter.slim .footerBtns .pmLiveResetBtn { margin-left: auto; }
   .meter.slim .footerBtns .onlyMeBtn.isActive { border-color: var(--pm-accent); color: #ffffff; }
   .meter.slim:not(:hover, :has(:focus-visible)) .footerBtns :is(.pmLiveResetBtn, .onlyMeBtn, .pmTrainerBtn) { opacity: 0; pointer-events: none; }
   .meter.slim .footerBtns :is(.pmLiveResetBtn, .onlyMeBtn, .pmTrainerBtn, .pmCustomBtn):active { transform: scale(0.97); }
@@ -2461,9 +2486,10 @@
     .pmTrainerN { animation-name: pmTrainerFade; }
   }
 
-  /* --- 8.1 pill: 160x32, your DPS and the timer; click to expand --- */
+  /* --- 8.1 pill: 160x32, your DPS and the timer; click to expand. Boss HP and the ping widen it by
+     a fixed step each (never with the digits: the window follows the meter's width, tauriBridge.js). --- */
   .meter.isPmPill {
-    width: 160px !important; /* the meter keeps its own size inline for the way back */
+    width: calc(160px + var(--pm-pill-hp-w, 0px) + var(--pm-pill-ping-w, 0px)) !important; /* the meter keeps its own size inline for the way back */
     height: 32px !important;
     min-height: 0 !important;
     padding: 0;
@@ -2493,21 +2519,61 @@
     border-radius: 50%;
     background: var(--pm-red);
   }
+  /* DPS (or Ready) on the left, everything after it on the right. */
   .pmPillDps {
+    margin-right: auto;
     font-family: var(--pm-mono);
     font-size: 13px;
     font-weight: 600;
   }
   .pmPillTime {
-    margin-left: auto;
     font-family: var(--pm-mono);
     font-size: 11px;
     color: var(--pm-t2);
   }
   .pmPillReady {
+    margin-right: auto;
     font-size: 11px;
     color: var(--pm-t2);
   }
+  /* Boss HP left, with a 2px bar under the figure (no width of its own); only with boss HP (.hasPmHp). */
+  .pmPillHp {
+    display: none;
+    position: relative;
+    min-width: 4ch;
+    text-align: right;
+    font-family: var(--pm-mono);
+    font-size: 11px;
+  }
+  .pmPillHp::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -4px;
+    left: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, var(--pm-red) var(--pm-pill-hp, 0%), rgba(255, 255, 255, 0.1) 0);
+  }
+  .meter.isPmPill.hasPmHp:not(.isPmIdle, .pmPillHpOff) { --pm-pill-hp-w: 40px; }
+  .meter.hasPmHp:not(.isPmIdle, .pmPillHpOff) .pmPillHp { display: block; }
+  /* The ping: the bar's signal (.pmSignal colours above), smaller; core.js hides it while unknown or off. */
+  .pmPillPing {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--pm-ui-icon);
+  }
+  .pmPillPing[hidden] { display: none; }
+  .pmPillPing .pmLogo { width: 12px; height: 12px; }
+  .pmPillPingMs {
+    min-width: 3ch;
+    font-family: var(--pm-mono);
+    font-size: 11px;
+    color: var(--pm-t2); /* as the time beside it */
+  }
+  /* Ready has room for it in 160px. */
+  .meter.isPmPill:not(.isPmIdle):has(.pmPillPing:not([hidden])) { --pm-pill-ping-w: 44px; }
   .meter.isPmIdle .pmPill { color: var(--pm-t2); }
   .meter.isPmIdle .pmPillDot { background: #3fbf7f; }
   .meter:not(.isPmIdle) .pmPillReady,

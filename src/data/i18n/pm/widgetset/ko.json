@@ -27,6 +27,8 @@
   "widgetset.pinMeToTop": "내 캐릭터를 맨 위에 고정",
   "widgetset.autoHideMeter": "미터 자동 숨기기",
   "widgetset.showPing": "핑 표시",
+  "widgetset.pillHp": "미니 바에 보스 HP 표시",
+  "widgetset.pillPing": "미니 바에 핑 표시",
   "widgetset.showTotalDps": "총 DPS/DMG 표시",
   "widgetset.dpsNow": "최근 5초 DPS",
   "widgetset.dpsNowHint": "끄기: 전투 평균 DPS(게임 내 미터와 동일). 켜기: 최근 5초간의 피해량, 공격을 멈추면 0으로 돌아갑니다. 막대와 순서는 평균 기준을 유지합니다.",

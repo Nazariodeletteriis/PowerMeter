@@ -220,6 +220,7 @@
       "total": "總傷害"
     },
     "berserkTip": "狂暴計時器：最後 30 秒會變成紅色",
+    "etaTip": "依最近 5 秒 DPS 估算的擊殺時間",
     "phase": "階段 {n}",
     "detail": {
       "skill": "技能",
@@ -327,8 +328,10 @@
     "you": "(你)",
     "total": "總計",
     "totalNow": "總計 5秒",
+    "shownTip": "顯示 {total} 名玩家中的 {shown} 名 · % 和排名按全部 {total} 名計算",
     "dpsNowTip": "最近5秒的DPS",
     "dpsAvgTip": "整場戰鬥的平均DPS",
+    "healTip": "從遊戲讀取的治療總量 · 有效 / 過量治療 / 護盾：無資料（遊戲資料不區分）",
     "custom": {
       "open": "選項"
     },

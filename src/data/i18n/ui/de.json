@@ -220,6 +220,7 @@
       "total": "Gesamtschaden"
     },
     "berserkTip": "Berserker-Timer: wird in den letzten 30 s rot",
+    "etaTip": "Geschätzte Kill-Zeit beim DPS der letzten 5 s",
     "phase": "Phase {n}",
     "detail": {
       "skill": "Skill",
@@ -327,8 +328,10 @@
     "you": "(du)",
     "total": "Gesamt",
     "totalNow": "Gesamt 5s",
+    "shownTip": "{shown} von {total} Spielern angezeigt · % und Position zählen alle {total}",
     "dpsNowTip": "DPS der letzten 5 Sekunden",
     "dpsAvgTip": "Durchschnittliche DPS des Kampfes",
+    "healTip": "Gesamtheilung aus dem Spiel gelesen · effektiv / Overheal / Schilde: k. A. (die Spieldaten trennen sie nicht)",
     "custom": {
       "open": "Optionen"
     },

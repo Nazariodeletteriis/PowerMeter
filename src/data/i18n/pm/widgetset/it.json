@@ -27,6 +27,8 @@
   "widgetset.pinMeToTop": "Mostrami sempre in cima",
   "widgetset.autoHideMeter": "Nascondi automaticamente il meter",
   "widgetset.showPing": "Mostra ping",
+  "widgetset.pillHp": "HP del boss nella pillola",
+  "widgetset.pillPing": "Ping nella pillola",
   "widgetset.showTotalDps": "Mostra DPS/DMG totale",
   "widgetset.dpsNow": "DPS degli ultimi 5 s",
   "widgetset.dpsNowHint": "Spento: DPS medio dello scontro, come il meter del gioco. Acceso: danno degli ultimi 5 secondi, torna a 0 quando ti fermi. Barre e ordine restano sulla media.",

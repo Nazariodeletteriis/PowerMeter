@@ -167,6 +167,7 @@
   "combat.healsOff": "Off — nobody has been healed yet",
   "combat.healSelf": "self",
   "combat.healOthers": "from others",
+  "combat.healsNd": "Effective / overheal / shields: n/a",
   "combat.aggro": "Aggro",
   "combat.aggroObserved": "Share of mob hits taken (from packets)",
   "combat.aggroEstimated": "Estimated: damage ×2 for Templar/Gladiator",

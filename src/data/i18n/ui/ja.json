@@ -220,6 +220,7 @@
       "total": "総ダメージ"
     },
     "berserkTip": "バーサークタイマー：残り30秒で赤くなります",
+    "etaTip": "直近5秒のDPSでの撃破予測時間",
     "phase": "フェーズ{n}",
     "detail": {
       "skill": "スキル",
@@ -327,8 +328,10 @@
     "you": "(あなた)",
     "total": "合計",
     "totalNow": "合計 5秒",
+    "shownTip": "{total}人中{shown}人を表示 · %と順位は{total}人全員で計算",
     "dpsNowTip": "直近5秒間のDPS",
     "dpsAvgTip": "戦闘全体の平均DPS",
+    "healTip": "ゲームから読み取った回復の合計 · 実効 / Overheal / シールド: データなし（ゲームのデータでは区別されません）",
     "custom": {
       "open": "オプション"
     },

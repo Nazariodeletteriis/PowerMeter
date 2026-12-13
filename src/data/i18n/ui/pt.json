@@ -220,6 +220,7 @@
       "total": "Dano total"
     },
     "berserkTip": "Temporizador de berserk: fica vermelho nos últimos 30 s",
+    "etaTip": "Estimativa de kill no DPS dos últimos 5 s",
     "phase": "Fase {n}",
     "detail": {
       "skill": "Habilidade",
@@ -327,8 +328,10 @@
     "you": "(você)",
     "total": "Total",
     "totalNow": "Total 5s",
+    "shownTip": "Mostrando {shown} de {total} jogadores · % e posição calculados sobre os {total}",
     "dpsNowTip": "DPS dos últimos 5 segundos",
     "dpsAvgTip": "DPS médio do combate",
+    "healTip": "Cura total lida do jogo · efetiva / overheal / escudos: n/d (os dados do jogo não as distinguem)",
     "custom": {
       "open": "Opções"
     },

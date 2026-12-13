@@ -572,7 +572,7 @@ function HealsCard({ t, lang, heals }: { t: PageProps["t"]; lang: string; heals:
   const list = heals.map((h) => ({ ...h, cls: JOB[h.job] ?? h.job, tot: h.fromSelf + h.fromOthers })).filter((h) => h.tot > 0).sort((a, b) => b.tot - a.tot);
   const max = list[0]?.tot || 1;
   return (
-    <Card icon={<FirstAidIcon aria-hidden="true" style={{ color: "var(--pm-okt)" }} />} title={t("combat.healsReceived")}>
+    <Card icon={<FirstAidIcon aria-hidden="true" style={{ color: "var(--pm-okt)" }} />} title={t("combat.healsReceived")} hint={list.length ? t("combat.healsNd") : undefined}>
       {!list.length ? (
         <div style={{ color: "var(--pm-t3)", fontSize: 12 }}>{t("combat.healsOff")}</div>
       ) : (
