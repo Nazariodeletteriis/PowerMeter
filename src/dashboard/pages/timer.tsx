@@ -13,7 +13,7 @@ import { chime, LEAD_KEY, leadList, LEADS, MUTED_KEY, mutedNames, SOUND_KEY as S
 import { Card, EmptyState } from "../ui";
 import { getFights, type FightSummary } from "./combat/parts";
 import { fieldBossRespawns, interval } from "./organizer/fieldbosses";
-import { cadenceText, sourceText, upcomingWindows, useGameEvents, type EventWindow } from "./organizer/schedule";
+import { cadenceText, upcomingWindows, useGameEvents, type EventWindow } from "./organizer/schedule";
 import { clock, countdown, dayLabel, HOUR, useNow } from "./shugo/events";
 import "./characters/characters.css";
 import "./organizer/organizer.css";
@@ -191,8 +191,7 @@ export default function Timer({ t, lang, settings, save, run, onError }: PagePro
                           {w.end > w.start && <small>{clock(w.end, lang)}</small>}
                         </span>
                         <span className="evTlMain">
-                          {/* Where the rule comes from, on hover: the row stays as the prototype's. */}
-                          <span className="evTlName" title={sourceText(e, t, lang) || undefined}>
+                          <span className="evTlName">
                             {e.name}
                             <span className="badge evCat" data-cat={e.category}>
                               {cat?.icon}

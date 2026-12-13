@@ -1,8 +1,6 @@
 {
   "events.endsIn": "结束倒计时",
   "events.startsIn": "开始倒计时",
-  "events.source": "来源：{src}",
-  "events.checked": "核实于 {date}",
   "events.serverTime": "服务器时间 {time}（{region}）",
   "events.shugo.nextRound": "下一轮",
   "events.shugo.upcoming": "后续轮次",

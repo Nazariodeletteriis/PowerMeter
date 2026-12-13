@@ -1,7 +1,7 @@
 // Event timer engine. Run: node --test tests/schedule.test.ts  (Node 22.18+ strips the types)
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cadenceText, eventNotice, eventStatus, instantAt, leadNotice, regionResets, sourceText, startsBetween, upcomingWindows, type GameEvent } from "../src/dashboard/pages/organizer/schedule.ts";
+import { cadenceText, eventNotice, eventStatus, instantAt, leadNotice, regionResets, startsBetween, upcomingWindows, type GameEvent } from "../src/dashboard/pages/organizer/schedule.ts";
 import { fieldBossRespawns } from "../src/dashboard/pages/organizer/fieldbosses.ts";
 import { clock } from "../src/dashboard/pages/shugo/events.ts";
 import { nextDailyReset, nextWeeklyReset } from "../src/dashboard/pages/organizer/resets.ts";
@@ -365,14 +365,4 @@ test("reset rows follow the region's reset clock, as the Home timers (4.4)", () 
   assert.equal(upcomingWindows(euD, at("2026-07-01T00:00:00Z"), 1)[0].start, at("2026-07-01T08:00:00Z"));
   assert.equal(upcomingWindows(naD, at("2026-07-01T00:00:00Z"), 1)[0].start, at("2026-07-01T13:00:00Z"));
   assert.equal(upcomingWindows(naD, at("2026-12-14T00:00:00Z"), 1)[0].start, at("2026-12-14T14:00:00Z"));
-});
-
-test("rule source: shown when the archive has one, date as the calendar day (4.4)", () => {
-  const t = (key: string, vars?: Record<string, string | number>) => `${key} ${JSON.stringify(vars ?? {})}`;
-  assert.equal(sourceText(shugo, t, "en-GB"), ""); // archives before 0.99.0: no column
-  assert.equal(sourceText({ ...shugo, source: null, checked_on: null }, t, "en-GB"), "");
-  assert.equal(sourceText({ ...shugo, source: "in-game", checked_on: null }, t, "en-GB"), 'events.source {"src":"in-game"}');
-  // 13 December wherever the PC is (UTC day, not shifted back a day west of Greenwich).
-  assert.equal(sourceText({ ...shugo, source: "wikily.gg", checked_on: "2026-12-13" }, t, "en-GB"),
-    'events.source {"src":"wikily.gg"}, events.checked {"date":"13/12/2026"}');
 });

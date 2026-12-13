@@ -1,8 +1,6 @@
 {
   "events.endsIn": "종료까지",
   "events.startsIn": "시작까지",
-  "events.source": "출처: {src}",
-  "events.checked": "확인일 {date}",
   "events.serverTime": "서버 시간 {time} ({region})",
   "events.shugo.nextRound": "다음 라운드",
   "events.shugo.upcoming": "다음 라운드들",

@@ -1,8 +1,6 @@
 {
   "events.endsIn": "終了まで",
   "events.startsIn": "開始まで",
-  "events.source": "出典: {src}",
-  "events.checked": "確認日 {date}",
   "events.serverTime": "サーバー時間 {time}（{region}）",
   "events.shugo.nextRound": "次のラウンド",
   "events.shugo.upcoming": "今後のラウンド",
