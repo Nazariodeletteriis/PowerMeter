@@ -1856,7 +1856,7 @@ pub fn run() {
                                 let aion_fg = platform::window_detector::is_aion2_foreground();
                                 // The widget windows are over the game too: using them must not hide the meter.
                                 let is_self_fg = window.is_focused().unwrap_or(false)
-                                    || ["map", "cubes", "pvpmod"].iter().any(|l| handle.get_webview_window(l).is_some_and(|m| m.is_focused().unwrap_or(false)));
+                                    || ["map", "cubes", "pvpmod", "timers"].iter().any(|l| handle.get_webview_window(l).is_some_and(|m| m.is_focused().unwrap_or(false)));
                                 let is_visible = window.is_visible().unwrap_or(true);
                                 let is_minimized = window.is_minimized().unwrap_or(false);
                                 if tick_count % 4 == 0 {
@@ -2100,6 +2100,7 @@ pub fn run() {
             powermeter::open_map_window,
             powermeter::open_cube_window,
             powermeter::open_pvp_window,
+            powermeter::open_timer_window,
             powermeter::open_controls_window,
             free_party_names,
             name_party_member,
