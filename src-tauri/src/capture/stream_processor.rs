@@ -361,15 +361,6 @@ impl StreamProcessor {
         let local = self.data_storage.local_player_id();
         let me = |id: i32| Some(id as i64) == local;
         let f = |at: usize| b.get(at..at + 4).map(|x| f32::from_le_bytes([x[0], x[1], x[2], x[3]]));
-        // An entity record: its varint and the bytes after it, (entity, offset of x) when `kind` matches them.
-        let ent = |kind: &dyn Fn(&[u8]) -> Option<usize>| {
-            let e = read_varint(b, 0);
-            if e.length <= 0 {
-                return None;
-            }
-            let l = e.length as usize;
-            kind(b.get(l..)?).map(|at| (Some(e.value), l + at))
-        };
         let local_id = local.map(|l| l as i32);
         let (who, at, jump) = match packet.get(op..op + 2) {
             Some([0x23, 0x36]) if b.first() == Some(&0) => (local_id, 6, true),
@@ -379,34 +370,21 @@ impl StreamProcessor {
                 }
                 (local_id, 16, true)
             }
-            Some([0x3c, 0x37]) => match ent(&|k| (k.first() == Some(&3)).then_some(1)) {
-                Some((w, at)) => (w, at, true),
-                None => return,
-            },
-            Some([0x1a, 0x37]) => match ent(&|k| k.starts_with(&[0, 0]).then_some(2)) {
-                Some((w, at)) => (w, at, false),
-                None => return,
-            },
-            Some([0x1b | 0x1c, 0x37]) => match ent(&|k| k.starts_with(&[5, 3]).then_some(2)) {
-                Some((w, at)) => (w, at, false),
-                None => return,
-            },
-            Some([0x2f, 0x37]) => match ent(&|k| (k.first() == Some(&2)).then_some(1)) {
-                Some((w, at)) => (w, at, false),
-                None => return,
-            },
-            Some([0x2e, 0x37]) => match ent(&|k| (k.get(4..6) == Some(&[0, 1])).then_some(6)) {
-                Some((w, at)) => (w, at, false),
-                None => return,
-            },
-            Some([0x1e, 0x37]) => match ent(&|k| match k {
-                [0x14, ..] => Some(1),
-                [0x11, 0x02, ..] => Some(2),
-                _ => None,
-            }) {
-                Some((w, at)) => (w, at, false),
-                None => return,
-            },
+            // A movement record `<ent> <kind bytes> <x y z>`: x's offset after the entity, when the kind bytes match.
+            Some(&[o @ (0x1a | 0x1b | 0x1c | 0x1e | 0x2e | 0x2f | 0x3c), 0x37]) => {
+                let e = read_varint(b, 0);
+                if e.length <= 0 {
+                    return;
+                }
+                let l = e.length as usize;
+                let at = match (o, b.get(l..).unwrap_or_default()) {
+                    (0x3c, [3, ..]) | (0x2f, [2, ..]) | (0x1e, [0x14, ..]) => 1,
+                    (0x1a, [0, 0, ..]) | (0x1b | 0x1c, [5, 3, ..]) | (0x1e, [0x11, 2, ..]) => 2,
+                    (0x2e, [_, _, _, _, 0, 1, ..]) => 6,
+                    _ => return,
+                };
+                (Some(e.value), l + at, o == 0x3c)
+            }
             Some([0x2a, 0x38]) => {
                 // Each varint is checked before the next offset is built on it: a cut record reads length -1.
                 let target = read_varint(b, 0);
@@ -435,10 +413,10 @@ impl StreamProcessor {
                     return;
                 }
                 let at = o + 7 + target.length as usize;
-                if me(caster.value) {
-                    if let Some(h) = f(at).filter(|h| h.abs() <= 360.0) {
-                        self.data_storage.set_player_heading(h);
-                    }
+                if me(caster.value)
+                    && let Some(h) = f(at).filter(|h| h.abs() <= 360.0)
+                {
+                    self.data_storage.set_player_heading(h);
                 }
                 // The place after the 02 flag is the target's: the caster's only on a cast on itself (on Ludra, 782 of
                 // your 923 casts target the boss, which put you in the arena's middle).
@@ -453,7 +431,7 @@ impl StreamProcessor {
             // The dash's direction ×100 is no place: nobody stands within 1 m of the map's origin.
             if [x, y, z].iter().all(|v| v.is_finite() && v.abs() < 1e6) && x.hypot(y).hypot(z) > 101.0 {
                 // No id yet: a zone load's teleport, always yours.
-                if who.is_none_or(|w| me(w)) {
+                if who.is_none_or(me) {
                     self.data_storage.set_player_position([x, y, z]);
                 }
                 if let Some(w) = who {
