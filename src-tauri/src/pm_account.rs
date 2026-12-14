@@ -331,10 +331,16 @@ pub async fn upload_combat_log(
 
 /// Body of POST /api/logs. Onboarding's region (pm.region) feeds the class stats' region filter.
 /// The fight's movement track stays on this PC.
-fn log_body(state: &AppState, mut fight: Value, visibility: &str) -> Value {
+/// What stays on this PC: where everyone moved and what the boss did on the ground (the spatial replay).
+fn strip_local(fight: &mut Value) {
     if let Some(f) = fight.as_object_mut() {
         f.remove("track");
+        f.remove("scene");
     }
+}
+
+fn log_body(state: &AppState, mut fight: Value, visibility: &str) -> Value {
+    strip_local(&mut fight);
     let region = match state.settings.get("pm.region").as_deref() {
         Some("global-eu") => json!("EU"),
         Some("us-na") => json!("NA"),
@@ -795,6 +801,14 @@ mod tests {
         assert!(!is_finished_kill(&record("boss", None), over), "unknown");
         assert!(!is_finished_kill(&record("train", Some(true)), over));
         assert!(!is_finished_kill(&record("pve", None), over));
+    }
+
+    /// The replay's data never goes online: a fight saved with a track and a scene keeps neither in the upload.
+    #[test]
+    fn the_replay_stays_on_this_pc() {
+        let mut fight = json!({ "id": "a", "track": [{ "actorId": 1, "points": [[0, 1, 2]] }], "scene": { "casts": [[0, 7, 1803010, 1670, 7]] } });
+        strip_local(&mut fight);
+        assert_eq!(fight, json!({ "id": "a" }));
     }
 
     #[test]

@@ -373,6 +373,8 @@ struct Inner {
     map_loaded_ms: i64,
     /// Where each player and boss moved (oldest first), for the fight's spatial replay; a zone load forgets them.
     tracks: HashMap<i32, VecDeque<TrackPoint>>,
+    /// What the bosses did on the ground and the mechanic alerts coming; a zone load forgets it.
+    scene: crate::combat::boss_scene::BossScene,
 }
 
 impl DataStorage {
@@ -417,6 +419,7 @@ impl DataStorage {
                 cubes: HashMap::new(),
                 map_loaded_ms: 0,
                 tracks: HashMap::new(),
+                scene: Default::default(),
             }),
             damage_generation: AtomicI64::new(0),
             last_damage_ms: AtomicI64::new(0),
@@ -1043,6 +1046,23 @@ impl DataStorage {
         }
     }
 
+    /// The boss scene (`combat::boss_scene`), with the NPC code of an entity for its table lookups.
+    pub fn with_scene<R>(&self, f: impl FnOnce(&mut crate::combat::boss_scene::BossScene, &dyn Fn(i32) -> Option<i32>) -> R) -> R {
+        let mut inner = self.inner.write();
+        let Inner { scene, mob_storage, .. } = &mut *inner;
+        f(scene, &|id| mob_storage.get(&id).copied())
+    }
+
+    /// The boss's fight from `from` to `to` (ms) on the ground, for the replay.
+    pub fn fight_scene(&self, boss: i32, from: i64, to: i64) -> Option<crate::entity::fight_record::FightScene> {
+        self.inner.read().scene.fight_scene(boss, from, to)
+    }
+
+    /// The mechanic alerts due at `now` (lib.rs's tick, for the event popup).
+    pub fn take_mech_alerts(&self, now: i64) -> Vec<crate::combat::boss_scene::MechAlert> {
+        self.inner.write().scene.take_due(now)
+    }
+
     /// The entities' tracks between `from` and `to` (ms), each led by where it stood at `from` (its last sample before,
     /// moved to `from`): someone standing still sends nothing, and would be missing from the replay's start.
     pub fn tracks_between(&self, ids: &HashSet<i32>, from: i64, to: i64) -> Vec<(i32, Vec<TrackPoint>)> {
@@ -1546,6 +1566,7 @@ impl DataStorage {
         inner.heal_received.clear();
         inner.mob_hits.clear();
         inner.tracks.clear();
+        inner.scene = Default::default();
         inner.current_target = 0;
     }
 
@@ -1569,6 +1590,7 @@ impl DataStorage {
         inner.heal_received.clear();
         inner.mob_hits.clear();
         inner.tracks.clear();
+        inner.scene = Default::default();
         inner.current_target = 0;
     }
 

@@ -285,6 +285,7 @@ impl StreamProcessor {
         self.parse_death_packet(packet);
         self.parse_zone_change_packet(packet);
         self.parse_own_position(packet);
+        self.parse_boss_scene(packet);
         self.parse_hidden_cube(packet);
         self.parse_stagger_packet(packet);
         super::equip_parser::parse(packet);
@@ -439,6 +440,90 @@ impl StreamProcessor {
                     self.data_storage.note_track(w, x, y, self.packet_time(), jump);
                 }
             }
+        }
+    }
+
+    // ===== BOSS SCENE (09 38 / 02 38 / 48 38 / 41 36 / 42 36) =====
+
+    /// What the boss does on the ground, for the replay and the mechanic alerts (layouts in combat::boss_scene): the
+    /// casts it and its objects announce, its facing, the ground markers, the mechanic objects, the Colours teams, and
+    /// the pull's start (a player's first cast on it, the enrage clock).
+    fn parse_boss_scene(&self, packet: &[u8]) {
+        use crate::combat::boss_scene::{is_mechanic_object, team_of};
+        let len = read_varint(packet, 0);
+        if len.length <= 0 {
+            return;
+        }
+        let op = len.length as usize;
+        let Some(b) = packet.get(op + 2..) else { return };
+        let e = read_varint(b, 0);
+        if e.length <= 0 {
+            return;
+        }
+        let (id, l) = (e.value, e.length as usize);
+        let f = |at: usize| b.get(at..at + 4).map(|x| f32::from_le_bytes([x[0], x[1], x[2], x[3]]));
+        let u32_at = |at: usize| b.get(at..at + 4).map(|x| i32::from_le_bytes([x[0], x[1], x[2], x[3]]));
+        let t = self.packet_time();
+        let ds = &self.data_storage;
+        match packet.get(op..op + 2) {
+            // <caster> <flag> <skill> 01 02 <target> <heading> <x y z> <cast ms varint>
+            Some([0x09, 0x38]) => {
+                let (Some(skill), Some([1, 2])) = (u32_at(l + 1), b.get(l + 5..l + 7)) else { return };
+                let target = read_varint(b, l + 7);
+                if target.length <= 0 {
+                    return;
+                }
+                let at = l + 7 + target.length as usize;
+                let cast = read_varint(b, at + 16);
+                let Some(heading) = f(at) else { return };
+                if cast.length <= 0 || self.is_player_id(id) || ds.is_summon(id) {
+                    return;
+                }
+                let boss = ds.is_boss(id);
+                ds.with_scene(|s, code| {
+                    if boss {
+                        s.note_heading(id, t, heading);
+                    }
+                    s.note_cast(t, id, code(id), skill, cast.value, target.value);
+                });
+            }
+            // <caster> 00 <skill> <seq> <flag> <target> <heading>
+            Some([0x02, 0x38]) => {
+                let target = read_varint(b, l + 7);
+                let Some(skill) = u32_at(l + 1).filter(|_| b.get(l) == Some(&0) && target.length > 0) else { return };
+                let heading = f(l + 7 + target.length as usize);
+                if ds.is_boss(id) {
+                    let team = team_of(skill);
+                    ds.with_scene(|s, _| match (team, heading) {
+                        (Some(team), _) => s.note_team(t, target.value, team),
+                        (None, Some(h)) => s.note_heading(id, t, h),
+                        _ => {}
+                    });
+                } else if ds.is_boss(target.value) && self.is_player_id(id) {
+                    ds.with_scene(|s, code| s.note_pull(target.value, code(target.value), t));
+                }
+            }
+            // <caster> <skill> <seq> 02 <4 bytes> <x y z> <heading> <ms to the hit u16>
+            Some([0x48, 0x38]) => {
+                let (Some(skill), Some(x), Some(y), Some(d)) = (u32_at(l), f(l + 11), f(l + 15), b.get(l + 27..l + 29)) else { return };
+                if [x, y].iter().all(|v| v.is_finite() && v.abs() < 1e6) {
+                    ds.with_scene(|s, _| s.note_mark(t, skill, x, y, u16::from_le_bytes([d[0], d[1]]) as i32));
+                }
+            }
+            // <ent> <kind> 00 00 <code u32> 00 02 <x y z> <heading>
+            Some([0x41, 0x36]) => {
+                let (Some([0x14 | 0x1C | 0x1F, 0, 0]), Some(code)) = (b.get(l..l + 3), u32_at(l + 3)) else { return };
+                if !is_mechanic_object(code) || b.get(l + 7..l + 9) != Some(&[0, 2]) {
+                    return;
+                }
+                if let (Some(x), Some(y), Some(h)) = (f(l + 9), f(l + 13), f(l + 21))
+                    && [x, y].iter().all(|v| v.is_finite() && v.abs() < 1e6)
+                {
+                    ds.with_scene(|s, _| s.note_object(id, t, code, x, y, h));
+                }
+            }
+            Some([0x42, 0x36]) => ds.with_scene(|s, _| s.note_gone(id, t)),
+            _ => {}
         }
     }
 

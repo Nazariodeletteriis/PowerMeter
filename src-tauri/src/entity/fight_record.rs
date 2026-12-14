@@ -47,6 +47,31 @@ pub struct FightRecord {
     /// The map the fight was on (the zone frame's map id), for drawing the replay on the dungeon's map.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub map: Option<u32>,
+    /// What the boss did on the ground (its facing, casts, markers, mechanic objects, Colours teams), for the replay.
+    /// Kept on this PC only like `track`: never uploaded. None on records saved before 0.99.2 and on fights without any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scene: Option<FightScene>,
+}
+
+/// A boss fight's mechanics, times in ms from the fight's start, positions in cm (`combat::boss_scene`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct FightScene {
+    /// The boss's facing on each turn: [ms, degrees (atan2 of south and east)].
+    #[serde(default)]
+    pub headings: Vec<[i32; 2]>,
+    /// Casts the boss and its objects announced: [ms, caster, skill, cast ms, target].
+    #[serde(default)]
+    pub casts: Vec<[i32; 5]>,
+    /// Ground markers: [ms, skill, x, y, ms to the hit].
+    #[serde(default)]
+    pub marks: Vec<[i32; 5]>,
+    /// Mechanic objects: [ms it came, ms it went (-1: still there), code, x, y, heading].
+    #[serde(default)]
+    pub objects: Vec<[i32; 6]>,
+    /// Colours teams on each change: [ms, player, 1 red / 2 blue].
+    #[serde(default)]
+    pub teams: Vec<[i32; 3]>,
 }
 
 /// One entity's moves in a fight: `points` are [ms from the fight's start, x cm, y cm], oldest first, the first one

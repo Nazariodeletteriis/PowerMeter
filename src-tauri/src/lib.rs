@@ -1860,6 +1860,12 @@ pub fn run() {
                         if !pvp_kills.is_empty() {
                             let _ = handle.emit_to("pvpmod", "pvp-kill", &pvp_kills);
                         }
+                        // Boss mechanics about to land (combat::boss_scene), to the event popup. Taken every tick so turning the
+                        // alerts back on does not ring for what went by; "Mechanic alerts" off in Controls gives none.
+                        let mech = state.data_storage.take_mech_alerts(crate::combat::data_storage::now_ms());
+                        if !mech.is_empty() && state.settings.get("pm.mechAlerts.off").is_none_or(|v| v != "1") {
+                            let _ = handle.emit_to("eventpop", "mech-alert", &mech);
+                        }
                         if let Some((total, login)) = crate::capture::equip_parser::take_abyss_points() {
                             let _ = handle.emit_to("pvpmod", "abyss-points", serde_json::json!({ "total": total, "login": login }));
                         }

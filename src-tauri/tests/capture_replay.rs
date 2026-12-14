@@ -31,6 +31,11 @@ fn replay(path: &str, until: &str) -> Arc<DataStorage> {
 
 /// `replay` with the NPC data loaded, for the checks that depend on which codes are bosses.
 fn replay_with(path: &str, until: &str, npcs: Arc<NpcLookup>) -> Arc<DataStorage> {
+    replay_each(path, until, npcs, |_, _| {})
+}
+
+/// `replay_with`, calling `each` with the storage and the capture time after every line.
+fn replay_each(path: &str, until: &str, npcs: Arc<NpcLookup>, mut each: impl FnMut(&DataStorage, i64)) -> Arc<DataStorage> {
     let storage = Arc::new(DataStorage::new());
     let mut processor = StreamProcessor::new(storage.clone(), Arc::new(SkillLookup::new()), npcs);
 
@@ -51,7 +56,8 @@ fn replay_with(path: &str, until: &str, npcs: Arc<NpcLookup>) -> Arc<DataStorage
         }
         let Some(bytes) = decode_hex(hex) else { continue };
         // The capture's own clock, so the gaps between hits (attempt resets, idle) are the real ones.
-        processor.set_override_timestamp(chrono::DateTime::parse_from_rfc3339(ts).ok().map(|t| t.timestamp_millis()));
+        let at = chrono::DateTime::parse_from_rfc3339(ts).ok().map(|t| t.timestamp_millis());
+        processor.set_override_timestamp(at);
 
         let acc = streams
             .entry(key.to_string())
@@ -60,6 +66,9 @@ fn replay_with(path: &str, until: &str, npcs: Arc<NpcLookup>) -> Arc<DataStorage
         let consumed = processor.consume_stream(acc.snapshot());
         if consumed > 0 {
             acc.discard_bytes(consumed);
+        }
+        if let Some(at) = at {
+            each(&storage, at);
         }
     }
     storage
@@ -359,4 +368,43 @@ fn ludra_sorcerer_wind_objects_link_to_their_caster() {
     let winds: Vec<i32> = storage.get_mob_data().into_iter().filter(|e| e.1 == 2920655).map(|e| e.0).collect();
     let linked = winds.iter().filter(|id| summons.get(id) == Some(&15029)).count();
     assert!(winds.len() >= 140 && linked + 3 >= winds.len(), "{linked} of {} winds linked to Shaxs", winds.len());
+}
+
+/// Ludra P8 (boss 23701, 23:32:21-23:42:29): the replay's scene holds the boss's announced casts, its turns, the Eye Mark
+/// markers, the orbs and the Colours teams; the alerts come at their lead before each hit, the enrage a minute before
+/// 10:00 from the pull.
+#[test]
+fn ludra_pull_scene_and_alerts() {
+    let Some((path, npcs)) = ludra_capture() else { return };
+    let (from, to) = (capture_ms("2026-12-12T23:32:21.379+01:00"), capture_ms("2026-12-12T23:42:29.609+01:00"));
+    let mut alerts: Vec<(i64, String, i64)> = Vec::new();
+    let storage = replay_each(&path, "2026-12-12T23:42:31", npcs, |s, now| {
+        alerts.extend(s.take_mech_alerts(now).into_iter().map(|a| (now, a.id, a.impact)));
+    });
+    let scene = storage.fight_scene(23701, from, to + 5_000).expect("P8 scene");
+    let boss_casts = scene.casts.iter().filter(|c| c[1] == 23701).count();
+    eprintln!("casts {} (boss {boss_casts}), turns {}, marks {}, objects {}, teams {}",
+        scene.casts.len(), scene.headings.len(), scene.marks.len(), scene.objects.len(), scene.teams.len());
+    assert!(boss_casts >= 80, "boss casts {boss_casts}");
+    assert!(scene.headings.len() >= 20, "turns {}", scene.headings.len());
+    assert!(scene.marks.iter().filter(|m| m[1] == 1803220 || m[1] == 1803225).count() >= 20, "Eye Mark markers");
+    let orbs = scene.objects.iter().filter(|o| (2920752..=2920755).contains(&o[2])).count();
+    assert!(orbs >= 40, "orbs {orbs}");
+    let out: Vec<&[i32; 6]> = scene.objects.iter().filter(|o| !((-4_500..=4_500).contains(&o[3]) && (-25_000..=-15_900).contains(&o[4]))).collect();
+    assert!(out.is_empty(), "objects out of the arena: {out:?}");
+    let teams: std::collections::HashSet<i32> = scene.teams.iter().map(|e| e[1]).collect();
+    assert!(teams.len() >= 9, "players in a Colours team: {teams:?}");
+    let p8: Vec<&(i64, String, i64)> = alerts.iter().filter(|a| a.0 >= from && a.0 <= to).collect();
+    for a in &p8 {
+        eprintln!("+{:>6.1} s {:<10} lands +{:.1} s", (a.0 - from) as f64 / 1e3, a.1, (a.2 - from) as f64 / 1e3);
+    }
+    // Shown `lead` before the hit, or at once when the cast is shorter.
+    assert!(p8.iter().all(|a| a.2 - a.0 <= 10_000 || a.1 == "enrage"), "an alert too early");
+    let enrage: Vec<i64> = p8.iter().filter(|a| a.1 == "enrage").map(|a| a.0 - from).collect();
+    assert!(enrage.len() == 1 && (539_000..=543_000).contains(&enrage[0]), "enrage at {enrage:?}");
+    for id in ["bingo1", "bingo2", "orbs", "eye", "breath", "colours"] {
+        assert!(p8.iter().any(|a| a.1 == id), "no {id} alert");
+    }
+    // Nothing from the short spawns at 23:42:31 / :36 or after the wipe.
+    assert!(!alerts.iter().any(|a| a.0 > to + 2_000), "alerts after the wipe");
 }
