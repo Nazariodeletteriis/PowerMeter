@@ -936,6 +936,14 @@
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
+/* A boss's arena: the void past its edge (a fall) is darker, the edge drawn firm. */
+.cbArenaVoid {
+  fill: color-mix(in srgb, var(--pm-bg) 55%, #000);
+}
+.cbArenaVoid + .cbArenaFloor {
+  stroke: var(--pm-t3);
+  stroke-width: 2px;
+}
 .cbArenaGrid {
   stroke: var(--pm-line);
   stroke-width: 1px;
@@ -1057,8 +1065,30 @@
 }
 .cbArenaFloat.taken {
   fill: var(--pm-redt);
-  font-size: 1.7px;
+  font-size: 2px;
   text-anchor: start;
+}
+.cbArenaNote {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  max-width: 60%;
+  font-size: 11px;
+  color: var(--pm-t3);
+  text-align: right;
+  pointer-events: none;
+}
+.cbArenaCountdown {
+  fill: var(--pm-redt);
+  font-family: var(--pm-mono);
+  font-size: 2.6px;
+  font-weight: 700;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--pm-bg);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 /* Boss scene: ground under the pawns, in the fixed alert red whatever the palette. */
 .cbArenaDanger {
@@ -1080,6 +1110,32 @@
 .cbArenaObject {
   fill: var(--pm-t3);
 }
+/* Orbs by colour (the odd one red, the others blue) and the places to stand, whatever the palette. */
+.cbArenaOrb {
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.cbArenaOrb.red {
+  fill: color-mix(in srgb, var(--pm-err) 35%, transparent);
+  stroke: var(--pm-err);
+}
+.cbArenaOrb.blue {
+  fill: color-mix(in srgb, #4d9dff 35%, transparent);
+  stroke: #4d9dff;
+}
+.cbArenaOrb.spot {
+  fill: color-mix(in srgb, var(--pm-t1) 10%, transparent);
+  stroke: var(--pm-t1);
+  stroke-dasharray: 3 2;
+}
+.cbArenaBoard line {
+  stroke: var(--pm-err);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.cbArenaEye {
+  color: #ffb020;
+}
 .cbArenaFacing {
   fill: color-mix(in srgb, var(--pm-t1) 9%, transparent);
 }
@@ -1091,9 +1147,9 @@
 }
 /* Colours team: a ring around the pawn, named in its title too. After .on circle, so it keeps its colour when selected. */
 .cbArenaPawn circle.cbArenaTeam {
-  fill: none;
+  fill: color-mix(in srgb, var(--team) 35%, transparent);
   stroke: var(--team);
-  stroke-width: 2px;
+  stroke-width: 3px;
 }
 .cbArenaPawn circle.cbArenaStruck {
   fill: none;

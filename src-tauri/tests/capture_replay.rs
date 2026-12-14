@@ -35,7 +35,7 @@ fn replay_with(path: &str, until: &str, npcs: Arc<NpcLookup>) -> Arc<DataStorage
 }
 
 /// `replay_with`, calling `each` with the storage and the capture time after every line.
-fn replay_each(path: &str, until: &str, npcs: Arc<NpcLookup>, mut each: impl FnMut(&DataStorage, i64)) -> Arc<DataStorage> {
+fn replay_each(path: &str, until: &str, npcs: Arc<NpcLookup>, mut each: impl FnMut(&Arc<DataStorage>, i64)) -> Arc<DataStorage> {
     let storage = Arc::new(DataStorage::new());
     let mut processor = StreamProcessor::new(storage.clone(), Arc::new(SkillLookup::new()), npcs);
 
@@ -415,3 +415,35 @@ fn ludra_pull_scene_and_alerts() {
     assert!(!alerts.iter().any(|a| a.0 > to + 2_000), "alerts after the wipe");
 }
 
+
+/// A boss fight's hits taken are its own: each player's damage taken in the record is the sum of the fight's `scene.taken`.
+/// Before, a mob's hit went to the first target in the HashMap holding the player and the record summed every target of
+/// the session: Ludra 18521 (23:27:20) had Хелл at 5.55 M taken (his whole evening), Rahu's second pull (22:10:04) zero.
+#[test]
+fn boss_records_hits_taken_are_the_fights_own() {
+    let Some((path, npcs)) = ludra_capture() else { return };
+    let checks = [("auto_24272_1797109804948", capture_ms("2026-12-12T22:11:45+01:00")), ("auto_18521_1797114440627", capture_ms("2026-12-12T23:31:15+01:00"))];
+    let mut records = HashMap::new();
+    let mut calc: Option<DpsCalculator> = None;
+    replay_each(&path, "2026-12-12T23:31:16", npcs.clone(), |s, now| {
+        let calc = calc.get_or_insert_with(|| DpsCalculator::new(s.clone(), Arc::new(SkillLookup::new()), npcs.clone(), Arc::new(PingTracker::new())));
+        if checks.iter().any(|(id, at)| now >= *at && !records.contains_key(*id)) {
+            for r in calc.snapshot_boss_fights_force() {
+                records.entry(r.id.clone()).or_insert(r);
+            }
+        }
+    });
+    for (id, _) in checks {
+        let r = records.get(id).unwrap_or_else(|| panic!("no record {id}"));
+        let taken = &r.scene.as_ref().expect("scene").taken;
+        for a in &r.actors {
+            let rows: Vec<_> = taken.iter().filter(|h| h[1] == a.actor_id).collect();
+            eprintln!("{id} {:<12} taken {:>9} in {:>3} hits", a.nickname, a.damage_received, a.hits_received);
+            assert_eq!(a.damage_received, rows.iter().map(|h| h[2] as i64).sum::<i64>(), "{id} {}", a.nickname);
+            assert_eq!(a.hits_received as usize, rows.len(), "{id} {}", a.nickname);
+        }
+        assert!(r.actors.iter().all(|a| a.damage_received > 0), "{id}: a player with no hits taken");
+    }
+    let hell = records["auto_18521_1797114440627"].actors.iter().find(|a| a.nickname == "Хелл").unwrap();
+    assert!((150_000..=170_000).contains(&hell.damage_received), "Хелл on 18521: {}", hell.damage_received);
+}

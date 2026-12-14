@@ -2,6 +2,13 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.4
+
+- Adicionado: O replay de Ludra mostra a arena: centrada, com a borda quadrada marcada e o vazio ao redor escurecido.
+- Adicionado: As mecânicas de Ludra no replay: Frontal Cleave como uma garrada de 85° da pata direita, os orbes nas suas cores (um vermelho, quatro azuis), a arena redonda de Urugugu com o exterior em vermelho e seus furacões, o olho no jogador marcado, a grade 6×6 do Bingo com contagem regressiva, o raio diagonal de 6 m, as Sweeping Waves das patas uma após a outra, os dois lados do Wing Attack em sequência, as linhas de Zikel uma de cada vez, as equipes de Color Orbs e os círculos finais.
+- Adicionado: Os golpes que os jogadores recebem aparecem em vermelho sobre eles no replay; um combate sem esses dados avisa.
+- Corrigido: O dano recebido é atribuído ao combate certo: antes podia cair em outro combate e somar durante toda a sessão.
+
 ## 0.99.3
 
 - Adicionado: Replay redesenhado: o chefe com seu retrato (Ludra), um anel para seus PV e uma marca para onde ele olha; um painel do chefe com PV, alvo atual e lançamento em andamento; rastros atrás de todos, uma linha até o alvo do chefe e seus golpes grandes flutuando sobre ele.

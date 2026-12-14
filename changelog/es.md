@@ -2,6 +2,13 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.4
+
+- Añadido: La repetición de Ludra muestra la arena: centrada, con su borde cuadrado marcado y el vacío alrededor oscurecido.
+- Añadido: Las mecánicas de Ludra en la repetición: Frontal Cleave como un zarpazo de 85° desde la pata derecha, los orbes en sus colores (uno rojo, cuatro azules), la arena redonda de Urugugu con el exterior en rojo y sus huracanes, el ojo sobre el jugador marcado, la cuadrícula 6×6 del Bingo con su cuenta atrás, el rayo diagonal de 6 m, las Sweeping Waves desde las patas una tras otra, los dos lados del Wing Attack por turnos, las líneas de Zikel de una en una, los equipos de Color Orbs y los círculos finales.
+- Añadido: Los golpes que reciben los jugadores aparecen en rojo sobre ellos en la repetición; un combate sin esos datos lo indica.
+- Corregido: El daño recibido se asigna al combate correcto: antes podía caer en otro combate y sumarse durante toda la sesión.
+
 ## 0.99.3
 
 - Añadido: Repetición rediseñada: el jefe con su retrato (Ludra), un anillo para sus PV y una marca hacia donde mira; un panel del jefe con PV, objetivo actual y lanzamiento en curso; estelas detrás de todos, una línea hacia el objetivo del jefe y sus golpes grandes flotando sobre él.

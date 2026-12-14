@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync, readFileSync } from "node:fs";
 import {
-  arenaBox, bigHitsAt, bigHitThreshold, bossHpAt, bossTargetAt, buildArenaTracks, buildFightReplay, castsAt, damageAt, damagePrefix, deadAt,
+  arenaBox, arenaFrame, arenaOf, bigHitsAt, bossMechsAt, mechSkills, objectAlpha, objectLook, phaseAt, ringsAt, sectorsAt, sweepAt, takenFloatsAt, bigHitThreshold, bossHpAt, bossTargetAt, buildArenaTracks, buildFightReplay, castsAt, damageAt, damagePrefix, deadAt,
   headingAt, marksAt, mechObject, mechSkill, objectsAt, playFrom, replayCountAt, replayDps, replayFeed, skillName, spotAt, takenAt,
   takenHits, takenMatrix, teamAt, trailAt, zoneAlpha, type FightScene,
 } from "../src/dashboard/pages/combat/replay.ts";
@@ -265,4 +265,91 @@ test("a danger area grows from its announce to its hit, then fades out in 600 ms
   assert.equal(zoneAlpha(1000, 3000, 3300), 0.5);
   assert.equal(zoneAlpha(1000, 3000, 3600), 0);
   assert.equal(zoneAlpha(1000, 1000, 1000), 1, "A hit with no lead starts full");
+});
+
+test("Ludra's arena: a 60 m square on its middle, framed with 5 m around", () => {
+  const arena = arenaOf(2301038)!;
+  assert.deepEqual(arena, { x: 0, y: -20450, side: 60 });
+  assert.deepEqual(arenaFrame(arena), { x: -3500, y: -23950, side: 7000 });
+  assert.equal(arenaOf(2301030), undefined, "Bosses without one keep the fitted frame");
+});
+
+test("Ludra's orbs: the odd one red, the four spawned with it blue, the twins over them not drawn; zikel's anchor hidden", () => {
+  const orbs = mechSkill(2301038, 1803200)!;
+  const objects: NonNullable<FightScene["objects"]> = [
+    [48200, 63300, 2920752, -576, -17681, 34], [48200, 63300, 2920754, 875, -19125, 96],
+    [48400, 63400, 2920753, -576, -17681, 34], [48400, 63400, 2920755, 875, -19125, 96],
+    [71400, 86500, 2920752, 0, -22450, 0],
+  ];
+  assert.deepEqual(objects.map((object) => objectLook(objects, object, orbs)), ["blue", "red", "hidden", "hidden", undefined],
+    "Balls spawned without a red one keep the danger style");
+  const zikel = mechSkill(2301038, 1803390)!;
+  assert.equal(objectLook([], [0, 1, 2920765, 0, 0, 90], zikel), "hidden");
+  assert.equal(objectLook([], [0, 1, 2921393, 0, 0, 0], mechSkill(2301038, 1803410)!), "spot");
+});
+
+test("zikel's lines one at a time: each shows 3 s from its arrival and is gone before the next, 4 s later", () => {
+  const zikel = mechSkill(2301038, 1803390)!;
+  const lines = [282100, 286000, 290000];
+  assert.equal(objectAlpha(zikel, lines[0], lines[0]), 0.35);
+  assert.equal(objectAlpha(zikel, lines[0], lines[0] + 2400), 1);
+  for (const [k, from] of lines.entries()) {
+    const next = lines[k + 1];
+    if (next !== undefined) assert.equal(objectAlpha(zikel, from, next), 0, "Gone when the next arrives");
+  }
+  assert.equal(objectAlpha(mechSkill(2301038, 1803200)!, 0, 99999), 1, "Rows without showMs stay as long as the object");
+});
+
+test("Urugugu: the round arena from its cast to the end of the next 1803230, faded in and out", () => {
+  const round = mechSkills(2301038).find((skill) => skill.shape === "round")!;
+  assert.equal(round.r, 12.5);
+  const casts: FightScene["casts"] = [[100000, 9, 1803240, 1500, 9], [132700, 9, 1803230, 1500, 9], [132700, 5, 1803240, 1500, 9]];
+  assert.equal(phaseAt(casts, 9, round, 99999), undefined);
+  assert.equal(phaseAt(casts, 9, round, 100200)?.alpha, 0.5);
+  assert.deepEqual(phaseAt(casts, 9, round, 120000), { from: 100000, to: 134200, alpha: 1 });
+  assert.equal(phaseAt(casts, 9, round, 134500)?.alpha, 0.5);
+  assert.equal(phaseAt(casts, 9, round, 134800), undefined);
+  assert.equal(phaseAt([[0, 9, 1803240, 1500, 9]], 9, round, 1e7)?.to, Infinity, "No closing cast: to the end");
+});
+
+test("the boss's mechanics on screen: from the cast to the last hit, wings to their second hit", () => {
+  const casts: FightScene["casts"] = [[1000, 9, 1803370, 1670, 3], [1000, 4, 1803370, 1670, 3], [2000, 9, 1803110, 1500, 3]];
+  assert.deepEqual(bossMechsAt(casts, 9, 2301038, 3500).map(({ skill }) => skill.id), ["wing", "diagonal"]);
+  assert.deepEqual(bossMechsAt(casts, 9, 2301038, 5000).map(({ skill }) => skill.id), ["wing"], "Second wing lands at 3.85 s");
+  assert.deepEqual(bossMechsAt(casts, 9, 2301038, 5450), []);
+  const wing = mechSkill(2301038, 1803370)!;
+  assert.deepEqual(sectorsAt(wing, 1000, 3100).map(({ a0, alpha }) => [a0, alpha]), [[-89, 1], [-27, 0.35 + (0.65 * 2100) / 3850]],
+    "The left wing lands first, the right one is still coming");
+  assert.deepEqual(sectorsAt(wing, 1000, 4850).map(({ a0 }) => a0), [-27]);
+});
+
+test("rings: two in a row from the object, the wave's from the boss's right paw then its left", () => {
+  const wave = mechSkill(2301038, 1803310)!;
+  const object: NonNullable<FightScene["objects"]>[number] = [0, 6000, 2920792, 0, -23450, 90];
+  assert.deepEqual(ringsAt(wave, object, 0, 1e6, 60), []);
+  const [right, left] = ringsAt(wave, object, 3000, 1e6, 60);
+  assert.ok(Math.abs(right.x + 200) < 1e-9 && Math.abs(right.y + 23450) < 1e-9, "Facing +y, the right paw is at -x");
+  assert.equal(right.r, 30);
+  assert.ok(Math.abs(left.x - 200) < 1e-9);
+  assert.equal(left.r, 25, "Half a second behind");
+  const rings = mechSkill(2301038, 1803280)!;
+  assert.deepEqual(ringsAt(rings, [0, 8000, 2920819, 0, -24450, 90], 1000, 1e6, 60).map((ring) => ring.r), [7.5], "The second waits 1.8 s");
+  assert.equal(ringsAt(mechSkill(2301038, 1803200)!, [0, -1, 2920752, 0, 0, 0], 500, 1000, 60)[0].r, 30, "One that stays reaches the side at the end");
+});
+
+test("a claw rakes its arc in 250 ms from its hit", () => {
+  assert.equal(sweepAt(1000, 999), 0);
+  assert.equal(sweepAt(1000, 1125), 0.5);
+  assert.equal(sweepAt(1000, 2000), 1);
+  const claw = mechSkill(2301038, 1803140)!;
+  assert.deepEqual([claw.shape, claw.angle, claw.paw], ["claw", 85, 2]);
+});
+
+test("damage taken over the pawns: each player's newest two hits in the window", () => {
+  const hits = takenHits({ taken: [[1000, 7, 500, 1803385], [1200, 7, 600, 1803385], [1300, 7, 700, 1803155], [1350, 8, 90, 1803155], [2600, 8, 1, 1]] });
+  const floats = takenFloatsAt(hits, 1400, 1100);
+  assert.deepEqual(floats.get(7)?.map((hit) => hit.damage), [600, 700]);
+  assert.deepEqual(floats.get(8)?.map((hit) => hit.damage), [90]);
+  assert.equal(takenFloatsAt(hits, 2500, 1100).size, 0, "Gone after the window");
+  assert.equal(takenFloatsAt([], 1400, 1100).size, 0);
 });

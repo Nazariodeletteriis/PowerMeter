@@ -716,12 +716,19 @@ impl DataStorage {
                 inner.last_hit_on.insert(resolved_target, (actor_id, skill_code, dmg));
                 inner.scene.note_taken(pdp.timestamp(), resolved_target, dmg, skill_code);
                 self.damage_generation.fetch_add(1, Ordering::Relaxed);
-                for target_data in inner.target_combat.values_mut() {
-                    if let Some(actor_data) = target_data.actors.get_mut(&resolved_target) {
-                        actor_data.damage_received += dmg;
-                        actor_data.hits_received += 1;
-                        break;
-                    }
+                // On the fight of the mob that hit, else the player's latest one: not the HashMap's first, which spread
+                // a fight's hits taken over other targets (and earlier pulls) at random.
+                let fight = if inner.target_combat.get(&actor_id).is_some_and(|td| td.actors.contains_key(&resolved_target)) {
+                    Some(actor_id)
+                } else {
+                    inner.target_combat.iter()
+                        .filter(|(_, td)| td.actors.contains_key(&resolved_target))
+                        .max_by_key(|(_, td)| td.last_damage_time)
+                        .map(|(&id, _)| id)
+                };
+                if let Some(actor_data) = fight.and_then(|id| inner.target_combat.get_mut(&id)).and_then(|td| td.actors.get_mut(&resolved_target)) {
+                    actor_data.damage_received += dmg;
+                    actor_data.hits_received += 1;
                 }
             }
             return;

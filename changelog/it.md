@@ -2,6 +2,13 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.4
+
+- Aggiunto: Il replay di Ludra mostra l'arena: centrata, con il bordo quadrato segnato e il vuoto attorno scurito.
+- Aggiunto: Le meccaniche di Ludra nel replay: Frontal Cleave come un'artigliata di 85° dalla zampa destra, le sfere nei loro colori (una rossa, quattro blu), l'arena rotonda di Urugugu con l'esterno in rosso e i suoi uragani, l'occhio sul giocatore marchiato, la griglia 6×6 del Bingo con il conto alla rovescia, il raggio diagonale da 6 m, le Sweeping Wave dalle zampe una dopo l'altra, i due lati del Wing Attack in sequenza, le linee di Zikel una alla volta, le squadre di Color Orbs e i cerchi finali.
+- Aggiunto: I colpi subiti dai giocatori compaiono in rosso sopra di loro nel replay; un combattimento senza questi dati lo dice.
+- Corretto: I danni subiti sono assegnati al combattimento giusto: prima potevano finire su un altro combattimento e sommarsi su tutta la sessione.
+
 ## 0.99.3
 
 - Aggiunto: Replay ridisegnato: il boss con il suo ritratto (Ludra), un anello per i suoi HP e una tacca dove guarda; un riquadro del boss con HP, bersaglio attuale e cast in corso; scie dietro a tutti, una linea verso il bersaglio del boss e i suoi colpi più grossi che fluttuano sopra di lui.

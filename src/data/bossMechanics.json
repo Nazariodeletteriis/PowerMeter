@@ -2,21 +2,27 @@
   "bosses": {
     "2301038": {
       "enrage": { "ms": 600000, "lead": 60 },
+      "arena": { "x": 0, "y": -20450, "side": 60 },
       "skills": [
-        { "id": "orbs", "name": "Abyss, Expand (Orbs)", "codes": [1803200, 1803360], "impactMs": 9300, "lead": 5, "lethal": true, "shape": "circle", "r": 3, "objects": [2920752, 2920753, 2920754, 2920755] },
-        { "id": "zikel", "name": "Zikel's Apparition", "codes": [1803390], "impactMs": 5700, "lead": 5, "lethal": true, "shape": "line", "w": 5, "objects": [2920764, 2920765] },
-        { "id": "bingo1", "name": "Ludra's Ordeal (Bingo)", "codes": [1803010], "impactMs": 20800, "lead": 10, "lethal": true, "shape": "grid" },
-        { "id": "bingo2", "name": "Ludra's Ordeal (Bingo)", "codes": [1803040], "impactMs": 26250, "lead": 10, "lethal": true, "shape": "grid" },
+        { "id": "orbs", "name": "Abyss, Expand (Orbs)", "codes": [1803200, 1803360], "impactMs": 9300, "lead": 5, "lethal": true, "shape": "circle", "r": 3, "objects": [2920752, 2920753, 2920754, 2920755], "hidden": [2920753, 2920755], "red": [2920754] },
+        { "id": "zikel", "name": "Zikel's Apparition", "codes": [1803390], "impactMs": 5700, "lead": 5, "lethal": true, "shape": "line", "w": 5, "objects": [2920764, 2920765], "hidden": [2920765], "showMs": 3000 },
+        { "id": "bingo1", "name": "Ludra's Ordeal (Bingo)", "codes": [1803010], "impactMs": 20800, "lead": 10, "lethal": true, "shape": "grid", "tiles": 6 },
+        { "id": "bingo2", "name": "Ludra's Ordeal (Bingo)", "codes": [1803040], "impactMs": 26250, "lead": 10, "lethal": true, "shape": "grid", "tiles": 6 },
         { "id": "eye", "name": "Eye Mark", "codes": [1803220, 1803225], "impactMs": 5800, "lead": 5, "lethal": false, "shape": "circle", "r": 5 },
-        { "id": "colours", "name": "Colours", "codes": [1803400], "impactMs": 4700, "lead": 10, "lethal": false, "shape": "half" },
-        { "id": "final", "name": "Final Safe Spots", "codes": [1803410], "impactMs": 4700, "lead": 5, "lethal": true, "shape": "circle", "r": 3, "objects": [2921393, 2921394] },
+        { "id": "colours", "name": "Color Orbs", "codes": [1803400], "impactMs": 4700, "lead": 10, "lethal": false, "shape": "half" },
+        { "id": "final", "name": "Final Safe Spots", "codes": [1803410], "impactMs": 4700, "lead": 5, "lethal": true, "shape": "circle", "r": 1.5, "objects": [2921393, 2921394], "look": "spot" },
         { "id": "ure", "name": "Ure's Area", "codes": [1803030], "impactMs": 5000, "lead": 5, "lethal": true, "shape": "circle", "r": 25, "objects": [2920768] },
         { "id": "yellow", "name": "Yellow Lightning AoEs", "codes": [1803380], "impactMs": 3600, "lead": 5, "lethal": true, "shape": "circle", "r": 5, "objects": [2920763] },
         { "id": "breath", "name": "Breath Attack (Beam Breath)", "codes": [1803250], "impactMs": 2500, "lead": 5, "lethal": true, "shape": "line", "w": 3 },
-        { "id": "rings", "name": "Expanding Rings", "codes": [1803280, 1803290], "impactMs": 5200, "lead": 5, "lethal": true, "shape": "ring", "objects": [2920819, 2920820] },
-        { "id": "wave", "name": "Sweeping Wave", "codes": [1803310], "impactMs": 2300, "lead": 5, "lethal": true, "shape": "ring", "objects": [2920792] },
-        { "id": "wing", "name": "Wing Whack / Tail Swipe", "codes": [1803370], "impactMs": 2100, "lead": 5, "lethal": true, "shape": "back", "r": 9, "angle": 180 },
-        { "id": "combo", "name": "Frontal Cleave · Side AoE · Double Hit", "codes": [1803140], "impactMs": 2000, "lead": 5, "lethal": false, "shape": "cone", "r": 10, "angle": 150 }
+        { "id": "rings", "name": "Expanding Rings", "codes": [1803280, 1803290], "impactMs": 5200, "lead": 5, "lethal": true, "shape": "ring", "objects": [2920819, 2920820], "rings": 2, "gapMs": 1800 },
+        { "id": "wave", "name": "Sweeping Wave", "codes": [1803310], "impactMs": 2300, "lead": 5, "lethal": true, "shape": "ring", "objects": [2920792], "rings": 2, "gapMs": 500, "paw": 2 },
+        { "id": "wing", "name": "Wing Whack / Tail Swipe", "codes": [1803370], "impactMs": 2100, "lead": 5, "lethal": true, "shape": "wings", "r": 60, "sectors": [[-89, -31, 2100], [-27, 32, 3850]] },
+        { "id": "combo", "name": "Frontal Cleave · Side AoE · Double Hit", "codes": [1803140], "impactMs": 2000, "lead": 5, "lethal": false, "shape": "claw", "r": 10, "angle": 85, "paw": 2 }
+      ],
+      "draw": [
+        { "id": "diagonal", "name": "Diagonal Beam", "codes": [1803110], "impactMs": 2000, "lead": 0, "lethal": true, "shape": "line", "w": 6 },
+        { "id": "urugugu", "name": "Urugugu", "codes": [1803240], "impactMs": 0, "lead": 0, "lethal": true, "shape": "round", "r": 12.5, "until": 1803230 },
+        { "id": "hurricanes", "name": "Hurricanes", "codes": [1803210], "impactMs": 3300, "lead": 0, "lethal": true, "shape": "rays", "r": 12.5, "n": 12 }
       ]
     },
     "2301030": {

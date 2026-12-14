@@ -2,6 +2,13 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.4
+
+- Hinzugefügt: Ludras Replay zeigt die Arena: zentriert, mit markiertem quadratischem Rand und abgedunkelter Leere ringsum.
+- Hinzugefügt: Ludras Mechaniken im Replay: Frontal Cleave als 85°-Klauenhieb von der rechten Pranke, die Kugeln in ihren Farben (eine rot, vier blau), Urugugus runde Arena mit rotem Außenbereich und ihren Wirbelstürmen, das Auge auf dem markierten Spieler, das 6×6-Bingo-Raster mit Countdown, der 6 m breite Diagonalstrahl, die Sweeping Waves von den Pranken nacheinander, die beiden Seiten des Wing Attack nacheinander, Zikels Linien einzeln, die Color-Orbs-Teams und die letzten Kreise.
+- Hinzugefügt: Treffer, die Spieler einstecken, schweben im Replay rot über ihnen; ein Kampf ohne diese Daten sagt es.
+- Behoben: Erlittener Schaden wird dem richtigen Kampf zugeordnet: vorher konnte er in einem anderen Kampf landen und sich über die ganze Sitzung summieren.
+
 ## 0.99.3
 
 - Hinzugefügt: Replay neu gestaltet: der Boss mit seinem Porträt (Ludra), ein Ring für seine HP und eine Kerbe für seine Blickrichtung; ein Boss-Feld mit HP, aktuellem Ziel und laufendem Zauber; Spuren hinter allen, eine Linie zum Ziel des Bosses und seine großen Treffer schwebend darüber.

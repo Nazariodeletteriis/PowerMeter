@@ -236,6 +236,7 @@
   "combat.replay.incomplete": "Журнал неполный. В суммах учитывается только урон ударов с метками времени.",
   "combat.replay.arena": "Позиции",
   "combat.replay.arenaGrid": "Клетка сетки: {m} м",
+  "combat.replay.wipeIn": "Вайп через {s} с",
   "combat.replay.openWindow": "Открыть в отдельном окне",
   "combat.replay.views": "Виды реплея",
   "combat.replay.viewDps": "DPS",

@@ -965,6 +965,18 @@ impl DpsCalculator {
             }
         }
 
+        let scene = if mode == "boss" { self.fight_scene(&record_actors, target_id, start_time_ms, duration_ms) } else { None };
+        // A boss fight's hits taken are its own scene's (its window, its players), not the whole session's targets'.
+        let taken: Option<HashMap<i32, (i64, i32)>> = (mode == "boss").then(|| {
+            let mut t: HashMap<i32, (i64, i32)> = HashMap::new();
+            for h in scene.iter().flat_map(|s| &s.taken) {
+                let e = t.entry(h[1]).or_default();
+                e.0 += h[2] as i64;
+                e.1 += 1;
+            }
+            t
+        });
+
         // Real in-game names for everyone (rankings and class stats show them, as in-game);
         // records saved up to 0.4.3 masked all but the local player's.
         let actors: Vec<DetailsActorSummary> = record_actors.iter()
@@ -984,6 +996,9 @@ impl DpsCalculator {
                         dmg_recv += ad.damage_received;
                         hits_recv += ad.hits_received;
                     }
+                }
+                if let Some(t) = &taken {
+                    (dmg_recv, hits_recv) = t.get(&id).copied().unwrap_or_default();
                 }
                 DetailsActorSummary {
                     actor_id: id,
@@ -1032,7 +1047,7 @@ impl DpsCalculator {
             // Boss fights only: a trash pull's dozens of passers-by would add megabytes to every save.
             track: if mode == "boss" { self.fight_track(&record_actors, target_id, start_time_ms, duration_ms) } else { Vec::new() },
             map: self.data_storage.player_map(),
-            scene: if mode == "boss" { self.fight_scene(&record_actors, target_id, start_time_ms, duration_ms) } else { None },
+            scene,
         }
     }
 

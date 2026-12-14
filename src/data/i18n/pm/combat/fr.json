@@ -236,6 +236,7 @@
   "combat.replay.incomplete": "Le journal est incomplet. Les totaux incluent uniquement les dégâts des coups horodatés.",
   "combat.replay.arena": "Positions",
   "combat.replay.arenaGrid": "Case de la grille : {m} m",
+  "combat.replay.wipeIn": "Wipe dans {s} s",
   "combat.replay.openWindow": "Ouvrir dans une fenêtre",
   "combat.replay.views": "Vues du replay",
   "combat.replay.viewDps": "DPS",

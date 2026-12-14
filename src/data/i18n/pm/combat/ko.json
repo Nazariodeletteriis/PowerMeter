@@ -236,6 +236,7 @@
   "combat.replay.incomplete": "로그가 불완전합니다. 시간 정보가 있는 타격에 배정된 피해만 합계에 포함됩니다.",
   "combat.replay.arena": "위치",
   "combat.replay.arenaGrid": "격자 한 칸: {m} m",
+  "combat.replay.wipeIn": "전멸까지 {s}초",
   "combat.replay.openWindow": "새 창에서 열기",
   "combat.replay.views": "리플레이 보기",
   "combat.replay.viewDps": "DPS",

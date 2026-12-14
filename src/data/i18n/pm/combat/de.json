@@ -236,6 +236,7 @@
   "combat.replay.incomplete": "Das Protokoll ist unvollständig. Die Summen enthalten nur Schaden aus Treffern mit Zeitstempel.",
   "combat.replay.arena": "Positionen",
   "combat.replay.arenaGrid": "Rasterfeld: {m} m",
+  "combat.replay.wipeIn": "Wipe in {s} s",
   "combat.replay.openWindow": "In eigenem Fenster öffnen",
   "combat.replay.views": "Replay-Ansichten",
   "combat.replay.viewDps": "DPS",

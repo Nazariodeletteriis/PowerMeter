@@ -236,6 +236,7 @@
   "combat.replay.incomplete": "紀錄不完整。總計只包含分配給帶有時間戳記之命中的傷害。",
   "combat.replay.arena": "位置",
   "combat.replay.arenaGrid": "網格每格：{m} 公尺",
+  "combat.replay.wipeIn": "{s} 秒後團滅",
   "combat.replay.openWindow": "在新視窗中開啟",
   "combat.replay.views": "回放檢視",
   "combat.replay.viewDps": "DPS",

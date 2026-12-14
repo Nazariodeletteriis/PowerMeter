@@ -236,6 +236,7 @@
   "combat.replay.incomplete": "Il log è incompleto. I totali includono solo il danno assegnato a colpi con timestamp.",
   "combat.replay.arena": "Posizioni",
   "combat.replay.arenaGrid": "Quadrato della griglia: {m} m",
+  "combat.replay.wipeIn": "Wipe tra {s} s",
   "combat.replay.openWindow": "Apri in una finestra",
   "combat.replay.views": "Viste del replay",
   "combat.replay.viewDps": "DPS",

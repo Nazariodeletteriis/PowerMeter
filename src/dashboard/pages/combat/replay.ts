@@ -222,9 +222,38 @@ export type FightScene = {
 export type MechSkill = {
   id: string; name: string; codes: number[]; impactMs: number; lead: number; lethal: boolean;
   shape: string; r?: number; w?: number; angle?: number; objects?: number[];
+  /** Objects kept with the fight but not drawn (a twin spawned over another, a sequence's anchor). */
+  hidden?: number[];
+  /** The odd orb: drawn red, the orbs spawned with it blue. */
+  red?: number[];
+  /** Each object shows this long from its arrival, then fades (lines that come one at a time). */
+  showMs?: number;
+  /** Rings an object sends out, `gapMs` apart; from the boss's right paw then its left, `paw` m off its middle. */
+  rings?: number; gapMs?: number; paw?: number;
+  /** [from, to, hit ms]: areas around the facing (degrees, + to the boss's right) that land one after the other. */
+  sectors?: [number, number, number][];
+  /** Tiles a side of the floor grid. */
+  tiles?: number;
+  /** Rays around the boss. */
+  n?: number;
+  /** How its objects are drawn when not by danger ("spot": a place to stand). */
+  look?: string;
+  /** The cast that closes the phase this skill opens. */
+  until?: number;
 };
+/** Where a boss fights: the middle in world units (cm), the side in metres. */
+export type Arena = { x: number; y: number; side: number };
+type BossTable = { skills: MechSkill[]; draw?: MechSkill[]; arena?: Arena };
 
-const mechSkills = (mobCode?: number): MechSkill[] => (MECHANICS.bosses as Record<string, { skills: MechSkill[] }>)[String(mobCode)]?.skills ?? [];
+const bossTable = (mobCode?: number) => (MECHANICS.bosses as Record<string, BossTable>)[String(mobCode)];
+// `draw` rows are drawn in the replay only: the alerts read `skills`.
+export const mechSkills = (mobCode?: number): MechSkill[] => [...(bossTable(mobCode)?.skills ?? []), ...(bossTable(mobCode)?.draw ?? [])];
+export const arenaOf = (mobCode?: number) => bossTable(mobCode)?.arena;
+/** The view of a boss's arena: the square and `padM` around it, in world units, as `arenaBox` gives it. */
+export function arenaFrame({ x, y, side }: Arena, padM = 5) {
+  const cm = (side + 2 * padM) * 100;
+  return { x: x - cm / 2, y: y - cm / 2, side: cm };
+}
 /** The boss's table row for a skill code (cast or ground marker). */
 export const mechSkill = (mobCode: number | undefined, code: number) => mechSkills(mobCode).find((s) => s.codes.includes(code));
 /** The boss's table row whose skill places this object. */
@@ -260,6 +289,67 @@ export function zoneAlpha(fromMs: number, hitMs: number, atMs: number, fadeMs = 
   if (atMs < hitMs) return 0.35 + (0.65 * (atMs - fromMs)) / Math.max(1, hitMs - fromMs);
   return 1 - (atMs - hitMs) / fadeMs;
 }
+
+/** When a skill's last hit lands, from its cast. */
+const lastHitMs = (skill: MechSkill) => Math.max(skill.impactMs, ...(skill.sectors ?? []).map(([, , hit]) => hit));
+
+/** The boss's casts of table skills on screen at `atMs`: from the cast to its last hit and the fade after it. */
+export function bossMechsAt(casts: FightScene["casts"] = [], bossId: number | undefined, mobCode: number | undefined, atMs: number, fadeMs = 600) {
+  return casts.flatMap(([ms, caster, code, , target]) => {
+    const skill = caster === bossId && ms <= atMs ? mechSkill(mobCode, code) : undefined;
+    return skill && atMs < ms + lastHitMs(skill) + fadeMs ? [{ ms, skill, target }] : [];
+  });
+}
+
+/**
+ * The phase a boss cast of `skill` opens, at `atMs`: from the last such cast to the end of the next `until` cast after
+ * it (the fight's end without one), with its opacity (in over 400 ms, out over 600 ms). Undefined outside.
+ */
+export function phaseAt(casts: FightScene["casts"] = [], bossId: number | undefined, skill: MechSkill, atMs: number) {
+  const from = casts.filter(([ms, caster, code]) => caster === bossId && ms <= atMs && skill.codes.includes(code)).pop()?.[0];
+  if (from === undefined) return undefined;
+  const close = casts.find(([ms, caster, code]) => caster === bossId && ms > from && code === skill.until);
+  const to = close ? close[0] + close[3] : Infinity;
+  const alpha = Math.min(1, (atMs - from) / 400, (to + 600 - atMs) / 600);
+  return alpha > 0 ? { from, to, alpha } : undefined;
+}
+
+type SceneObject = NonNullable<FightScene["objects"]>[number];
+
+/**
+ * How a mechanic object is drawn: not at all (`hidden`), red (the odd orb), blue (an orb spawned within 0.5 s of a red
+ * one), else its row's `look` (undefined: by danger).
+ */
+export function objectLook(objects: readonly SceneObject[], [from, , code]: SceneObject, skill: MechSkill) {
+  if (skill.hidden?.includes(code)) return "hidden";
+  if (skill.red?.includes(code)) return "red";
+  if (skill.red && objects.some(([at, , other]) => skill.red!.includes(other) && Math.abs(at - from) <= 500)) return "blue";
+  return skill.look;
+}
+
+/** An object's opacity: a row with `showMs` shows each object that long from its arrival, then fades (zikel's lines). */
+export const objectAlpha = (skill: MechSkill, from: number, atMs: number) => (skill.showMs ? zoneAlpha(from, from + skill.showMs - 600, atMs) : 1);
+
+/**
+ * The rings an object sends out at `atMs`: the row's `rings` (one by default), each `gapMs` after the one before, from
+ * the boss's right paw then its left when the row has `paw`. Each grows from nothing to `sideM` (m) as the object
+ * leaves (the fight's end, `endMs`, for one that stays). Places in world units, radii in metres.
+ */
+export function ringsAt(skill: MechSkill, [from, until, , x, y, deg]: SceneObject, atMs: number, endMs: number, sideM: number) {
+  const span = Math.max(1, (until === -1 ? endMs : until) - from);
+  const side = ((deg + 90) * Math.PI) / 180;
+  return Array.from({ length: skill.rings ?? 1 }, (_, k) => {
+    const off = (skill.paw ?? 0) * 100 * (k % 2 ? -1 : 1);
+    return { x: x + off * Math.cos(side), y: y + off * Math.sin(side), r: (sideM * (atMs - from - k * (skill.gapMs ?? 0))) / span };
+  }).filter((ring) => ring.r > 0);
+}
+
+/** The areas of a skill with `sectors` at `atMs` (cast at `castMs`): each grows to its own hit, then fades. */
+export const sectorsAt = (skill: MechSkill, castMs: number, atMs: number) =>
+  (skill.sectors ?? []).map(([a0, a1, hit]) => ({ a0, a1, alpha: zoneAlpha(castMs, castMs + hit, atMs) })).filter((s) => s.alpha > 0);
+
+/** How much of a sweep landing at `hitMs` is done at `atMs`: 0 before, 1 after `sweepMs`. */
+export const sweepAt = (hitMs: number, atMs: number, sweepMs = 250) => Math.min(1, Math.max(0, (atMs - hitMs) / sweepMs));
 
 /**
  * A skill's name: the one saved with the fight, else the mechanics table's, else the table's for the cast of the same
@@ -360,6 +450,13 @@ export function takenAt(hits: readonly TakenHit[], atMs: number) {
   const totals = new Map<number, number>();
   for (const hit of hits.slice(0, replayCountAt(hits, atMs))) totals.set(hit.actorId, (totals.get(hit.actorId) ?? 0) + hit.damage);
   return totals;
+}
+
+/** The hits each player took in the `windowMs` before `atMs`, the newest two (floated over the pawn). */
+export function takenFloatsAt(hits: readonly TakenHit[], atMs: number, windowMs: number) {
+  const recent = new Map<number, TakenHit[]>();
+  for (const hit of hits.slice(replayCountAt(hits, atMs - windowMs), replayCountAt(hits, atMs))) recent.set(hit.actorId, [...(recent.get(hit.actorId) ?? []), hit].slice(-2));
+  return recent;
 }
 
 /**

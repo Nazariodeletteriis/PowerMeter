@@ -236,6 +236,7 @@
   "combat.replay.incomplete": "El registro está incompleto. Los totales solo incluyen daño asignado a golpes con marca de tiempo.",
   "combat.replay.arena": "Posiciones",
   "combat.replay.arenaGrid": "Casilla de la cuadrícula: {m} m",
+  "combat.replay.wipeIn": "Wipe en {s} s",
   "combat.replay.openWindow": "Abrir en una ventana",
   "combat.replay.views": "Vistas del replay",
   "combat.replay.viewDps": "DPS",

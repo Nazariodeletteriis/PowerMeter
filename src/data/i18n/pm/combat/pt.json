@@ -236,6 +236,7 @@
   "combat.replay.incomplete": "O registro está incompleto. Os totais incluem apenas o dano de golpes com marca de tempo.",
   "combat.replay.arena": "Posições",
   "combat.replay.arenaGrid": "Quadrado da grade: {m} m",
+  "combat.replay.wipeIn": "Wipe em {s} s",
   "combat.replay.openWindow": "Abrir em uma janela",
   "combat.replay.views": "Vistas do replay",
   "combat.replay.viewDps": "DPS",

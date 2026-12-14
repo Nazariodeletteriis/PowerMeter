@@ -4,6 +4,13 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.4
+
+- Added: Ludra's replay shows the arena: centred, with its square edge marked and the void around it darkened.
+- Added: Ludra's mechanics in the replay: Frontal Cleave as an 85° claw from the right paw, the orbs in their colours (one red, four blue), Urugugu's round arena with the outside in red and its hurricanes, the eye on the marked player, the 6×6 Bingo grid with its countdown, the 6 m diagonal beam, the Sweeping Waves from the paws one after the other, the two Wing Attack sides in turn, Zikel's lines one at a time, the Color Orbs teams and the final circles.
+- Added: The hits players take float over them in red in the replay; a fight without that data says so.
+- Fixed: Damage taken is booked on the right fight: before, it could land on another fight and add up over the whole session.
+
 ## 0.99.3
 
 - Added: Replay redesigned: the boss shown with its portrait (Ludra), a ring for its HP and a notch where it faces; a boss panel with HP, current target and the cast under way; trails behind everyone, a line to the boss's target and its big hits floating over it.

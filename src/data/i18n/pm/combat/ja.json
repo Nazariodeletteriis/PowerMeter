@@ -236,6 +236,7 @@
   "combat.replay.incomplete": "ログが不完全です。合計には時刻付きの命中に割り当てられたダメージのみが含まれます。",
   "combat.replay.arena": "位置",
   "combat.replay.arenaGrid": "グリッド1マス: {m} m",
+  "combat.replay.wipeIn": "全滅まで {s} 秒",
   "combat.replay.openWindow": "別ウィンドウで開く",
   "combat.replay.views": "リプレイ表示",
   "combat.replay.viewDps": "DPS",
