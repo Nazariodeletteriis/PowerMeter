@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.2
+
+- Aggiunto: Avvisi delle meccaniche dei boss per Sanctuary Ludra (Easy) e Rahu: un popup sopra il gioco dice quale meccanica sta per arrivare e cosa fare, con il conto alla rovescia al colpo; quelle letali in rosso con un suono. L'enrage dei 10 minuti di Ludra è annunciato un minuto prima. Si accendono e spengono dalle Opzioni (Avvisi meccaniche boss).
+- Aggiunto: Replay spaziale: la direzione del boss, i suoi cast con la barra di lancio, le aree di pericolo, i marcatori a terra e gli oggetti delle meccaniche, le squadre rossa e blu di Colours e una linea da ogni giocatore al boss con l'abilità usata. Registrato da questa versione in poi; resta sul tuo PC.
+- Corretto: Il Bittercold Wind del Sorcerer non appare più come decine di righe senza nome quando nel gruppo ci sono due Sorcerer: il danno va al Sorcerer che lo ha lanciato.
+
 ## 0.99.1
 
 - Aggiunto: Storico: replay spaziale dei combattimenti contro i boss (Storico → Report → Replay): l'arena vista dall'alto, con ogni giocatore per classe e il boss che si muovono nel tempo e le morti segnate, insieme alla timeline del replay. I combattimenti vengono registrati così da questa versione in poi; i movimenti restano sul tuo PC e non vengono mai caricati online.

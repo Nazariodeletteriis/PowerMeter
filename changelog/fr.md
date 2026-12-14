@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.2
+
+- Ajouté : Alertes de mécaniques de boss pour Sanctuary Ludra (Facile) et Rahu : une fenêtre au-dessus du jeu nomme la mécanique qui arrive, dit quoi faire et décompte jusqu'au coup ; les mortelles en rouge avec un son. L'enrage de 10 minutes de Ludra est annoncé une minute avant. Activées ou non dans les Options (Alertes de mécaniques de boss).
+- Ajouté : Replay spatial : l'orientation du boss, ses incantations avec une barre d'incantation, ses zones de danger, les marqueurs au sol et les objets de mécanique, les équipes rouge et bleue de Colours et une ligne de chaque joueur vers le boss avec la compétence utilisée. Enregistré à partir de cette version ; reste sur votre PC.
+- Corrigé : Le Bittercold Wind d'un Sorcerer n'apparaît plus comme des dizaines de lignes sans nom quand le groupe a deux Sorcerer : ses dégâts vont au Sorcerer qui l'a lancé.
+
 ## 0.99.1
 
 - Ajouté : Historique : replay spatial des combats de boss (Historique → Rapport → Replay) : l'arène vue de dessus, avec chaque joueur par classe et le boss qui bougent dans le temps et les morts marquées, au rythme de la frise du replay. Les combats sont enregistrés ainsi à partir de cette version ; les déplacements restent sur ton PC et ne sont jamais envoyés en ligne.

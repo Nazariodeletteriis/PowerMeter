@@ -64,6 +64,30 @@
   transform-origin: left;
   transition: transform 1s linear;
 }
+/* Boss mechanic (mech-alert): three lines, neutral unless lethal. The alert red is fixed, not the palette's accent. */
+.evPop.isMech {
+  height: 80px;
+  border-color: var(--pm-line);
+}
+.evPop.isMech .evPopIcon,
+.evPop.isMech .evPopTime { color: var(--pm-t1); }
+.evPop.isMech .evPopBar { background: var(--pm-t3); transition-duration: 250ms; } /* follows MECH_TICK_MS */
+.evPop.isLethal {
+  border-color: var(--pm-err);
+  box-shadow: inset 3px 0 0 var(--pm-err), 0 6px 16px rgb(0 0 0 / 0.45);
+}
+.evPop.isLethal .evPopIcon,
+.evPop.isLethal .evPopTime,
+.evPop.isLethal .evPopLabel { color: var(--pm-err); }
+.evPop.isLethal .evPopBar { background: var(--pm-err); }
+.evPopTip {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--pm-t2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 @media (prefers-reduced-motion: reduce) {
   .evPop { transition: opacity 200ms ease; }
   .evPop.isLeaving { transform: none; }

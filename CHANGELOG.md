@@ -4,6 +4,12 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.2
+
+- Added: Boss mechanic alerts for Sanctuary Ludra (Easy) and Rahu: a popup over the game names the mechanic about to land, says what to do and counts down to the hit, the lethal ones in red with a chime; Ludra's 10-minute enrage is announced a minute early. On or off in Options (Boss mechanic alerts).
+- Added: Spatial replay: the boss's facing, its casts with a cast bar, its danger areas, ground markers and mechanic objects, the Colours red and blue teams, and a line from each player to the boss with the skill used. Recorded from this version on; it stays on your PC.
+- Fixed: A Sorcerer's Bittercold Wind no longer shows as dozens of unnamed rows when the group has two Sorcerers: its damage goes to the Sorcerer who cast it.
+
 ## 0.99.1
 
 - Added: History: spatial replay of boss fights (History → Report → Replay): the arena seen from above, with every player by class and the boss moving in time and the deaths marked, following the replay's timeline. Fights are recorded this way from this version on; the movements stay on your PC and are never uploaded.

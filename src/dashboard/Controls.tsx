@@ -105,6 +105,7 @@ function Seg<V extends string | number>({ id, label, options, value, onPick }: {
 const PARTS: [string, string, string][] = [
   ["dpsMeter.showPing", "false", "overlays.ping"],
   ["pm.eventAlerts.off", "1", "overlays.eventAlerts"],
+  ["pm.mechAlerts.off", "1", "overlays.mechAlerts"],
   ["pm.counters.off", "1", "overlays.counters"],
   ["pm.pointerHide.off", "1", "overlays.pointerHide"], // read by the backend: the meter hides while the mouse is free over the game
 ];

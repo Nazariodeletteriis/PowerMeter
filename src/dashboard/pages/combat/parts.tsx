@@ -4,6 +4,7 @@ import { art, CLASSES } from "../../ui";
 import { findSkill, type GameSkill } from "../../skills";
 import { gd } from "../world/db";
 import { assignRuns, readRunStore, RUNS_V, type Run as RunOf, type RunStore } from "../../runs";
+import type { FightScene } from "./replay";
 import "./combat.css";
 
 // ---------- formatting (prototype pc) ----------
@@ -168,6 +169,10 @@ export type FightRecord = {
   targetId?: number;
   /** Where each player and the boss stood: [ms from the start, x cm, y cm], `jumps` the indexes reached by teleport. Missing before 0.99.1. */
   track?: { actorId: number; points: [number, number, number][]; jumps?: number[] }[];
+  /** Boss fights: the boss's facing, casts, ground markers, objects and Colours teams (replay.ts FightScene). Missing before 0.99.2. */
+  scene?: FightScene;
+  /** The boss's NPC code: its row in src/data/bossMechanics.json. */
+  mobCode?: number;
   /** Game map id. */
   map?: number;
 };

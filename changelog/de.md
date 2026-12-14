@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.2
+
+- Hinzugefügt: Warnungen für Boss-Mechaniken in Sanctuary Ludra (Easy) und Rahu: ein Popup über dem Spiel nennt die kommende Mechanik, sagt, was zu tun ist, und zählt bis zum Treffer herunter; tödliche in Rot mit Signalton. Ludras 10-Minuten-Enrage wird eine Minute vorher angekündigt. An oder aus in den Optionen (Boss-Mechanik-Warnungen).
+- Hinzugefügt: Räumliches Replay: die Blickrichtung des Bosses, seine Zauber mit Zauberleiste, seine Gefahrenzonen, Bodenmarkierungen und Mechanik-Objekte, die roten und blauen Teams von Colours und eine Linie von jedem Spieler zum Boss mit der verwendeten Fähigkeit. Ab dieser Version aufgezeichnet; bleibt auf deinem PC.
+- Behoben: Bittercold Wind eines Sorcerers erscheint nicht mehr als Dutzende namenlose Zeilen, wenn die Gruppe zwei Sorcerer hat: der Schaden geht an den Sorcerer, der ihn gewirkt hat.
+
 ## 0.99.1
 
 - Hinzugefügt: Verlauf: räumliches Replay von Bosskämpfen (Verlauf → Bericht → Replay): die Arena von oben, mit jedem Spieler nach Klasse und dem Boss in Bewegung und den markierten Toden, im Takt der Replay-Zeitleiste. Kämpfe werden ab dieser Version so aufgezeichnet; die Bewegungen bleiben auf deinem PC und werden nie hochgeladen.

@@ -1865,6 +1865,8 @@ pub fn run() {
                         let mech = state.data_storage.take_mech_alerts(crate::combat::data_storage::now_ms());
                         if !mech.is_empty() && state.settings.get("pm.mechAlerts.off").is_none_or(|v| v != "1") {
                             let _ = handle.emit_to("eventpop", "mech-alert", &mech);
+                            // The widget rings the lethal ones' chime (src/widget/eventAlert.ts).
+                            let _ = handle.emit_to("main", "mech-alert", &mech);
                         }
                         if let Some((total, login)) = crate::capture::equip_parser::take_abyss_points() {
                             let _ = handle.emit_to("pvpmod", "abyss-points", serde_json::json!({ "total": total, "login": login }));

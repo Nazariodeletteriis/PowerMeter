@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arenaBox, buildArenaTracks, buildFightReplay, deadAt, replayCountAt, replayDamageSeries, spotAt } from "../src/dashboard/pages/combat/replay.ts";
+import { existsSync, readFileSync } from "node:fs";
+import {
+  arenaBox, buildArenaTracks, buildFightReplay, castsAt, deadAt, headingAt, marksAt, mechObject, mechSkill, objectsAt, replayCountAt,
+  replayDamageSeries, spotAt, teamAt, type FightScene,
+} from "../src/dashboard/pages/combat/replay.ts";
 
 const death = { actorId: 7, atMs: 7600, killer: "Boss", skill: "Strike", damage: 900 };
 
@@ -110,4 +114,49 @@ test("the arena is a square around the places that ignores rare stragglers", () 
   assert.equal(arenaBox([]), undefined);
   const still = arenaBox(buildArenaTracks([{ actorId: 1, points: [[0, 300, 300]] }]))!;
   assert.deepEqual([still.x + still.side / 2, still.y + still.side / 2], [300, 300]);
+});
+
+test("the boss scene at a time: facing held until the next turn, casts, markers and objects inside their spans, teams from their last change", () => {
+  const scene: FightScene = {
+    headings: [[1000, 90], [3000, -45]],
+    casts: [[1000, 1, 1803140, 1500, 2]],
+    marks: [[2000, 1803220, 0, 0, 4000]],
+    objects: [[500, 1500, 2920752, 0, 0, 0], [900, -1, 2920792, 0, 0, 180]],
+    teams: [[5000, 7, 1], [9000, 7, 2], [5000, 8, 2]],
+  };
+  assert.equal(headingAt(scene.headings, 999), undefined);
+  assert.equal(headingAt(scene.headings, 2999), 90);
+  assert.equal(headingAt(scene.headings, 1e9), -45);
+  assert.equal(castsAt(scene.casts, 999).length, 0);
+  assert.equal(castsAt(scene.casts, 2499).length, 1);
+  assert.equal(castsAt(scene.casts, 2500).length, 0);
+  assert.equal(marksAt(scene.marks, 5999).length, 1);
+  assert.equal(marksAt(scene.marks, 6000).length, 0);
+  assert.deepEqual(objectsAt(scene.objects, 1000).map((o) => o[2]), [2920752, 2920792]);
+  assert.deepEqual(objectsAt(scene.objects, 1e9).map((o) => o[2]), [2920792], "-1 stays to the end");
+  assert.equal(teamAt(scene.teams, 7, 4999), undefined);
+  assert.equal(teamAt(scene.teams, 7, 5000), 1);
+  assert.equal(teamAt(scene.teams, 7, 9000), 2);
+  assert.equal(teamAt(scene.teams, 8, 9000), 2);
+  assert.equal(castsAt(undefined, 0).length, 0, "Records without a scene");
+});
+
+test("the mechanics table finds a skill by its cast or marker code and by the objects it places, per boss", () => {
+  assert.equal(mechSkill(2301038, 1803360)?.id, "orbs");
+  assert.equal(mechObject(2301038, 2920765)?.id, "zikel");
+  assert.equal(mechSkill(2301030, 1802880)?.shape, "cone");
+  assert.equal(mechSkill(2301030, 1803360), undefined, "Another boss's code");
+  assert.equal(mechSkill(undefined, 1803360), undefined);
+});
+
+const P8 = "/mnt/c/Users/nazar/pm-scratch/auto_23701_1797114741379.json";
+test("a saved Ludra fight: the orbs cast, then their objects, then the Colours teams", { skip: !existsSync(P8) && "sample fight not on this machine" }, () => {
+  const record = JSON.parse(readFileSync(P8, "utf8")) as { mobCode: number; targetId: number; scene: FightScene };
+  const boss = castsAt(record.scene.casts, 46000).filter(([, caster]) => caster === record.targetId);
+  assert.deepEqual(boss.map(([, , code]) => mechSkill(record.mobCode, code)?.id), ["orbs"]);
+  const objects = objectsAt(record.scene.objects, 50000).map(([, , code]) => mechObject(record.mobCode, code));
+  assert.ok(objects.length > 0 && objects.every((row) => row?.id === "orbs" && row.shape === "circle"));
+  assert.equal(headingAt(record.scene.headings, 40000), 57);
+  assert.equal(teamAt(record.scene.teams, 5507, 380000), 1);
+  assert.equal(teamAt(record.scene.teams, 5507, 470000), 2);
 });

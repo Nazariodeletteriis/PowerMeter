@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.2
+
+- Añadido: Avisos de mecánicas de jefe para Sanctuary Ludra (Fácil) y Rahu: una ventana sobre el juego indica la mecánica que llega, qué hacer y la cuenta atrás hasta el golpe; las letales en rojo con un sonido. El enrage de 10 minutos de Ludra se avisa un minuto antes. Se activan o desactivan en Opciones (Avisos de mecánicas de jefe).
+- Añadido: Repetición espacial: la orientación del jefe, sus lanzamientos con barra de lanzamiento, sus zonas de peligro, marcadores en el suelo y objetos de mecánica, los equipos rojo y azul de Colours y una línea de cada jugador al jefe con la habilidad usada. Se registra desde esta versión; se queda en tu PC.
+- Corregido: El Bittercold Wind del Sorcerer ya no aparece como decenas de filas sin nombre cuando el grupo tiene dos Sorcerer: su daño va al Sorcerer que lo lanzó.
+
 ## 0.99.1
 
 - Añadido: Historial: repetición espacial de los combates contra jefes (Historial → Informe → Repetición): la arena vista desde arriba, con cada jugador por clase y el jefe moviéndose en el tiempo y las muertes marcadas, al ritmo de la línea de tiempo. Los combates se graban así desde esta versión; los movimientos se quedan en tu PC y nunca se suben.

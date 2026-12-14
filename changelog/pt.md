@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.2
+
+- Adicionado: Alertas de mecânicas de chefe para Sanctuary Ludra (Fácil) e Rahu: uma janela sobre o jogo indica a mecânica que vem, o que fazer e a contagem até o golpe; as letais em vermelho com um som. O enrage de 10 minutos de Ludra é avisado um minuto antes. Liga ou desliga nas Opções (Alertas de mecânicas de chefe).
+- Adicionado: Replay espacial: a direção do chefe, seus lançamentos com barra de conjuração, suas áreas de perigo, marcadores no chão e objetos de mecânica, as equipes vermelha e azul de Colours e uma linha de cada jogador até o chefe com a habilidade usada. Gravado a partir desta versão; fica no seu PC.
+- Corrigido: O Bittercold Wind do Sorcerer não aparece mais como dezenas de linhas sem nome quando o grupo tem dois Sorcerer: o dano vai para o Sorcerer que o lançou.
+
 ## 0.99.1
 
 - Adicionado: Histórico: replay espacial das lutas contra chefes (Histórico → Relatório → Replay): a arena vista de cima, com cada jogador por classe e o chefe se movendo no tempo e as mortes marcadas, junto com a linha do tempo do replay. Os combates são gravados assim a partir desta versão; os movimentos ficam no seu PC e nunca são enviados.

@@ -1,3 +1,5 @@
+import MECHANICS from "../../../data/bossMechanics.json" with { type: "json" };
+
 type ReplaySkill = {
   actorId: number;
   name: string;
@@ -165,6 +167,53 @@ export function arenaBox(tracks: readonly ArenaTrack[]) {
   const [y0, y1] = range(ys);
   const side = Math.max(ARENA_MIN_CM, x1 - x0, y1 - y0) * (1 + 2 * ARENA_MARGIN);
   return { x: (x0 + x1 - side) / 2, y: (y0 + y1 - side) / 2, side };
+}
+
+// ---------- boss scene ----------
+/** What a saved boss fight shows on the ground (FightRecord.scene): times in ms from the start, places in cm. */
+export type FightScene = {
+  /** [ms, degrees]: the boss faces (cos h, sin h) in world and arena coordinates from ms until the next one. */
+  headings?: [number, number][];
+  /** [ms, caster id, skill code, cast ms, target id]. */
+  casts?: [number, number, number, number, number][];
+  /** [ms, skill code, x, y, ms to the hit]. */
+  marks?: [number, number, number, number, number][];
+  /** [arrival ms, leaving ms (-1: stays to the end), object code, x, y, degrees]. */
+  objects?: [number, number, number, number, number, number][];
+  /** [ms, player id, 1 red | 2 blue]: changes only. */
+  teams?: [number, number, number][];
+};
+/** A row of src/data/bossMechanics.json: `impactMs` from the announced cast to the hit, sizes in metres. */
+export type MechSkill = {
+  id: string; name: string; codes: number[]; impactMs: number; lead: number; lethal: boolean;
+  shape: string; r?: number; w?: number; angle?: number; objects?: number[];
+};
+
+const mechSkills = (mobCode?: number): MechSkill[] => (MECHANICS.bosses as Record<string, { skills: MechSkill[] }>)[String(mobCode)]?.skills ?? [];
+/** The boss's table row for a skill code (cast or ground marker). */
+export const mechSkill = (mobCode: number | undefined, code: number) => mechSkills(mobCode).find((s) => s.codes.includes(code));
+/** The boss's table row whose skill places this object. */
+export const mechObject = (mobCode: number | undefined, code: number) => mechSkills(mobCode).find((s) => s.objects?.includes(code));
+
+// Scene lists hold a few hundred rows at most: a scan per frame is cheaper than keeping indexes.
+/** Where the boss faces at `atMs` (degrees), undefined before the first heading. */
+export function headingAt(headings: FightScene["headings"] = [], atMs: number) {
+  let heading: number | undefined;
+  for (const [ms, deg] of headings) if (ms <= atMs) heading = deg;
+  return heading;
+}
+/** Casts under way at `atMs`. */
+export const castsAt = (casts: FightScene["casts"] = [], atMs: number) => casts.filter(([ms, , , castMs]) => ms <= atMs && atMs < ms + castMs);
+/** Ground markers waiting for their hit at `atMs`. */
+export const marksAt = (marks: FightScene["marks"] = [], atMs: number) => marks.filter(([ms, , , , hitMs]) => ms <= atMs && atMs < ms + hitMs);
+/** Objects on the ground at `atMs`. */
+export const objectsAt = (objects: FightScene["objects"] = [], atMs: number) =>
+  objects.filter(([from, until]) => from <= atMs && (until === -1 || atMs < until));
+/** A player's Colours team at `atMs` (1 red, 2 blue), undefined until it gets one. */
+export function teamAt(teams: FightScene["teams"] = [], playerId: number, atMs: number) {
+  let team: number | undefined;
+  for (const [ms, id, colour] of teams) if (id === playerId && ms <= atMs) team = colour;
+  return team;
 }
 
 /** Damage per second across equal slices of elapsed time. */
