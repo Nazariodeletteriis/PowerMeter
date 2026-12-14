@@ -72,6 +72,15 @@ pub struct FightScene {
     /// Colours teams on each change: [ms, player, 1 red / 2 blue].
     #[serde(default)]
     pub teams: Vec<[i32; 3]>,
+    /// The boss's current HP read from the game: [ms, HP], on each change at most every `HP_STEP_MS`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub boss_hp: Vec<[i32; 2]>,
+    /// Hits the players took from mobs: [ms, player, damage, skill].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub taken: Vec<[i32; 4]>,
+    /// The names of the skills in `casts` and `taken`, by code (filled when the fight is saved).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub names: std::collections::BTreeMap<i32, String>,
 }
 
 /// One entity's moves in a fight: `points` are [ms from the fight's start, x cm, y cm], oldest first, the first one

@@ -2,6 +2,14 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.3
+
+- Añadido: Repetición rediseñada: el jefe con su retrato (Ludra), un anillo para sus PV y una marca hacia donde mira; un panel del jefe con PV, objetivo actual y lanzamiento en curso; estelas detrás de todos, una línea hacia el objetivo del jefe y sus golpes grandes flotando sobre él.
+- Añadido: Controles de la repetición: velocidades de 0,25× a 4×, Espacio, flechas, Inicio y Fin, y arrastrar sobre el gráfico para moverse por el combate.
+- Añadido: Paneles de la repetición: daño, DPS medio y daño recibido del grupo en ese momento, los últimos eventos (lanzamientos del jefe, muertes, regresos, muerte del jefe) y cuatro vistas: DPS apilado por jugador, Salud (PV del jefe y quién estaba vivo), Build y Daño recibido por jugador y habilidad.
+- Añadido: Los combates contra jefes registran ahora los PV del jefe y cada golpe que reciben los jugadores, para la repetición (se quedan en tu PC). En los combates antiguos los PV del jefe se estiman a partir del daño infligido.
+- Corregido: El daño recibido de jefes y monstruos ahora se cuenta: la pestaña Daño recibido del informe y el golpe mortal de cada muerte aparecen rellenados.
+
 ## 0.99.2
 
 - Añadido: Avisos de mecánicas de jefe para Sanctuary Ludra (Fácil) y Rahu: una ventana sobre el juego indica la mecánica que llega, qué hacer y la cuenta atrás hasta el golpe; las letales en rojo con un sonido. El enrage de 10 minutos de Ludra se avisa un minuto antes. Se activan o desactivan en Opciones (Avisos de mecánicas de jefe).

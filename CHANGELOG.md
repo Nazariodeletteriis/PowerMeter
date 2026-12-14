@@ -4,6 +4,14 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.3
+
+- Added: Replay redesigned: the boss shown with its portrait (Ludra), a ring for its HP and a notch where it faces; a boss panel with HP, current target and the cast under way; trails behind everyone, a line to the boss's target and its big hits floating over it.
+- Added: Replay controls: speeds from 0.25× to 4×, Space, arrow keys, Home and End, and drag on the chart to move through the fight.
+- Added: Replay panels: the group's damage, average DPS and damage taken at that moment, the latest events (boss casts, deaths, returns, kill) and four views: stacked DPS per player, Health (the boss's HP and who was alive), Build and Damage taken per player and skill.
+- Added: Boss fights now record the boss's HP and every hit the players take, for the replay (kept on your PC). Older fights show the boss's HP estimated from the damage dealt.
+- Fixed: Damage taken from bosses and monsters is now counted: the report's Damage taken tab and the killing blow of each death are filled in.
+
 ## 0.99.2
 
 - Added: Boss mechanic alerts for Sanctuary Ludra (Easy) and Rahu: a popup over the game names the mechanic about to land, says what to do and counts down to the hit, the lethal ones in red with a chime; Ludra's 10-minute enrage is announced a minute early. On or off in Options (Boss mechanic alerts).

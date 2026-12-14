@@ -394,6 +394,12 @@ fn ludra_pull_scene_and_alerts() {
     assert!(out.is_empty(), "objects out of the arena: {out:?}");
     let teams: std::collections::HashSet<i32> = scene.teams.iter().map(|e| e[1]).collect();
     assert!(teams.len() >= 9, "players in a Colours team: {teams:?}");
+    // The boss's HP read from the game falls over the pull; the players' hits taken carry their skill.
+    let hp = &scene.boss_hp;
+    eprintln!("boss HP readings {}, first {:?}, last {:?}; hits taken {}, JSON {} KB", hp.len(), hp.first(), hp.last(),
+        scene.taken.len(), serde_json::to_string(&scene).map_or(0, |j| j.len() / 1024));
+    assert!(hp.len() >= 100 && hp.last().unwrap()[1] < hp.first().unwrap()[1], "boss HP readings");
+    assert!(scene.taken.len() >= 300 && scene.taken.iter().all(|h| h[2] >= 0 && h[3] > 0), "hits taken");
     let p8: Vec<&(i64, String, i64)> = alerts.iter().filter(|a| a.0 >= from && a.0 <= to).collect();
     for a in &p8 {
         eprintln!("+{:>6.1} s {:<10} lands +{:.1} s", (a.0 - from) as f64 / 1e3, a.1, (a.2 - from) as f64 / 1e3);
@@ -408,3 +414,4 @@ fn ludra_pull_scene_and_alerts() {
     // Nothing from the short spawns at 23:42:31 / :36 or after the wipe.
     assert!(!alerts.iter().any(|a| a.0 > to + 2_000), "alerts after the wipe");
 }
+

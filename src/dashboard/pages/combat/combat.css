@@ -246,53 +246,365 @@
   }
 }
 
-.cbReplay {
+/* ---------- Replay (FightReplay.tsx) ----------
+   Scene and views on the left, party and events on the right when the replay is at least 1100 px wide (its own
+   width, not the window's: in the report it sits beside the menu). Everything inside the scene is drawn from the
+   cursor; transitions here are for UI state only. */
+.cbReplayRoot {
+  container-type: inline-size;
+}
+.cbReplayRoot:focus-visible {
+  outline: none;
+}
+.cbReplay,
+.cbReplayMain,
+.cbReplaySide {
   display: grid;
   gap: 12px;
+  min-width: 0;
+  align-content: start;
+}
+@container (min-width: 1100px) {
+  .cbReplay {
+    grid-template-columns: minmax(0, 1fr) clamp(360px, 32%, 460px);
+    align-items: start;
+  }
 }
 .cbReplaySection,
 .cbReplayEmpty {
-  padding: 14px 16px;
+  padding: 12px 14px;
   min-width: 0;
 }
-.cbReplayControls,
-.cbReplayChartHead,
-.cbReplaySelect,
-.cbReplayRange {
+.cbReplaySection > .kicker {
+  margin: 0 0 6px;
+}
+.cbReplayNote {
+  font-size: 12px;
+  color: var(--pm-t2);
+  margin: 8px 0 0;
+}
+
+/* Own window: fills it. The scene and the party side by side, transport and views across the bottom, so the scene
+   keeps what height is left even at 1024 x 600. */
+.cbReplayRoot.detached {
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 10px;
+  background: var(--pm-bg);
+}
+.detached .cbReplay {
+  height: 100%;
+  gap: 10px;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 34%, 460px);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+.detached .cbReplayMain {
+  display: contents;
+}
+.detached .cbReplayControls,
+.detached .cbReplayViews {
+  grid-column: 1 / -1;
+}
+.detached .cbReplaySide {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+  overflow: auto;
+  gap: 10px;
+}
+.detached .cbReplayViews {
+  padding: 6px 12px 8px;
+}
+.detached .cbReplayViews .cbTabs {
+  margin-bottom: 6px;
+}
+.detached .cbReplayViews .cbTabs button {
+  height: 30px;
+}
+/* A fixed height: switching views never resizes the scene. */
+.detached .cbReplayView {
+  height: 22vh;
+  overflow: auto;
+}
+.detached .cbReplayChart {
+  height: calc(22vh - 50px);
+  min-height: 60px;
+}
+
+/* Stage: boss frame over the scene. */
+.cbReplayStage {
+  container-type: size;
+  height: clamp(420px, 70vh, 860px);
+  padding: 10px 12px;
+  min-width: 0;
+}
+/* No positions recorded (older fights): only the boss frame. */
+.cbReplayStage.flat {
+  container-type: inline-size;
+  height: auto;
+}
+.flat .cbBossFrame {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cbStageBody {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.detached .cbReplayStage {
+  grid-column: 1;
+  grid-row: 1;
+  height: auto;
+  min-height: 0;
+}
+.cbBossFrame {
+  display: grid;
+  grid-template-columns: 44px minmax(170px, 1.5fr) minmax(110px, 0.8fr) minmax(150px, 1fr) auto;
+  align-items: center;
+  gap: 6px 14px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--pm-line);
+  font-size: 12px;
+}
+/* A narrow stage: name and HP across the top, target and cast under them. */
+@container (max-width: 760px) {
+  .cbBossFrame {
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .cbBossPortrait {
+    grid-row: span 2;
+  }
+  .cbBossMain {
+    grid-column: 2 / 4;
+  }
+  .cbBossAim {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .cbBossCast {
+    grid-row: 2;
+    grid-column: 3;
+  }
+  .cbBossFrame > .btn {
+    grid-row: 1;
+    grid-column: 4;
+  }
+}
+/* A wide, short stage (the window, or the tab at 1024 px): the frame stands at the left of the scene. */
+@container (min-aspect-ratio: 3 / 2) {
+  .cbStageBody {
+    flex-direction: row;
+  }
+  .cbBossFrame {
+    flex: none;
+    width: 210px;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 14px 10px;
+    margin: 0 14px 0 0;
+    padding: 0 14px 0 0;
+    border-bottom: 0;
+    border-right: 1px solid var(--pm-line);
+  }
+  .cbBossPortrait {
+    grid-row: 1;
+  }
+  .cbBossMain,
+  .cbBossAim,
+  .cbBossCast {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+  .cbBossFrame > .btn {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: start;
+  }
+}
+.cbBossPortrait {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--pm-s1), 0 0 0 3px color-mix(in srgb, var(--pm-err) 70%, transparent);
+}
+.cbBossNoPortrait {
+  display: grid;
+  place-items: center;
+  background: var(--pm-s2);
+}
+/* No portrait: the same diamond as on the scene. */
+.cbBossNoPortrait::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: color-mix(in srgb, var(--pm-err) 55%, var(--pm-s1));
+  border: 1.5px solid var(--pm-t1);
+}
+.cbBossMain {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.cbBossTitle {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  font-size: 14px;
 }
-.cbReplayControls,
-.cbReplayChartHead {
+.cbBossTitle strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cbBossTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--pm-warn);
+  white-space: nowrap;
+}
+.cbBossHpBar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--pm-s3);
+  overflow: hidden;
+}
+.cbBossHpBar > span,
+.cbBossCastBar > span,
+.cbPartyBar > span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+}
+.cbBossHpBar > span {
+  background: var(--pm-err);
+}
+/* Estimated HP: striped bar and a dashed tag, not only a colour. */
+.cbBossHp.est .cbBossHpBar > span {
+  background: repeating-linear-gradient(135deg, var(--pm-err) 0 6px, color-mix(in srgb, var(--pm-err) 45%, transparent) 6px 9px);
+}
+.cbBossHpText {
+  display: flex;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--pm-t2);
 }
-.cbReplayChartHead {
-  justify-content: space-between;
+.cbBossHpText em,
+.cbHealthLabel em {
+  font-family: var(--pm-sans);
+  font-style: normal;
+  font-size: 10px;
+  color: var(--pm-warn);
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.cbBossLabel {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pm-t3);
+}
+.cbBossAim,
+.cbBossCast {
+  min-width: 0;
+}
+.cbBossAim .cbReplayWho {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cbBossNone {
+  color: var(--pm-t3);
+}
+.cbBossCast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: baseline;
+}
+.cbBossCast .cbBossLabel,
+.cbBossCastBar {
+  grid-column: 1 / -1;
+}
+.cbBossCast.lethal .cbBossLabel {
+  color: var(--pm-err);
+}
+.cbBossCastName {
+  color: var(--pm-t1);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cbBossCastBar {
+  height: 2px;
+  margin-top: 4px;
+  background: var(--pm-line);
+}
+.cbBossCastBar > span {
+  background: var(--pm-t2);
+}
+.cbBossCast.lethal .cbBossCastBar > span {
+  background: var(--pm-err);
+}
+
+/* Transport. */
+.cbReplayControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--pm-s1);
+  border: 1px solid var(--pm-line);
+  border-radius: 8px;
 }
 .cbReplayRange {
-  flex: 1 1 230px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 220px;
   font-size: 12px;
   white-space: nowrap;
 }
 .cbReplayRange input {
   flex: 1;
-  min-width: 70px;
+  min-width: 80px;
   accent-color: var(--pm-red);
 }
-.cbReplaySelect {
-  color: var(--pm-t2);
-  font-size: 12px;
-  min-width: 0;
+.cbReplayControls .cbSeg button {
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 120ms ease, color 120ms ease;
 }
-.cbReplaySelect select {
-  max-width: 200px;
+.cbReplayControls .cbSeg button:focus-visible {
+  outline-offset: -2px;
 }
-.cbReplayRange input:focus-visible,
-.cbReplayEvent:focus-visible {
-  outline: 2px solid var(--pm-red);
-  outline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .cbReplayControls .cbSeg button:hover {
+    color: var(--pm-t1);
+  }
+}
+
+/* Views under the scene. */
+.cbReplayViews .cbTabs {
+  margin-bottom: 10px;
 }
 .cbReplayCursor,
 .cbReplayDeathMark {
@@ -305,19 +617,152 @@
 }
 .cbReplayDeathMark {
   background: var(--pm-err);
-  opacity: 0.6;
+  opacity: 0.3;
 }
-.cbReplayNote {
-  font-size: 12px;
-  color: var(--pm-t2);
-  margin: 8px 0 0;
-}
-.cbReplayPanels {
+.cbDps {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
+  gap: 4px;
 }
+.cbReplayChart {
+  height: 160px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.cbDpsArea {
+  fill: var(--c);
+  stroke: var(--pm-s1);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.cbDpsPeak {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 10px;
+  color: var(--pm-t3);
+  pointer-events: none;
+}
+.cbDpsCasts {
+  position: relative;
+  height: 16px;
+  font-size: 10px;
+  color: var(--pm-t2);
+}
+.cbDpsCast {
+  position: absolute;
+  top: 0;
+  max-width: 9%;
+  padding-left: 3px;
+  border-left: 1px solid var(--pm-t3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cbDpsCastTick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 6px;
+  background: var(--pm-t3);
+}
+.cbHealth {
+  display: grid;
+  grid-template-columns: minmax(90px, 160px) minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: center;
+  font-size: 12px;
+}
+.cbHealthRow {
+  display: contents;
+}
+.cbHealthLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cbHealthLane {
+  position: relative;
+  height: 12px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--c) 30%, transparent);
+  cursor: crosshair;
+  touch-action: none;
+}
+.cbHealthLane.boss {
+  height: 64px;
+  background: var(--pm-bg);
+  border: 1px solid var(--pm-line);
+}
+.cbHealthHp {
+  fill: none;
+  stroke: var(--pm-err);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.cbHealthHp.est {
+  stroke-dasharray: 5 3;
+}
+.cbHealthNa {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--pm-t3);
+}
+.cbHealthGap {
+  position: absolute;
+  inset-block: 0;
+  background: repeating-linear-gradient(135deg, var(--pm-s3) 0 4px, transparent 4px 8px);
+}
+/* Dead spans: hatched, named in their title. */
+.cbHealthDead,
+.cbHealthSwatch.dead {
+  background: repeating-linear-gradient(135deg, var(--pm-err) 0 3px, color-mix(in srgb, var(--pm-err) 30%, transparent) 3px 6px);
+}
+.cbHealthDead {
+  position: absolute;
+  inset-block: 0;
+}
+.cbHealthKey {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cbHealthSwatch {
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--pm-t2) 30%, transparent);
+}
+.cbHealthSwatch.dead {
+  margin-left: 8px;
+}
+.cbBuildHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 8px;
+}
+.cbTaken thead th:not(:first-child) {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cbTakenFatal {
+  margin-right: 4px;
+  color: var(--pm-err);
+  vertical-align: -2px;
+}
+
+/* Tables (party, build, damage taken). */
 .cbReplayTable {
   overflow-x: auto;
 }
@@ -328,10 +773,11 @@
 }
 .cbReplayTable td,
 .cbReplayTable th {
-  padding: 8px 5px;
+  padding: 7px 4px;
   border-bottom: 1px solid var(--pm-line);
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .cbReplayTable thead th {
   color: var(--pm-t2);
@@ -340,42 +786,116 @@
 .cbReplayTable th:first-child {
   text-align: left;
 }
+.cbReplayTable tbody th {
+  font-weight: 500;
+}
 .cbReplayWho {
   display: flex;
   align-items: center;
   gap: 6px;
-  overflow-wrap: anywhere;
+  min-width: 0;
 }
 .cbReplaySelected {
   background: var(--pm-tint);
 }
+.cbParty tbody th {
+  width: 40%;
+  max-width: 150px;
+  padding-block: 5px;
+}
+.cbPartyWho {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cbPartyName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cbPartyBar {
+  display: block;
+  height: 2px;
+}
+.cbPartyBar > span {
+  background: var(--pm-grey);
+}
+.cbPartyDead .cbPartyName {
+  color: var(--pm-t3);
+}
+.cbPartySkull {
+  flex: none;
+  color: var(--pm-err);
+}
+.cbPartyNa {
+  color: var(--pm-t3);
+}
+.cbParty tbody tr {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cbParty tbody tr:hover {
+    background: var(--pm-s2);
+  }
+  .cbParty tbody tr.cbReplaySelected:hover {
+    background: var(--pm-tint);
+  }
+}
+
+/* Event feed. */
 .cbReplayEvents {
   list-style: none;
   padding: 0;
-  margin: 8px 0 0;
-  max-height: 335px;
-  overflow: auto;
+  margin: 0;
 }
 .cbReplayEvent {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
   align-items: start;
   gap: 8px;
   width: 100%;
   text-align: left;
-  padding: 7px 4px;
+  padding: 6px 4px;
   border: 0;
   border-bottom: 1px solid var(--pm-line);
   background: transparent;
   color: var(--pm-t1);
   cursor: pointer;
   font-size: 12px;
+  transition: background-color 120ms ease;
 }
-.cbReplayEvent:hover {
-  background: var(--pm-s3);
+@media (hover: hover) and (pointer: fine) {
+  .cbReplayEvent:hover {
+    background: var(--pm-s2);
+  }
 }
-.cbReplayEvent strong {
+.cbReplayEvent:focus-visible {
+  outline: 2px solid var(--pm-red);
+  outline-offset: -2px;
+}
+.cbFeedIcon {
+  display: grid;
+  place-items: center;
+  height: 16px;
+  font-size: 14px;
+  color: var(--pm-t2);
+}
+.cbReplayEvent.death .cbFeedIcon,
+.cbReplayEvent.lethal .cbFeedIcon {
   color: var(--pm-err);
+}
+.cbReplayEvent.return .cbFeedIcon {
+  color: var(--pm-ok);
+}
+.cbReplayEvent.kill .cbFeedIcon {
+  color: var(--pm-warn);
 }
 .cbReplayEventText {
   display: grid;
@@ -385,53 +905,30 @@
 .cbReplayEvent small {
   color: var(--pm-t2);
 }
-@media (max-width: 860px) {
-  .cbReplayPanels {
-    grid-template-columns: 1fr;
-  }
-}
-.cbReplayChart {
-  height: 150px;
+.cbReplayEvent .mono {
+  color: var(--pm-t2);
 }
 
-/* Spatial replay: arena beside the timeline (tab), or filling its own window. */
-.cbReplayStage {
-  display: grid;
-  grid-template-columns: minmax(240px, min(46%, 58vh)) minmax(0, 1fr);
-  gap: 16px;
-  align-items: stretch;
-}
-.cbReplayTimeline {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.cbReplayStage .cbReplayChart {
-  flex: 1;
-  height: auto;
-  min-height: 150px;
-}
+/* Scene. */
 .cbArena {
+  position: relative;
+  flex: 1;
   display: flex;
-  flex-direction: column;
   min-width: 0;
   min-height: 0;
-}
-.cbArena .cbReplayChartHead {
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-}
-.cbArenaScale {
-  flex: 1;
-  font-size: 11px;
-  color: var(--pm-t3);
-  white-space: nowrap;
 }
 .cbArenaMap {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
-  min-height: 0;
+  height: 100%;
+}
+.cbArenaScale {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: 11px;
+  color: var(--pm-t3);
+  pointer-events: none;
 }
 .cbArenaFloor {
   fill: var(--pm-bg);
@@ -443,26 +940,16 @@
   stroke: var(--pm-line);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
-  opacity: 0.55;
+  opacity: 0.4;
 }
 .cbArenaPawn {
   cursor: pointer;
-  transition: opacity 150ms ease;
 }
-.cbArenaPawn circle,
-.cbArenaPawn rect {
+.cbArenaPawn circle {
   fill: color-mix(in srgb, var(--c) 30%, var(--pm-s1));
   stroke: var(--c);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
-  transition: fill 150ms ease, stroke 150ms ease;
-}
-.cbArenaPawn.boss {
-  cursor: default;
-}
-.cbArenaPawn rect {
-  fill: color-mix(in srgb, var(--c) 55%, var(--pm-s1));
-  stroke: var(--pm-t1);
 }
 .cbArenaPawn.dead circle {
   fill: var(--pm-s3);
@@ -487,10 +974,93 @@
   pointer-events: none;
 }
 .cbArenaInit,
-.cbReplayWin .cbArenaName {
+.detached .cbArenaName {
   font-size: 1.6px;
 }
-/* Boss scene (FightArena): ground under the pawns, in the fixed alert red whatever the palette. */
+/* A short window: the names keep a readable size. */
+@container (max-height: 460px) {
+  .detached .cbArenaName {
+    font-size: 2.4px;
+  }
+}
+.cbArenaName {
+  paint-order: stroke;
+  stroke: var(--pm-bg);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+}
+.cbArenaSkill {
+  fill: var(--pm-t2);
+  font-weight: 500;
+}
+/* Boss token: portrait (or diamond) inside an HP ring, red, dashed when estimated; the notch is where it faces. */
+.cbArenaHpTrack {
+  fill: color-mix(in srgb, var(--pm-bg) 75%, transparent);
+  stroke: var(--pm-s3);
+  stroke-width: 0.7;
+}
+.cbArenaHp {
+  fill: none;
+  stroke: var(--pm-err);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+}
+.cbArenaHp.est {
+  stroke-dasharray: 0.9 0.5;
+  stroke-linecap: butt;
+}
+.cbArenaNotch {
+  fill: var(--pm-t1);
+}
+.cbArenaBossEdge {
+  fill: none;
+  stroke: var(--pm-bg);
+  stroke-width: 0.3;
+}
+.cbArenaBossMark {
+  fill: color-mix(in srgb, var(--pm-err) 55%, var(--pm-s1));
+  stroke: var(--pm-t1);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.cbArenaBoss.dead {
+  opacity: 0.45;
+}
+.cbArenaBoss.dead image {
+  filter: grayscale(1);
+}
+.cbArenaTrail line {
+  stroke: var(--c);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.cbArenaAim {
+  stroke: var(--pm-err);
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.cbArenaFloat {
+  fill: var(--pm-t1);
+  font-family: var(--pm-mono);
+  font-size: 2.2px;
+  font-weight: 600;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--pm-bg);
+  stroke-width: 0.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.cbArenaFloat.taken {
+  fill: var(--pm-redt);
+  font-size: 1.7px;
+  text-anchor: start;
+}
+/* Boss scene: ground under the pawns, in the fixed alert red whatever the palette. */
 .cbArenaDanger {
   fill: color-mix(in srgb, var(--pm-err) 12%, transparent);
   stroke: color-mix(in srgb, var(--pm-err) 45%, transparent);
@@ -525,90 +1095,17 @@
   stroke: var(--team);
   stroke-width: 2px;
 }
+.cbArenaPawn circle.cbArenaStruck {
+  fill: none;
+  stroke: var(--pm-err);
+}
 .cbArenaTeam.team1 { --team: var(--pm-err); }
 .cbArenaTeam.team2 { --team: #4d9dff; }
-.cbArenaSkill {
-  fill: var(--pm-t2);
-  font-weight: 500;
-}
-.cbArenaCast {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: baseline;
-  column-gap: 8px;
-  margin-bottom: 6px;
-  font-size: 12px;
-  color: var(--pm-t2);
-}
-.cbArenaCastLabel {
-  font-size: 11px;
-  color: var(--pm-t3);
-}
-.cbArenaCastName {
-  color: var(--pm-t1);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cbArenaCastBar {
-  grid-column: 1 / -1;
-  height: 2px;
-  margin-top: 4px;
-  background: var(--pm-line);
-}
-.cbArenaCastBar > span {
-  display: block;
-  height: 100%;
-  background: var(--pm-t2);
-  transform-origin: left;
-}
-.cbArenaCast.lethal .cbArenaCastBar > span {
-  background: var(--pm-err);
-}
-.cbArenaName {
-  paint-order: stroke;
-  stroke: var(--pm-bg);
-  stroke-width: 0.6px;
-  stroke-linejoin: round;
-}
-.cbReplayWin {
-  height: 100vh;
-  box-sizing: border-box;
-  padding: 12px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 26%);
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 12px;
-  background: var(--pm-bg);
-}
-.cbReplayWin > .card {
-  min-height: 0;
-  overflow: auto;
-}
-.cbReplayWin > .cbReplayWinArena {
-  display: flex;
-  overflow: hidden;
-}
-.cbReplayWinArena .cbArena {
-  flex: 1;
-}
-.cbReplayWinArena .cbArenaMap {
-  flex: 1;
-  width: 100%;
-  height: auto;
-  aspect-ratio: auto;
-}
-/* Beside the arena the table is the legend: player, damage, deaths. */
-.cbReplayWin .cbReplayTable :is(th, td):is(:nth-child(3), :nth-child(4)) {
-  display: none;
-}
-.cbReplayWinBar {
-  grid-column: 1 / -1;
-}
-.cbReplayWinBar .cbReplayChart {
-  height: 80px;
-}
-.cbReplayWinBar .cbReplayControls {
-  margin-bottom: 8px;
+
+@media (prefers-reduced-motion: reduce) {
+  .cbReplayControls .cbSeg button,
+  .cbParty tbody tr,
+  .cbReplayEvent {
+    transition: none;
+  }
 }

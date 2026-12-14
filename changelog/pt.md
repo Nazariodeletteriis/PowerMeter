@@ -2,6 +2,14 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.3
+
+- Adicionado: Replay redesenhado: o chefe com seu retrato (Ludra), um anel para seus PV e uma marca para onde ele olha; um painel do chefe com PV, alvo atual e lançamento em andamento; rastros atrás de todos, uma linha até o alvo do chefe e seus golpes grandes flutuando sobre ele.
+- Adicionado: Controles do replay: velocidades de 0,25× a 4×, Espaço, setas, Home e End, e arrastar no gráfico para se mover pelo combate.
+- Adicionado: Painéis do replay: dano, DPS médio e dano recebido do grupo naquele momento, os últimos eventos (lançamentos do chefe, mortes, retornos, abate) e quatro visões: DPS empilhado por jogador, Saúde (PV do chefe e quem estava vivo), Build e Dano recebido por jogador e habilidade.
+- Adicionado: Os combates contra chefes agora registram os PV do chefe e cada golpe que os jogadores recebem, para o replay (fica no seu PC). Em combates antigos os PV do chefe são estimados a partir do dano causado.
+- Corrigido: O dano recebido de chefes e monstros agora é contado: a aba Dano recebido do relatório e o golpe fatal de cada morte aparecem preenchidos.
+
 ## 0.99.2
 
 - Adicionado: Alertas de mecânicas de chefe para Sanctuary Ludra (Fácil) e Rahu: uma janela sobre o jogo indica a mecânica que vem, o que fazer e a contagem até o golpe; as letais em vermelho com um som. O enrage de 10 minutos de Ludra é avisado um minuto antes. Liga ou desliga nas Opções (Alertas de mecânicas de chefe).

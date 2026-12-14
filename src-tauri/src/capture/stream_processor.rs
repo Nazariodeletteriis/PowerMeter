@@ -2196,10 +2196,9 @@ impl StreamProcessor {
                 break;
             }
 
-            // Skip 7-digit NPC skills
-            if (1_000_000..=9_999_999).contains(&exact_skill_code) {
-                break;
-            }
+            // A 7-digit NPC skill: a mob's hit, booked as damage taken (`append_damage`), then the record ends the
+            // parse as it always did, and counts as nothing parsed so the other readers still look at the packet.
+            let npc_skill = (1_000_000..=9_999_999).contains(&exact_skill_code);
 
             // Skip 1-byte UID field
             if offset < packet.len() {
@@ -2293,7 +2292,7 @@ impl StreamProcessor {
             // When the damage is in `second_value`, `first_value` is the actor's
             // power scalar (see above). Recorded per actor so a summon whose spawn
             // packet never arrived can still be tied to its owner.
-            if !first_is_damage && (1_000..=200_000).contains(&first_value) {
+            if !npc_skill && !first_is_damage && (1_000..=200_000).contains(&first_value) {
                 self.data_storage.note_power_scalar(actor_value, first_value);
             }
 
@@ -2453,7 +2452,9 @@ impl StreamProcessor {
                 break;
             }
 
-            if actor_value != target_value {
+            // Only a mob's own hit goes on from an NPC skill record (`append_damage` books it on a player as damage taken).
+            let forward = !npc_skill || (self.data_storage.is_mob(actor_value) && !self.data_storage.is_summon(actor_value));
+            if actor_value != target_value && forward {
                 let mut pdp = ParsedDamagePacket::new();
                 if let Some(ts) = self.override_timestamp {
                     pdp.set_timestamp(ts);
@@ -2471,7 +2472,7 @@ impl StreamProcessor {
                 pdp.set_hex_payload(to_hex(packet));
 
                 self.data_storage.append_damage(pdp);
-            } else if final_damage > 1 && self.data_storage.is_known_player(actor_value) {
+            } else if !npc_skill && final_damage > 1 && self.data_storage.is_known_player(actor_value) {
                 // Self-cast `04 38` record from a known player: an instant SELF-HEAL
                 // (Radiant Recovery / Absolution / Healing Light etc.). The general
                 // parser drops actor==target as self-damage, but for these records the
@@ -2481,6 +2482,9 @@ impl StreamProcessor {
                 // HoTs. (The cast-marker variant breaks out earlier on its and_result.)
                 self.data_storage
                     .append_heal(actor_value, actor_value, resolved_skill_code, final_damage as i64, false);
+            }
+            if npc_skill {
+                break;
             }
 
             parsed_any = true;

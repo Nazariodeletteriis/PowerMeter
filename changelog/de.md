@@ -2,6 +2,14 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.3
+
+- Hinzugefügt: Replay neu gestaltet: der Boss mit seinem Porträt (Ludra), ein Ring für seine HP und eine Kerbe für seine Blickrichtung; ein Boss-Feld mit HP, aktuellem Ziel und laufendem Zauber; Spuren hinter allen, eine Linie zum Ziel des Bosses und seine großen Treffer schwebend darüber.
+- Hinzugefügt: Replay-Steuerung: Geschwindigkeiten von 0,25× bis 4×, Leertaste, Pfeiltasten, Pos1 und Ende sowie Ziehen im Diagramm, um sich durch den Kampf zu bewegen.
+- Hinzugefügt: Replay-Felder: Schaden, durchschnittliche DPS und erlittener Schaden der Gruppe zu diesem Zeitpunkt, die letzten Ereignisse (Zauber des Bosses, Tode, Rückkehr, Kill) und vier Ansichten: gestapelte DPS pro Spieler, Gesundheit (HP des Bosses und wer lebte), Build und erlittener Schaden pro Spieler und Fähigkeit.
+- Hinzugefügt: Bosskämpfe zeichnen jetzt die HP des Bosses und jeden Treffer auf, den die Spieler einstecken, für das Replay (bleibt auf deinem PC). Bei älteren Kämpfen werden die HP des Bosses aus dem verursachten Schaden geschätzt.
+- Behoben: Schaden von Bossen und Monstern wird jetzt gezählt: der Reiter Erlittener Schaden im Bericht und der tödliche Treffer jedes Todes sind ausgefüllt.
+
 ## 0.99.2
 
 - Hinzugefügt: Warnungen für Boss-Mechaniken in Sanctuary Ludra (Easy) und Rahu: ein Popup über dem Spiel nennt die kommende Mechanik, sagt, was zu tun ist, und zählt bis zum Treffer herunter; tödliche in Rot mit Signalton. Ludras 10-Minuten-Enrage wird eine Minute vorher angekündigt. An oder aus in den Optionen (Boss-Mechanik-Warnungen).

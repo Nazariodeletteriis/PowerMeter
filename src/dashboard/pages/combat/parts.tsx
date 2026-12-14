@@ -162,7 +162,10 @@ export type FightRecord = {
   durationMs: number;
   isTrain: boolean;
   actors: FightActor[];
-  details: { skills: FightSkill[]; healSkills?: FightSkill[] };
+  /** `maxHp`: the boss's max HP as the meter saw it (0 when unknown). */
+  details: { skills: FightSkill[]; healSkills?: FightSkill[]; maxHp?: number };
+  /** Boss fights: the game reported the boss's death. Missing on other modes and old records. */
+  killed?: boolean;
   /** Players' deaths (ms from the start, killing blow); missing on records saved before 0.5.64. */
   deaths?: FightDeath[];
   /** The boss's actor id. */

@@ -714,6 +714,7 @@ impl DataStorage {
                 e.0 += dmg;
                 e.1 += 1;
                 inner.last_hit_on.insert(resolved_target, (actor_id, skill_code, dmg));
+                inner.scene.note_taken(pdp.timestamp(), resolved_target, dmg, skill_code);
                 self.damage_generation.fetch_add(1, Ordering::Relaxed);
                 for target_data in inner.target_combat.values_mut() {
                     if let Some(actor_data) = target_data.actors.get_mut(&resolved_target) {
@@ -725,7 +726,6 @@ impl DataStorage {
             }
             return;
         }
-
         // Track player skill usage. Exclude anything that spawned via a mob/summon
         // spawn (40/41 36): a real player never does, so such an entity dealing
         // class-band damage is a summon / spell-effect, not a player.
@@ -1394,6 +1394,9 @@ impl DataStorage {
             *max = hp;
         }
         let max = *max;
+        if inner.boss_entity_ids.contains(&id) {
+            inner.scene.note_hp(id, now, hp);
+        }
         let reset = prev.is_some_and(|p| p < max - max / 20)
             && hp >= max - max / 1000
             && inner.boss_entity_ids.contains(&id)

@@ -1032,8 +1032,21 @@ impl DpsCalculator {
             // Boss fights only: a trash pull's dozens of passers-by would add megabytes to every save.
             track: if mode == "boss" { self.fight_track(&record_actors, target_id, start_time_ms, duration_ms) } else { Vec::new() },
             map: self.data_storage.player_map(),
-            scene: if mode == "boss" { self.data_storage.fight_scene(target_id, start_time_ms, start_time_ms + duration_ms + 5_000) } else { None },
+            scene: if mode == "boss" { self.fight_scene(&record_actors, target_id, start_time_ms, duration_ms) } else { None },
         }
+    }
+
+    /// The boss's scene from the fight's start to a few seconds after its end, with the names of its skills; the hits
+    /// taken only of the fight's players (a field boss has passers-by).
+    fn fight_scene(&self, players: &HashMap<i32, (String, String)>, target_id: i32, start_ms: i64, duration_ms: i64) -> Option<crate::entity::fight_record::FightScene> {
+        let mut scene = self.data_storage.fight_scene(target_id, start_ms, start_ms + duration_ms + 5_000)?;
+        scene.taken.retain(|h| players.contains_key(&h[1]));
+        let codes: HashSet<i32> = scene.casts.iter().map(|c| c[2]).chain(scene.taken.iter().map(|h| h[3])).collect();
+        scene.names = codes
+            .into_iter()
+            .filter_map(|code| Some((code, self.skill_lookup.get_skill_name(code))).filter(|(_, n)| !n.is_empty()))
+            .collect();
+        Some(scene)
     }
 
     /// Where the fight's players (you included) and its target moved from its start to a few seconds after its end.

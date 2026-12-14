@@ -2,6 +2,14 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.3
+
+- Aggiunto: Replay ridisegnato: il boss con il suo ritratto (Ludra), un anello per i suoi HP e una tacca dove guarda; un riquadro del boss con HP, bersaglio attuale e cast in corso; scie dietro a tutti, una linea verso il bersaglio del boss e i suoi colpi più grossi che fluttuano sopra di lui.
+- Aggiunto: Comandi del replay: velocità da 0,25× a 4×, Spazio, frecce, Home e Fine, e trascinamento sul grafico per muoversi nel combattimento.
+- Aggiunto: Pannelli del replay: danno, DPS medio e danni subiti del gruppo in quel momento, gli ultimi eventi (cast del boss, morti, ritorni, kill) e quattro viste: DPS impilato per giocatore, Salute (HP del boss e chi era vivo), Build e Danni subiti per giocatore e abilità.
+- Aggiunto: I combattimenti contro i boss registrano ora gli HP del boss e ogni colpo subito dai giocatori, per il replay (restano sul tuo PC). Nei combattimenti più vecchi gli HP del boss sono stimati dal danno inflitto.
+- Corretto: I danni subiti da boss e mostri ora vengono contati: la scheda Danni subiti del report e il colpo fatale di ogni morte sono compilati.
+
 ## 0.99.2
 
 - Aggiunto: Avvisi delle meccaniche dei boss per Sanctuary Ludra (Easy) e Rahu: un popup sopra il gioco dice quale meccanica sta per arrivare e cosa fare, con il conto alla rovescia al colpo; quelle letali in rosso con un suono. L'enrage dei 10 minuti di Ludra è annunciato un minuto prima. Si accendono e spengono dalle Opzioni (Avvisi meccaniche boss).

@@ -116,11 +116,12 @@ export function buildFightReplay(record: ReplaySource) {
 }
 
 // ---------- positions ----------
-/** Run speed. A gap between two places longer than this move takes is time stood still: hold, then move. */
-const RUN_CM_PER_MS = 0.75;
-/** Margin around the arena, as a share of its side, and its smallest side (one still actor). */
-const ARENA_MARGIN = 0.06;
-const ARENA_MIN_CM = 2000;
+/** Run speed (4.5 m/s). A gap between two places longer than this move takes is time stood still: hold, then move. */
+const RUN_CM_PER_MS = 0.45;
+/** The arena: 10 m around what it frames, its side from 40 to 160 m. */
+const ARENA_PAD_CM = 1000;
+const ARENA_MIN_CM = 4000;
+const ARENA_MAX_CM = 16000;
 
 type TrackSource = { actorId: number; points: readonly (readonly number[])[]; jumps?: readonly number[] };
 export type Spot = { atMs: number; x: number; y: number; jump: boolean };
@@ -157,16 +158,44 @@ export function spotAt(spots: readonly Spot[], atMs: number): { x: number; y: nu
 
 export const deadAt = (dead: ArenaTrack["dead"], atMs: number) => atMs < (dead[replayCountAt(dead, atMs) - 1]?.until ?? -1);
 
-/** Square around the places (0.5th to 99.5th percentile on each axis, so a lone straggler does not shrink the rest). */
-export function arenaBox(tracks: readonly ArenaTrack[]) {
+const percentile = (sorted: readonly number[], p: number) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * p) - 1))];
+
+/**
+ * The square the arena shows, fixed for the whole fight. With the boss's track: centred on the span the boss covers,
+ * wide enough for that span and for 97% of the players' places around it (sampled every max(0.5 s, fight / 400)).
+ * Without: the middle 80% of everyone's places. 10 m around, 40 to 160 m a side.
+ */
+export function arenaBox(tracks: readonly ArenaTrack[], bossId?: number, durationMs = 0) {
+  const boss = tracks.find((track) => track.actorId === bossId);
+  const fit = (cx: number, cy: number, half: number) => {
+    const side = Math.min(ARENA_MAX_CM, Math.max(ARENA_MIN_CM, 2 * (half + ARENA_PAD_CM)));
+    return { x: cx - side / 2, y: cy - side / 2, side };
+  };
+  if (boss) {
+    const step = Math.max(500, durationMs / 400);
+    const times: number[] = [];
+    for (let at = 0; at <= durationMs; at += step) times.push(at);
+    const route = times.map((at) => spotAt(boss.spots, at));
+    const xs = route.map((p) => p.x);
+    const ys = route.map((p) => p.y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+    const reach = tracks.filter((track) => track !== boss)
+      .flatMap((track) => times.map((at) => spotAt(track.spots, at)))
+      .map((p) => Math.max(Math.abs(p.x - cx), Math.abs(p.y - cy)))
+      .sort((a, b) => a - b);
+    return fit(cx, cy, Math.max((x1 - x0) / 2, (y1 - y0) / 2, reach.length ? percentile(reach, 0.97) : 0));
+  }
   const xs = tracks.flatMap((track) => track.spots.map((spot) => spot.x)).sort((a, b) => a - b);
   const ys = tracks.flatMap((track) => track.spots.map((spot) => spot.y)).sort((a, b) => a - b);
   if (!xs.length) return undefined;
-  const range = (values: number[]) => [values[Math.floor(values.length * 0.005)], values[Math.ceil(values.length * 0.995) - 1]];
-  const [x0, x1] = range(xs);
-  const [y0, y1] = range(ys);
-  const side = Math.max(ARENA_MIN_CM, x1 - x0, y1 - y0) * (1 + 2 * ARENA_MARGIN);
-  return { x: (x0 + x1 - side) / 2, y: (y0 + y1 - side) / 2, side };
+  const [x0, x1, y0, y1] = [percentile(xs, 0.1), percentile(xs, 0.9), percentile(ys, 0.1), percentile(ys, 0.9)];
+  return fit((x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0) / 2);
+}
+
+/** The last 2.5 s of an actor's way, in 13 places, oldest first (the tail drawn behind a pawn). */
+export function trailAt(spots: readonly Spot[], atMs: number, tailMs = 2500, count = 13) {
+  return Array.from({ length: count }, (_, k) => spotAt(spots, Math.max(0, atMs - tailMs + (tailMs * k) / (count - 1))));
 }
 
 // ---------- boss scene ----------
@@ -182,6 +211,12 @@ export type FightScene = {
   objects?: [number, number, number, number, number, number][];
   /** [ms, player id, 1 red | 2 blue]: changes only. */
   teams?: [number, number, number][];
+  /** [ms, current HP] the game sent for the boss, on change. Missing before 0.99.3. */
+  bossHp?: [number, number][];
+  /** [ms, player id, damage, skill code]: hits the players took from mobs. Missing before 0.99.3. */
+  taken?: [number, number, number, number][];
+  /** Skill code → name, for the codes in `casts` and `taken`. */
+  names?: Record<string, string>;
 };
 /** A row of src/data/bossMechanics.json: `impactMs` from the announced cast to the hit, sizes in metres. */
 export type MechSkill = {
@@ -216,15 +251,171 @@ export function teamAt(teams: FightScene["teams"] = [], playerId: number, atMs: 
   return team;
 }
 
-/** Damage per second across equal slices of elapsed time. */
-export function replayDamageSeries(events: readonly ReplayEvent[], durationMs: number) {
-  const points = Array<number>(60).fill(0);
-  const sliceMs = Math.max(1, durationMs) / points.length;
+/**
+ * Opacity of a danger area announced at `fromMs` that hits at `hitMs`: from 0.35 at the announce to 1 at the hit, then
+ * down to 0 over `fadeMs`; 0 outside. A function of the cursor, so a seek and playback draw the same frame.
+ */
+export function zoneAlpha(fromMs: number, hitMs: number, atMs: number, fadeMs = 600) {
+  if (atMs < fromMs || atMs >= hitMs + fadeMs) return 0;
+  if (atMs < hitMs) return 0.35 + (0.65 * (atMs - fromMs)) / Math.max(1, hitMs - fromMs);
+  return 1 - (atMs - hitMs) / fadeMs;
+}
+
+/**
+ * A skill's name: the one saved with the fight, else the mechanics table's, else the table's for the cast of the same
+ * ten (a mechanic's hits carry its cast code plus a unit: 1803204 is a hit of the orbs, cast 1803200).
+ */
+export const skillName = (scene: FightScene | undefined, mobCode: number | undefined, code: number) =>
+  scene?.names?.[code] || mechSkill(mobCode, code)?.name || mechSkill(mobCode, code - (code % 10))?.name;
+
+/** Who the boss aims at, at `atMs`: the player its last cast aimed at, none after `endMs` (the kill). */
+export function bossTargetAt(casts: FightScene["casts"] = [], bossId: number | undefined, players: ReadonlySet<number>, atMs: number, endMs = Infinity) {
+  if (atMs >= endMs) return undefined;
+  let target: number | undefined;
+  for (const [ms, caster, , , aim] of casts) if (ms <= atMs && caster === bossId && players.has(aim)) target = aim;
+  return target;
+}
+
+// ---------- clock ----------
+export const SPEEDS = [0.25, 0.5, 0.75, 1, 2, 4];
+/** Smallest move of the cursor; Play this close to the end starts over. */
+export const STEP_MS = 50;
+export const playFrom = (atMs: number, durationMs: number) => (atMs >= durationMs - STEP_MS ? 0 : atMs);
+
+// ---------- damage over time ----------
+export const BUCKET_MS = 500;
+
+/**
+ * Each actor's DPS curve: damage in 0.5 s buckets (hits before 0 and after the end left out, one at the end in the last),
+ * each point the mean of its bucket and up to three before it.
+ */
+export function replayDps(events: readonly ReplayEvent[], durationMs: number) {
+  const count = Math.max(1, Math.ceil(durationMs / BUCKET_MS));
+  const buckets = new Map<number, number[]>();
   for (const event of events) {
-    if (event.kind === "hit" && event.damage !== null) {
-      const index = Math.min(points.length - 1, Math.floor(event.atMs / sliceMs));
-      points[index] += (event.damage * 1000) / sliceMs;
-    }
+    if (event.kind !== "hit" || event.damage === null || event.atMs > durationMs) continue;
+    const row = buckets.get(event.actorId) ?? Array<number>(count).fill(0);
+    row[Math.min(count - 1, Math.floor(event.atMs / BUCKET_MS))] += event.damage;
+    buckets.set(event.actorId, row);
   }
-  return points;
+  const byActor = new Map([...buckets].map(([id, row]) => [id, smoothDps(row)]));
+  return { count, buckets, byActor };
+}
+
+export function smoothDps(buckets: readonly number[]) {
+  return buckets.map((_, i) => {
+    const from = Math.max(0, i - 3);
+    let sum = 0;
+    for (let k = from; k <= i; k++) sum += buckets[k];
+    return (sum * 1000) / (BUCKET_MS * (i - from + 1));
+  });
+}
+
+/** Running total of measured damage after each event (same order as `events`). */
+export function damagePrefix(events: readonly ReplayEvent[]) {
+  let total = 0;
+  return events.map((event) => (total += event.kind === "hit" ? event.damage ?? 0 : 0));
+}
+
+/** Damage up to and including `atMs` from a prefix of `damagePrefix`. */
+export const damageAt = (events: readonly { atMs: number }[], prefix: readonly number[], atMs: number) => prefix[replayCountAt(events, atMs) - 1] ?? 0;
+
+/**
+ * The boss's HP at `atMs`. Read from the game when the fight has readings (null before the first: not known yet),
+ * else its max HP less the party's damage, marked estimated. Zero from the kill on.
+ */
+export function bossHpAt(readings: FightScene["bossHp"], maxHp: number, dealt: number, atMs: number, killedAt?: number) {
+  const max = Math.max(maxHp, ...(readings ?? []).map(([, hp]) => hp));
+  if (!max) return { hp: null, max: 0, estimated: false };
+  if (killedAt !== undefined && atMs >= killedAt) return { hp: 0, max, estimated: false };
+  if (readings?.length) {
+    let reading: [number, number] | undefined;
+    for (const r of readings) if (r[0] <= atMs) reading = r;
+    return { hp: reading ? reading[1] : null, max, estimated: false };
+  }
+  return { hp: Math.max(0, max - dealt), max, estimated: true };
+}
+
+/** The big hits on the boss to float over it: the last three in 0.9 s of at least max(1 000, 95th percentile of all hits). */
+export function bigHitThreshold(events: readonly ReplayEvent[]) {
+  const amounts = events.flatMap((event) => (event.kind === "hit" && event.damage !== null ? [event.damage] : [])).sort((a, b) => a - b);
+  return Math.max(1000, amounts.length ? percentile(amounts, 0.95) : 0);
+}
+export function bigHitsAt(events: readonly ReplayEvent[], atMs: number, threshold: number, windowMs = 900) {
+  return events.slice(replayCountAt(events, atMs - windowMs), replayCountAt(events, atMs))
+    .filter((event): event is ReplayHit => event.kind === "hit" && event.damage !== null && event.damage >= threshold)
+    .slice(-3);
+}
+
+// ---------- damage taken ----------
+export type TakenHit = { atMs: number; actorId: number; damage: number; code: number };
+
+export const takenHits = (scene?: FightScene): TakenHit[] =>
+  (scene?.taken ?? []).filter(([ms, , damage]) => validTime(ms) && validDamage(damage))
+    .map(([atMs, actorId, damage, code]) => ({ atMs, actorId, damage, code }))
+    .sort((a, b) => a.atMs - b.atMs);
+
+/** Each player's damage taken up to and including `atMs`. */
+export function takenAt(hits: readonly TakenHit[], atMs: number) {
+  const totals = new Map<number, number>();
+  for (const hit of hits.slice(0, replayCountAt(hits, atMs))) totals.set(hit.actorId, (totals.get(hit.actorId) ?? 0) + hit.damage);
+  return totals;
+}
+
+/**
+ * Damage taken per player and skill: the seven skills that dealt the most as columns, the rest in "others" (null name).
+ * `fatal` the skills that landed a killing blow on that player.
+ */
+export function takenMatrix(hits: readonly TakenHit[], name: (code: number) => string, deaths: readonly { actorId: number; skillCode?: number }[] = []) {
+  const bySkill = new Map<string, number>();
+  for (const hit of hits) bySkill.set(name(hit.code), (bySkill.get(name(hit.code)) ?? 0) + hit.damage);
+  const ranked = [...bySkill].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([skill]) => skill);
+  const columns: (string | null)[] = ranked.slice(0, 7);
+  if (ranked.length > 7) columns.push(null);
+  const rows = new Map<number, { cells: number[]; counts: number[]; total: number; fatal: Set<number> }>();
+  for (const hit of hits) {
+    const row = rows.get(hit.actorId) ?? { cells: columns.map(() => 0), counts: columns.map(() => 0), total: 0, fatal: new Set<number>() };
+    const at = columns.indexOf(name(hit.code));
+    const column = at === -1 ? columns.length - 1 : at;
+    row.cells[column] += hit.damage;
+    row.counts[column] += 1;
+    row.total += hit.damage;
+    rows.set(hit.actorId, row);
+  }
+  for (const death of deaths) {
+    const row = rows.get(death.actorId);
+    const column = death.skillCode === undefined ? -1 : columns.indexOf(name(death.skillCode));
+    if (row && column !== -1) row.fatal.add(column);
+  }
+  return { columns, rows: [...rows].sort((a, b) => b[1].total - a[1].total || a[0] - b[0]) };
+}
+
+// ---------- events feed ----------
+export type FeedItem =
+  | { kind: "cast"; atMs: number; actorId: number; code: number; name: string; castMs: number }
+  | { kind: "death"; atMs: number; actorId: number; skill: string }
+  | { kind: "return"; atMs: number; actorId: number }
+  | { kind: "kill"; atMs: number };
+
+/**
+ * What happened in the fight, in time order: the boss's named casts (one per announce, a repeat in 3 s is the same),
+ * the players' deaths and returns, the kill.
+ */
+export function replayFeed(
+  record: { scene?: FightScene; mobCode?: number; targetId?: number; deaths?: readonly { actorId: number; atMs: number; skill: string }[] },
+  tracks: readonly ArenaTrack[],
+  killedAt?: number,
+): FeedItem[] {
+  const items: FeedItem[] = [];
+  const last = new Map<number, number>();
+  for (const [atMs, caster, code, castMs] of record.scene?.casts ?? []) {
+    const name = caster === record.targetId ? skillName(record.scene, record.mobCode, code) : undefined;
+    if (!name || atMs - (last.get(code) ?? -Infinity) < 3000) continue;
+    last.set(code, atMs);
+    items.push({ kind: "cast", atMs, actorId: caster, code, name, castMs });
+  }
+  for (const { actorId, atMs, skill } of record.deaths ?? []) if (validTime(atMs)) items.push({ kind: "death", atMs, actorId, skill });
+  for (const track of tracks) for (const { until } of track.dead) if (Number.isFinite(until)) items.push({ kind: "return", atMs: until, actorId: track.actorId });
+  if (killedAt !== undefined) items.push({ kind: "kill", atMs: killedAt });
+  return items.sort((a, b) => a.atMs - b.atMs);
 }

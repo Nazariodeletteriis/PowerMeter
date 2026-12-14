@@ -2,6 +2,14 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.3
+
+- Ajouté : Replay repensé : le boss avec son portrait (Ludra), un anneau pour ses PV et un repère indiquant où il regarde ; un panneau du boss avec PV, cible actuelle et incantation en cours ; des traînées derrière chacun, une ligne vers la cible du boss et ses gros coups qui flottent au-dessus de lui.
+- Ajouté : Commandes du replay : vitesses de 0,25× à 4×, Espace, flèches, Début et Fin, et glisser sur le graphique pour se déplacer dans le combat.
+- Ajouté : Panneaux du replay : dégâts, DPS moyen et dégâts subis du groupe à cet instant, les derniers événements (incantations du boss, morts, retours, kill) et quatre vues : DPS empilés par joueur, Santé (PV du boss et qui était en vie), Build et Dégâts subis par joueur et compétence.
+- Ajouté : Les combats de boss enregistrent désormais les PV du boss et chaque coup reçu par les joueurs, pour le replay (conservés sur ton PC). Pour les combats plus anciens, les PV du boss sont estimés à partir des dégâts infligés.
+- Corrigé : Les dégâts subis des boss et des monstres sont désormais comptés : l'onglet Dégâts subis du rapport et le coup fatal de chaque mort sont renseignés.
+
 ## 0.99.2
 
 - Ajouté : Alertes de mécaniques de boss pour Sanctuary Ludra (Facile) et Rahu : une fenêtre au-dessus du jeu nomme la mécanique qui arrive, dit quoi faire et décompte jusqu'au coup ; les mortelles en rouge avec un son. L'enrage de 10 minutes de Ludra est annoncé une minute avant. Activées ou non dans les Options (Alertes de mécaniques de boss).

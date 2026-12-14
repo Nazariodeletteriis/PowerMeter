@@ -19,6 +19,8 @@ use crate::entity::fight_record::FightScene;
 const KEEP_MS: i64 = 20 * 60_000;
 /// Two 09 38 of the same mechanic closer than this are one cast (a skill announced twice).
 const SAME_CAST_MS: i64 = 3_000;
+/// The boss's HP is kept once per this step: the last reading in a step stands for it.
+const HP_STEP_MS: i64 = 250;
 
 #[derive(Deserialize)]
 struct Table {
@@ -132,6 +134,10 @@ pub struct BossScene {
     /// The last time each mechanic of each boss started, for one alert per cast.
     started: HashMap<(i32, &'static str), i64>,
     pending: Vec<MechAlert>,
+    /// Each boss's current HP (ms, HP), on change.
+    hp: HashMap<i32, VecDeque<(i64, i32)>>,
+    /// Hits players took from mobs: (ms, player, damage, skill).
+    taken: VecDeque<(i64, i32, i32, i32)>,
     /// Bosses gone (dead or despawned) since the last `take_gone`: the popup drops their cards already shown.
     gone: Vec<i32>,
 }
@@ -150,6 +156,28 @@ impl BossScene {
         track.push_back((t, deg));
         while track.front().is_some_and(|&(ft, _)| t - ft > KEEP_MS) {
             track.pop_front();
+        }
+    }
+
+    /// A boss's current HP read at `t`.
+    pub fn note_hp(&mut self, boss: i32, t: i64, hp: i32) {
+        let track = self.hp.entry(boss).or_default();
+        let first = track.len() < 2;
+        match track.back_mut() {
+            Some(last) if t < last.0 || last.1 == hp => return,
+            Some(last) if t - last.0 < HP_STEP_MS && !first => last.1 = hp,
+            _ => track.push_back((t, hp)),
+        }
+        while track.front().is_some_and(|&(ft, _)| t - ft > KEEP_MS) {
+            track.pop_front();
+        }
+    }
+
+    /// A player hit by a mob at `t`.
+    pub fn note_taken(&mut self, t: i64, player: i32, damage: i64, skill: i32) {
+        self.taken.push_back((t, player, damage.clamp(0, i32::MAX as i64) as i32, skill));
+        while self.taken.front().is_some_and(|e| t - e.0 > KEEP_MS) {
+            self.taken.pop_front();
         }
     }
 
@@ -254,9 +282,13 @@ impl BossScene {
             objects: self.objects.values().filter(|o| inside(o.from))
                 .map(|o| [rel(o.from), o.to.map_or(-1, rel), o.code, o.x, o.y, o.heading]).collect(),
             teams: self.teams.iter().filter(|e| inside(e.0)).map(|&(t, p, team)| [rel(t), p, team as i32]).collect(),
+            boss_hp: self.hp.get(&boss).map(|h| h.iter().filter(|e| inside(e.0)).map(|&(t, hp)| [rel(t), hp]).collect()).unwrap_or_default(),
+            taken: self.taken.iter().filter(|e| inside(e.0)).map(|&(t, p, d, s)| [rel(t), p, d, s]).collect(),
+            names: Default::default(),
         };
         scene.objects.sort_unstable();
-        let empty = scene.headings.is_empty() && scene.casts.is_empty() && scene.marks.is_empty() && scene.objects.is_empty();
+        let empty = scene.headings.is_empty() && scene.casts.is_empty() && scene.marks.is_empty() && scene.objects.is_empty()
+            && scene.boss_hp.is_empty() && scene.taken.is_empty();
         (!empty).then_some(scene)
     }
 }
@@ -323,5 +355,21 @@ mod tests {
         assert_eq!(scene.objects, vec![[1_000, 4_000, 2920763, 100, -200, 45]]);
         assert_eq!(scene.marks, vec![[1_500, 1803220, 1, 2, 4200]]);
         assert!(s.fight_scene(7, 20_000, 30_000).is_none());
+    }
+
+    /// HP: a repeat is no change, readings closer than a step keep the last; hits taken keep their time and skill.
+    #[test]
+    fn the_scene_keeps_the_boss_hp_and_the_hits_taken() {
+        let mut s = BossScene::default();
+        s.note_hp(7, 1_000, 900);
+        s.note_hp(7, 1_100, 900);
+        s.note_hp(7, 1_300, 800);
+        s.note_hp(7, 1_400, 700);
+        s.note_hp(7, 1_600, 600);
+        s.note_hp(8, 1_600, 5);
+        s.note_taken(2_000, 3, 1_234, 1803010);
+        let scene = s.fight_scene(7, 1_000, 10_000).unwrap();
+        assert_eq!(scene.boss_hp, vec![[0, 900], [300, 700], [600, 600]]);
+        assert_eq!(scene.taken, vec![[1_000, 3, 1_234, 1803010]]);
     }
 }
