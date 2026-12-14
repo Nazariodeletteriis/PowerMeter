@@ -14,9 +14,9 @@ import "./eventPopup.css";
 /** What the widget's event notice sends (src/widget/eventAlert.ts): the event names and their start (ms). */
 type EventAlert = { names: string[]; start: number; test?: boolean };
 /** A boss mechanic about to land (lib.rs tick, combat::boss_scene): its table id or "enrage", and the hit (epoch ms). */
-type MechAlert = { id: string; lethal: boolean; impact: number };
+type MechAlert = { boss: number; id: string; lethal: boolean; impact: number };
 /** One card of the queue: an event notice, or a mechanic (`mech`, `start` = its hit, no names). */
-type Entry = EventAlert & { at: number; mech?: { id: string; lethal: boolean } };
+type Entry = EventAlert & { at: number; mech?: { boss: number; id: string; lethal: boolean } };
 
 const MECH_NAMES = new Map(Object.values(MECHANICS.bosses).flatMap((boss) => boss.skills.map((skill) => [skill.id, skill.name] as const)));
 
@@ -80,9 +80,13 @@ export function EventPopup() {
     const stopMech = listen<MechAlert[]>("mech-alert", ({ payload }) => {
       const at = Date.now();
       setNow(at);
-      setAlerts((list) => [...list, ...payload.map((m) => ({ names: [], start: m.impact, at, mech: { id: m.id, lethal: m.lethal } }))].sort(byRank));
+      setAlerts((list) => [...list, ...payload.map((m) => ({ names: [], start: m.impact, at, mech: { boss: m.boss, id: m.id, lethal: m.lethal } }))].sort(byRank));
       setShownAt(at);
       setLeaving(false);
+    });
+    // The boss died or wiped: what it still had coming will not land.
+    const stopClear = listen<number[]>("mech-clear", ({ payload }) => {
+      setAlerts((list) => list.filter((a) => !a.mech || !payload.includes(a.mech.boss)));
     });
     const tick = window.setInterval(() => setNow(Date.now()), 1000);
     return () => {
@@ -91,6 +95,7 @@ export function EventPopup() {
       void stopSettings.then((f) => f(), () => {});
       void stopAlerts.then((f) => f(), () => {});
       void stopMech.then((f) => f(), () => {});
+      void stopClear.then((f) => f(), () => {});
     };
   }, []);
 

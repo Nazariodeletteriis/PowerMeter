@@ -1063,6 +1063,11 @@ impl DataStorage {
         self.inner.write().scene.take_due(now)
     }
 
+    /// The bosses gone since the last call (lib.rs's tick: the popup drops their cards).
+    pub fn take_gone_bosses(&self) -> Vec<i32> {
+        self.inner.write().scene.take_gone()
+    }
+
     /// The entities' tracks between `from` and `to` (ms), each led by where it stood at `from` (its last sample before,
     /// moved to `from`): someone standing still sends nothing, and would be missing from the replay's start.
     pub fn tracks_between(&self, ids: &HashSet<i32>, from: i64, to: i64) -> Vec<(i32, Vec<TrackPoint>)> {

@@ -5,8 +5,8 @@
 //! - `09 38 <caster> <flag> <skill u32> 01 02 <target> <heading f32> <x y z> <cast ms varint> ...`: a cast announced
 //!   before it starts, its cast time in ms; the heading is the caster's facing in degrees, atan2 of south and east;
 //! - `02 38 <caster> 00 <skill u32> <seq> <flag> <target> <heading f32> <x y z>`: a cast starting; on the boss, its facing;
-//! - `48 38 <caster> <skill u32> <seq> 02 <4 bytes> <x y z> <heading f32> <ms to the hit u16>`: a ground marker;
-//! - `41 36 <ent> <kind> 00 00 <code u32> 02 <x y z> <heading f32>`: a mechanic object (kinds 0x14 / 0x1C / 0x1F); `42 36 <ent>` it goes.
+//! - `48 38 <caster> <skill u32> <seq> 02 <5 bytes> <x y z> <heading f32> <ms to the hit u16>`: a ground marker;
+//! - `41 36 <ent> <kind> 00 00 <code u32> 00 02 <x y z> <heading f32>`: a mechanic object (kinds 0x14 / 0x1C / 0x1F); `42 36 <ent>` it goes.
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::OnceLock;
@@ -81,7 +81,6 @@ pub fn team_of(skill: i32) -> Option<u8> {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MechAlert {
-    #[serde(skip)]
     pub boss: i32,
     pub id: String,
     pub lethal: bool,
@@ -133,6 +132,8 @@ pub struct BossScene {
     /// The last time each mechanic of each boss started, for one alert per cast.
     started: HashMap<(i32, &'static str), i64>,
     pending: Vec<MechAlert>,
+    /// Bosses gone (dead or despawned) since the last `take_gone`: the popup drops their cards already shown.
+    gone: Vec<i32>,
 }
 
 impl BossScene {
@@ -205,6 +206,7 @@ impl BossScene {
         // The next pull deals the Colours teams again: each player's first team in it is a change.
         if self.pulls.remove(&id).is_some() {
             self.team_now.clear();
+            self.gone.push(id);
         }
         self.pending.retain(|a| a.boss != id);
     }
@@ -234,6 +236,11 @@ impl BossScene {
         });
         due.sort_by_key(|a| a.impact);
         due
+    }
+
+    /// The bosses gone since the last call.
+    pub fn take_gone(&mut self) -> Vec<i32> {
+        std::mem::take(&mut self.gone)
     }
 
     /// The boss's fight from `start` to `end` (ms), times from `start`: None when nothing was seen.
@@ -295,6 +302,8 @@ mod tests {
         s.note_pull(9, Some(LUDRA), 10_000);
         s.note_gone(9, 20_000);
         assert!(s.take_due(600_000).is_empty());
+        assert_eq!(s.take_gone(), [9], "its cards shown go too");
+        assert!(s.take_gone().is_empty());
     }
 
     #[test]

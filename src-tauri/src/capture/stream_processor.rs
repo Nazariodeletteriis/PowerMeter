@@ -503,7 +503,7 @@ impl StreamProcessor {
                     ds.with_scene(|s, code| s.note_pull(target.value, code(target.value), t));
                 }
             }
-            // <caster> <skill> <seq> 02 <4 bytes> <x y z> <heading> <ms to the hit u16>
+            // <caster> <skill> <seq> 02 <5 bytes> <x y z> <heading> <ms to the hit u16>
             Some([0x48, 0x38]) => {
                 let (Some(skill), Some(x), Some(y), Some(d)) = (u32_at(l), f(l + 11), f(l + 15), b.get(l + 27..l + 29)) else { return };
                 if [x, y].iter().all(|v| v.is_finite() && v.abs() < 1e6) {
