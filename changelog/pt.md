@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.7
+
+- Adicionado: Um botão "Nomes" no replay mostra o nome de cada jogador sobre o seu marcador (nomes longos são encurtados); a escolha fica salva.
+
 ## 0.99.6
 
 - Adicionado: Vakron (Conquest, Normal) e Ultimate Berk (Krao Cave, Hard) no replay: as vinhas, raízes e rochas que caem de Vakron; a chuva de pilares, as rochas e os Sniping Croka de Berk.

@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.7
+
+- Añadido: Un botón "Nombres" en la repetición muestra el nombre de cada jugador sobre su ficha (los nombres largos se acortan); la elección se recuerda.
+
 ## 0.99.6
 
 - Añadido: Vakron (Conquest, Normal) y Ultimate Berk (Krao Cave, Hard) en la repetición: las enredaderas, raíces y rocas que caen de Vakron; la lluvia de pilares, las rocas y los Sniping Croka de Berk.

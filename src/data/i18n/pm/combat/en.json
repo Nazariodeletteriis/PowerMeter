@@ -227,6 +227,7 @@
   "combat.replay.next": "Next event",
   "combat.replay.position": "Replay position",
   "combat.replay.speed": "Speed",
+  "combat.replay.names": "Names",
   "combat.replay.events": "Recent events",
   "combat.replay.death": "Death",
   "combat.replay.avgDps": "Avg. DPS",

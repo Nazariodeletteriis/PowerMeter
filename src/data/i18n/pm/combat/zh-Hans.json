@@ -227,6 +227,7 @@
   "combat.replay.next": "下一个事件",
   "combat.replay.position": "回放位置",
   "combat.replay.speed": "速度",
+  "combat.replay.names": "名字",
   "combat.replay.events": "最近事件",
   "combat.replay.death": "死亡",
   "combat.replay.avgDps": "平均 DPS",

@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.7
+
+- Добавлено: Кнопка «Имена» в повторе показывает имя каждого игрока над его фишкой (длинные имена сокращаются); выбор запоминается.
+
 ## 0.99.6
 
 - Добавлено: Vakron (Conquest, Normal) и Ultimate Berk (Krao Cave, Hard) в повторе: шипастые лозы, корни и камнепад Vakron; дождь столбов, камни и Sniping Croka у Berk.

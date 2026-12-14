@@ -227,6 +227,7 @@
   "combat.replay.next": "다음 이벤트",
   "combat.replay.position": "리플레이 위치",
   "combat.replay.speed": "속도",
+  "combat.replay.names": "이름",
   "combat.replay.events": "최근 이벤트",
   "combat.replay.death": "사망",
   "combat.replay.avgDps": "평균 DPS",

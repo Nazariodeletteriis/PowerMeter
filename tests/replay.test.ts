@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { existsSync, readFileSync } from "node:fs";
 import {
   arenaBox, arenaFrame, boardArea, boardTiles, floorGrid, tileAt, arenaOf, bigHitsAt, bossMechsAt, mechSkills, objectAlpha, objectLook, phaseAt, ringsAt, sectorsAt, sweepAt, takenFloatsAt, bigHitThreshold, bossHpAt, bossTargetAt, buildArenaTracks, buildFightReplay, castsAt, damageAt, damagePrefix, deadAt,
-  headingAt, marksAt, mechObject, stripAt, mechSkill, objectsAt, playFrom, replayCountAt, replayDps, replayFeed, skillName, spotAt, takenAt,
+  headingAt, marksAt, mechObject, shortName, stripAt, mechSkill, objectsAt, playFrom, replayCountAt, replayDps, replayFeed, skillName, spotAt, takenAt,
   takenHits, takenMatrix, teamAt, trailAt, zoneAlpha, type FightScene,
 } from "../src/dashboard/pages/combat/replay.ts";
 
@@ -412,4 +412,11 @@ test("Bingo: Ludra's grid is 6 tiles of 6 m in the arena's middle; its tiles, th
   assert.deepEqual(boardTiles(struck, bingo, board, 0, 20800, (id) => where.get(id)).map(({ tile, revealAt }) => [tile, revealAt]),
     [[[0, 4], 9000], [[3, 2], 3000], [[4, 0], 7000]], "Earliest of marker and strike; other codes, strikes after the hit and players nowhere left out");
   assert.deepEqual(boardTiles(struck, bingo, board, 0, 20800).map(({ revealAt }) => revealAt), [9000, 5000, 20800], "Without where the players stand, markers only");
+});
+
+test("a name over a pawn keeps 10 characters, then an ellipsis", () => {
+  assert.equal(shortName("Nazario"), "Nazario");
+  assert.equal(shortName("Abcdefghij"), "Abcdefghij", "Exactly 10 stays whole");
+  assert.equal(shortName("Abcdefghijk"), "Abcdefghij…");
+  assert.equal(shortName("가나다라마바사아자차카"), "가나다라마바사아자차…");
 });

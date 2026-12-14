@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.7
+
+- Added: A "Names" button in the replay shows every player's name over their marker (long names shortened); the choice is remembered.
+
 ## 0.99.6
 
 - Added: Vakron (Conquest, Normal) and Ultimate Berk (Krao Cave, Hard) in the replay: Vakron's thorn vines, roots and falling rocks; Berk's pillar rain, rocks and Sniping Croka.

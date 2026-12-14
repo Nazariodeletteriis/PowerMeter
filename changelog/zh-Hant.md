@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.7
+
+- 新增：回放中的「名字」按鈕在每位玩家的標記上方顯示名字（過長的名字會縮短）；選擇會被記住。
+
 ## 0.99.6
 
 - 新增：回放加入Vakron（Conquest，Normal）和 Ultimate Berk（Krao Cave，Hard）：Vakron的荊棘藤蔓、根鬚和落石；Berk的柱雨、岩石和 Sniping Croka。

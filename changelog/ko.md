@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.7
+
+- 추가: 리플레이의 "이름" 버튼으로 각 플레이어의 이름을 표시 위에 보여 줍니다(긴 이름은 줄임); 선택은 기억됩니다.
+
 ## 0.99.6
 
 - 추가: 리플레이에 Vakron(Conquest, Normal)과 Ultimate Berk(Krao Cave, Hard): Vakron의 가시 덩굴, 뿌리, 낙석; Berk의 기둥 비, 바위, Sniping Croka.

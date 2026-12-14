@@ -227,6 +227,7 @@
   "combat.replay.next": "Evento successivo",
   "combat.replay.position": "Posizione nel replay",
   "combat.replay.speed": "Velocità",
+  "combat.replay.names": "Nomi",
   "combat.replay.events": "Eventi recenti",
   "combat.replay.death": "Morte",
   "combat.replay.avgDps": "DPS medio",

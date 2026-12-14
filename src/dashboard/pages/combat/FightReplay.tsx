@@ -8,7 +8,7 @@ import { Av, Chart, classColor, clock, playerName, type FightRecord, type FightR
 import {
   arenaBox, arenaFrame, arenaOf, boardArea, boardTiles, BUCKET_MS, bigHitsAt, bigHitThreshold, bossHpAt, bossMechsAt, bossTargetAt, buildArenaTracks, buildFightReplay, floorGrid,
   castsAt, damageAt, damagePrefix, deadAt, headingAt, mechObject, mechSkill, mechSkills, objectAlpha, objectLook, objectsAt, phaseAt, playFrom,
-  replayCountAt, replayDps, replayFeed, ringsAt, sectorsAt, skillName, SPEEDS, spotAt, STEP_MS, stripAt, sweepAt, takenAt, takenFloatsAt, takenHits,
+  replayCountAt, replayDps, replayFeed, ringsAt, sectorsAt, shortName, skillName, SPEEDS, spotAt, STEP_MS, stripAt, sweepAt, takenAt, takenFloatsAt, takenHits,
   takenMatrix, teamAt, trailAt, zoneAlpha, type ArenaTrack, type FeedItem, type ReplayEvent,
 } from "./replay";
 import ludra from "../../../assets/bosses/ludra.webp";
@@ -16,6 +16,8 @@ import ludra from "../../../assets/bosses/ludra.webp";
 /** Boss portraits by NPC code (both Ludra difficulties share one). */
 const PORTRAITS: Record<number, string> = { 2301038: ludra, 2301014: ludra };
 const FEED_SIZE = 8;
+/** localStorage: "1" shows every player's name over its pawn in the replay. */
+const NAMES_KEY = "pm.replayNames";
 /** Pawn radius, boss diamond half side, portrait radius and HP ring radius, in hundredths of the arena side. */
 const PAWN_R = 2.1;
 const BOSS_R = 2.6;
@@ -87,6 +89,8 @@ export default function FightReplay({ record, players, t, lang, detached, action
   const [speed, setSpeed] = useState(1);
   const [selected, setSelected] = useState<number>();
   const [view, setView] = useState<View>("dps");
+  // Every player's name over its pawn, kept from one replay to the next.
+  const [labels, setLabels] = useState(() => localStorage.getItem(NAMES_KEY) === "1");
   const tabsId = useId();
 
   const { scene, mobCode, targetId } = record;
@@ -252,6 +256,15 @@ export default function FightReplay({ record, players, t, lang, detached, action
           <button key={rate} type="button" aria-pressed={rate === speed} onClick={() => setSpeed(rate)}>{rate.toLocaleString(lang)}×</button>
         ))}
       </div>
+      {/* Its own window already names every pawn. */}
+      {!detached && (
+        <div className="cbSeg">
+          <button type="button" aria-pressed={labels} onClick={() => {
+            localStorage.setItem(NAMES_KEY, labels ? "0" : "1");
+            setLabels(!labels);
+          }}>{t("combat.replay.names")}</button>
+        </div>
+      )}
     </div>
   );
 
@@ -349,7 +362,7 @@ export default function FightReplay({ record, players, t, lang, detached, action
               {box ? (
                 <FightArena record={record} party={party} tracks={tracks} box={box} time={time} selected={selected} events={events} durationMs={durationMs}
                   hp={hp} bossDead={bossDead} aim={aim} portrait={portrait} threshold={threshold} taken={taken} lang={lang}
-                  onSelect={(id) => setSelected(id === selected ? undefined : id)} t={t} names={detached} />
+                  onSelect={(id) => setSelected(id === selected ? undefined : id)} t={t} names={detached} labels={labels} />
               ) : null}
             </div>
           </section>
@@ -618,7 +631,7 @@ const arc = (r: number, frac: number) => {
  * Boss fights with a scene add, under the pawns, where the boss faces, its skills on their way to the hit, ground markers
  * and mechanic objects; over the floor a line from each player to the boss on a hit, and the Colours team on the pawn.
  */
-function FightArena({ record, party, tracks, box, time, selected, onSelect, t, names, events, durationMs, hp, bossDead, aim, portrait, threshold, taken, lang }: {
+function FightArena({ record, party, tracks, box, time, selected, onSelect, t, names, labels, events, durationMs, hp, bossDead, aim, portrait, threshold, taken, lang }: {
   record: FightRecord;
   party: Member[];
   tracks: ArenaTrack[];
@@ -629,6 +642,8 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
   t: T;
   /** Every player's name over its pawn (own window), not only the selected one's. */
   names?: boolean;
+  /** Every player's name, shortened, over its pawn; no skill under it. */
+  labels?: boolean;
   /** Every player's hits and deaths, in time order. */
   events: ReplayEvent[];
   durationMs: number;
@@ -904,8 +919,8 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
               {dead ? <SkullIcon x={-1.3} y={-1.3} size={2.6} weight="fill" className="cbArenaSkull" />
                 : icon ? <image href={icon} x={-1.5} y={-1.5} width={3} height={3} />
                 : <text className="cbArenaInit" dy="0.35em">{CLASSES[cls!]?.[0]}</text>}
-              {(on || names) && <text className="cbArenaName" y={-PAWN_R - 1}>{name}</text>}
-              {eyes.has(track.actorId) && !dead && <EyeIcon x={-1.4} y={-PAWN_R - (on || names ? 5.6 : 3.4)} size={2.8} weight="fill" className="cbArenaEye" />}
+              {(on || names || labels) && <text className="cbArenaName" y={-PAWN_R - 1}>{on || names ? name : shortName(name)}</text>}
+              {eyes.has(track.actorId) && !dead && <EyeIcon x={-1.4} y={-PAWN_R - (on || names || labels ? 5.6 : 3.4)} size={2.8} weight="fill" className="cbArenaEye" />}
               {hit?.kind === "hit" && <text className="cbArenaName cbArenaSkill" y={PAWN_R + 2.2}>{hit.skill}</text>}
             </g>
           );

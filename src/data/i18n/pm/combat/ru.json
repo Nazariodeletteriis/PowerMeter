@@ -227,6 +227,7 @@
   "combat.replay.next": "Следующее событие",
   "combat.replay.position": "Позиция в повторе",
   "combat.replay.speed": "Скорость",
+  "combat.replay.names": "Имена",
   "combat.replay.events": "Недавние события",
   "combat.replay.death": "Гибель",
   "combat.replay.avgDps": "Средний DPS",

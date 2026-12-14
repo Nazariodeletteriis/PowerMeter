@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.7
+
+- 追加: リプレイの「名前」ボタンで各プレイヤーの名前をマーカーの上に表示（長い名前は短縮）。選択は保存されます。
+
 ## 0.99.6
 
 - 追加: リプレイにVakron（Conquest、Normal）とUltimate Berk（Krao Cave、Hard）：Vakronの茨のツタ、根、落石。Berkの柱の雨、岩、Sniping Croka。

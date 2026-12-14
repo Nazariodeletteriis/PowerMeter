@@ -458,6 +458,9 @@ export function boardTiles(scene: FightScene | undefined, skill: MechSkill, boar
 export const skillName = (scene: FightScene | undefined, mobCode: number | undefined, code: number) =>
   scene?.names?.[code] || mechSkill(mobCode, code)?.name || mechSkill(mobCode, code - (code % 10))?.name;
 
+/** A name over a pawn: its first `max` characters and "…" past them. */
+export const shortName = (name: string, max = 10) => ([...name].length > max ? [...name].slice(0, max).join("") + "…" : name);
+
 /** Who the boss aims at, at `atMs`: the player its last cast aimed at, none after `endMs` (the kill). */
 export function bossTargetAt(casts: FightScene["casts"] = [], bossId: number | undefined, players: ReadonlySet<number>, atMs: number, endMs = Infinity) {
   if (atMs >= endMs) return undefined;
