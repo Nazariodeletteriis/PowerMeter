@@ -1029,7 +1029,26 @@ impl DpsCalculator {
             mode: mode.to_string(),
             killed: (mode == "boss").then(|| self.data_storage.is_entity_dead(target_id)),
             deaths: self.fight_deaths(&record_actors, start_time_ms, duration_ms),
+            track: self.fight_track(&record_actors, target_id, start_time_ms, duration_ms),
+            map: self.data_storage.player_map(),
         }
+    }
+
+    /// Where the fight's players (you included) and its target moved from its start to a few seconds after its end.
+    fn fight_track(&self, players: &HashMap<i32, (String, String)>, target_id: i32, start_ms: i64, duration_ms: i64) -> Vec<crate::entity::fight_record::FightTrack> {
+        const TRAIL_MS: i64 = 5_000;
+        let mut ids: HashSet<i32> = players.keys().copied().collect();
+        ids.insert(target_id);
+        ids.extend(self.data_storage.local_player_id().map(|l| l as i32));
+        self.data_storage
+            .tracks_between(&ids, start_ms, start_ms + duration_ms + TRAIL_MS)
+            .into_iter()
+            .map(|(actor_id, pts)| crate::entity::fight_record::FightTrack {
+                actor_id,
+                jumps: pts.iter().enumerate().filter(|(_, p)| p.jump).map(|(i, _)| i as u32).collect(),
+                points: pts.iter().map(|p| [(p.t - start_ms) as i32, p.x, p.y]).collect(),
+            })
+            .collect()
     }
 
     /// The deaths of the fight's players between its start and a few seconds after its end (the death record can

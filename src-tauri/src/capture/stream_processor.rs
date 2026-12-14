@@ -342,6 +342,15 @@ impl StreamProcessor {
     /// Layouts: docs/protocol/position-frames.md, checked on packets_20261024_122715
     /// and packets_20261019_155400. The map comes with the zone frame: `21 36 <4 bytes> <map id u32>` (no capture holds
     /// the `02 40 <map id u32> 00 01` read before, so the map and the zone load's cube reset never came).
+    ///
+    /// The same records, and the movement of the others, place every player and boss for the spatial replay
+    /// (`note_track`; layouts measured on packets_20261212_220332, docs/fix/REPLAY-posizioni.md), `<ent>` a varint of
+    /// length l, offsets after it:
+    /// - `1a 37 <ent> 00 00 <x y z>`, `1b 37` / `1c 37 <ent> 05 03 <x y z>`: other players and bosses walking;
+    /// - `2f 37 <ent> 02 <x y z> <direction>`, `2e 37 <ent> <4 bytes> 00 01 <x y z>` (a run starting);
+    /// - `1e 37 <ent> 14 <x y z>` or `<ent> 11 02 <x y z>`; `3c 37 <ent> 03 <x y z>` a teleport (the boss's to the arena's edges);
+    /// - `2a 38` the caster's place; `02 38` with the 02 flag the target's, read only on yourself and on a boss (checked: a
+    ///   cast on the boss carries the boss's place, median 0 cm off its own records).
     fn parse_own_position(&self, packet: &[u8]) {
         let len = read_varint(packet, 0);
         if len.length <= 0 {
@@ -349,23 +358,55 @@ impl StreamProcessor {
         }
         let op = len.length as usize;
         let Some(b) = packet.get(op + 2..) else { return };
-        let me = |id: i32| Some(id as i64) == self.data_storage.local_player_id();
+        let local = self.data_storage.local_player_id();
+        let me = |id: i32| Some(id as i64) == local;
         let f = |at: usize| b.get(at..at + 4).map(|x| f32::from_le_bytes([x[0], x[1], x[2], x[3]]));
-        let at = match packet.get(op..op + 2) {
-            Some([0x23, 0x36]) if b.first() == Some(&0) => 6,
+        // An entity record: its varint and the bytes after it, (entity, offset of x) when `kind` matches them.
+        let ent = |kind: &dyn Fn(&[u8]) -> Option<usize>| {
+            let e = read_varint(b, 0);
+            if e.length <= 0 {
+                return None;
+            }
+            let l = e.length as usize;
+            kind(b.get(l..)?).map(|at| (Some(e.value), l + at))
+        };
+        let local_id = local.map(|l| l as i32);
+        let (who, at, jump) = match packet.get(op..op + 2) {
+            Some([0x23, 0x36]) if b.first() == Some(&0) => (local_id, 6, true),
             Some([0x21, 0x36]) => {
                 if let Some(m) = b.get(4..8) {
                     self.data_storage.set_player_map(u32::from_le_bytes([m[0], m[1], m[2], m[3]]));
                 }
-                16
+                (local_id, 16, true)
             }
-            Some([0x3c, 0x37]) => {
-                let e = read_varint(b, 0);
-                if e.length <= 0 || !me(e.value) || b.get(e.length as usize) != Some(&3) {
-                    return;
-                }
-                e.length as usize + 1
-            }
+            Some([0x3c, 0x37]) => match ent(&|k| (k.first() == Some(&3)).then_some(1)) {
+                Some((w, at)) => (w, at, true),
+                None => return,
+            },
+            Some([0x1a, 0x37]) => match ent(&|k| k.starts_with(&[0, 0]).then_some(2)) {
+                Some((w, at)) => (w, at, false),
+                None => return,
+            },
+            Some([0x1b | 0x1c, 0x37]) => match ent(&|k| k.starts_with(&[5, 3]).then_some(2)) {
+                Some((w, at)) => (w, at, false),
+                None => return,
+            },
+            Some([0x2f, 0x37]) => match ent(&|k| (k.first() == Some(&2)).then_some(1)) {
+                Some((w, at)) => (w, at, false),
+                None => return,
+            },
+            Some([0x2e, 0x37]) => match ent(&|k| (k.get(4..6) == Some(&[0, 1])).then_some(6)) {
+                Some((w, at)) => (w, at, false),
+                None => return,
+            },
+            Some([0x1e, 0x37]) => match ent(&|k| match k {
+                [0x14, ..] => Some(1),
+                [0x11, 0x02, ..] => Some(2),
+                _ => None,
+            }) {
+                Some((w, at)) => (w, at, false),
+                None => return,
+            },
             Some([0x2a, 0x38]) => {
                 // Each varint is checked before the next offset is built on it: a cut record reads length -1.
                 let target = read_varint(b, 0);
@@ -378,15 +419,15 @@ impl StreamProcessor {
                 }
                 let caster = read_varint(b, target.length as usize + 2 + seq.length as usize + 20);
                 let end = target.length as usize + 2 + seq.length as usize + 20 + caster.length.max(0) as usize;
-                if caster.length <= 0 || !me(caster.value) || end + 12 > b.len() {
+                if caster.length <= 0 || end + 12 > b.len() {
                     return;
                 }
-                b.len() - 12
+                (Some(caster.value), b.len() - 12, false)
             }
             Some([0x02, 0x38]) => {
                 let caster = read_varint(b, 0);
                 let o = caster.length as usize;
-                if caster.length <= 0 || !me(caster.value) || b.get(o) != Some(&0) {
+                if caster.length <= 0 || b.get(o) != Some(&0) {
                     return;
                 }
                 let target = read_varint(b, o + 7);
@@ -394,22 +435,30 @@ impl StreamProcessor {
                     return;
                 }
                 let at = o + 7 + target.length as usize;
-                if let Some(h) = f(at).filter(|h| h.abs() <= 360.0) {
-                    self.data_storage.set_player_heading(h);
+                if me(caster.value) {
+                    if let Some(h) = f(at).filter(|h| h.abs() <= 360.0) {
+                        self.data_storage.set_player_heading(h);
+                    }
                 }
-                // The place after the 02 flag is the target's: yours only on a cast on yourself (on Ludra, 782 of 923
-                // casts target the boss, which put you in the arena's middle).
-                if b.get(o + 6) != Some(&2) || target.value != caster.value {
+                // The place after the 02 flag is the target's: the caster's only on a cast on itself (on Ludra, 782 of
+                // your 923 casts target the boss, which put you in the arena's middle).
+                if b.get(o + 6) != Some(&2) || (target.value != caster.value && !self.data_storage.is_boss(target.value)) {
                     return;
                 }
-                at + 4
+                (Some(target.value), at + 4, false)
             }
             _ => return,
         };
         if let (Some(x), Some(y), Some(z)) = (f(at), f(at + 4), f(at + 8)) {
             // The dash's direction ×100 is no place: nobody stands within 1 m of the map's origin.
             if [x, y, z].iter().all(|v| v.is_finite() && v.abs() < 1e6) && x.hypot(y).hypot(z) > 101.0 {
-                self.data_storage.set_player_position([x, y, z]);
+                // No id yet: a zone load's teleport, always yours.
+                if who.is_none_or(|w| me(w)) {
+                    self.data_storage.set_player_position([x, y, z]);
+                }
+                if let Some(w) = who {
+                    self.data_storage.note_track(w, x, y, self.packet_time(), jump);
+                }
             }
         }
     }
@@ -3048,6 +3097,30 @@ mod stagger_tests {
         assert_eq!(storage.player_position(), None);
         sp.consume_stream(&hex("253c37870303342270c6ab0d6b4600005345beda9141000001e0bfaa008798b24257"));
         assert_eq!(storage.player_position().map(|p| p.map(f32::round)), Some([-15369.0, 15043.0, 3376.0]));
+    }
+
+    /// Ludra 12-12 (P8): player 9173 (`d5 47`) walks (`1a 37`) and casts on the boss 23701 (`95 b9 01`) standing in the
+    /// arena's middle: the cast places the boss once it is known as one, never the caster.
+    #[test]
+    fn moves_and_casts_on_the_boss_make_tracks() {
+        let (storage, mut sp) = processor();
+        storage.set_local_player_id(Some(9173));
+        sp.set_override_timestamp(Some(1_000));
+        sp.consume_stream(&hex("181a37d547000077ad3cc36277a4c6009996479837"));
+        assert_eq!(storage.player_position().map(|p| p.map(f32::round)), Some([-189.0, -21052.0, 77106.0]));
+        let cast = hex("220238d54700dec5ba00320295b901be5d9342000000c0007c9fc600999647");
+        sp.set_override_timestamp(Some(2_000));
+        sp.consume_stream(&cast);
+        let ids = HashSet::from([9173, 23701]);
+        let tracks = storage.tracks_between(&ids, 0, 10_000);
+        assert_eq!(tracks.len(), 1, "the boss is not known yet: {tracks:?}");
+        assert_eq!((tracks[0].1[0].x, tracks[0].1[0].y, tracks[0].1[0].t), (-189, -21052, 1_000));
+        storage.register_boss(23701);
+        sp.set_override_timestamp(Some(3_000));
+        sp.consume_stream(&cast);
+        let boss = storage.tracks_between(&ids, 0, 10_000).into_iter().find(|t| t.0 == 23701).expect("boss track");
+        assert_eq!((boss.1[0].x, boss.1[0].y, boss.1[0].t), (-2, -20414, 3_000));
+        assert_eq!(storage.player_position().map(|p| p.map(f32::round)), Some([-189.0, -21052.0, 77106.0]), "the caster stays put");
     }
 
     /// The zone frame `21 36` puts you where the zone load does, x y z at body +16, 3 s before the teleport `23 36`

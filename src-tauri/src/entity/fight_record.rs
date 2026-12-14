@@ -40,6 +40,24 @@ pub struct FightRecord {
     /// Players who died during the fight, in order. Empty on records saved before 0.5.64 (deaths were not kept).
     #[serde(default)]
     pub deaths: Vec<FightDeath>,
+    /// Where the fight's players and its boss moved, for the spatial replay. Kept on this PC only: never uploaded
+    /// (`pm_account::log_body`). Empty on records saved before 0.99.1.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub track: Vec<FightTrack>,
+    /// The map the fight was on (the zone frame's map id), for drawing the replay on the dungeon's map.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub map: Option<u32>,
+}
+
+/// One entity's moves in a fight: `points` are [ms from the fight's start, x cm, y cm], oldest first, the first one
+/// where it stood at the start; `jumps` the indexes of the points reached by a teleport (drawn as a jump, not a slide).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct FightTrack {
+    pub actor_id: i32,
+    pub points: Vec<[i32; 3]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub jumps: Vec<u32>,
 }
 
 /// A player's death in a fight: when (ms from the fight's start) and the killing blow, as far as the meter saw it.

@@ -33,6 +33,20 @@ const CUBE_ON_LOAD_MS: i64 = 10_000;
 /// A hidden cube vanishes 5 minutes after it spawns (Nazario), with no packet when you are out of its sight: off the
 /// guide 5 minutes after it was first seen (one standing before you came may go sooner).
 const CUBE_LIFE_MS: i64 = 300_000;
+/// Track samples of one entity in the same slot of this length replace each other: 5 a second at most (the boss's position
+/// comes with every cast on it, about 19 a second).
+const TRACK_STEP_MS: i64 = 200;
+/// Track samples older than this go (the newest of each entity stays): a fight is saved within it.
+const TRACK_KEEP_MS: i64 = 20 * 60_000;
+
+/// Where an entity was at a time, in whole cm; `jump` when it got there by a teleport (the replay does not slide to it).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TrackPoint {
+    pub t: i64,
+    pub x: i32,
+    pub y: i32,
+    pub jump: bool,
+}
 
 /// A player's death: who, when (ms), and the killing blow (mob entity, skill code, damage; 0 when no mob hit was seen).
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -357,6 +371,8 @@ struct Inner {
     cubes: HashMap<i32, ([f32; 3], i64, bool)>,
     /// When the last zone load came (ms): the cubes the game shows in the seconds after it were standing before you came.
     map_loaded_ms: i64,
+    /// Where each player and boss moved (oldest first), for the fight's spatial replay; a zone load forgets them.
+    tracks: HashMap<i32, VecDeque<TrackPoint>>,
 }
 
 impl DataStorage {
@@ -400,6 +416,7 @@ impl DataStorage {
                 player_map: None,
                 cubes: HashMap::new(),
                 map_loaded_ms: 0,
+                tracks: HashMap::new(),
             }),
             damage_generation: AtomicI64::new(0),
             last_damage_ms: AtomicI64::new(0),
@@ -995,6 +1012,50 @@ impl DataStorage {
         self.inner.read().deaths.clone()
     }
 
+    /// An entity seen at (x, y) cm at `t` ms, for the spatial replay: kept only for players (yours included) and bosses.
+    /// A sample in the same `TRACK_STEP_MS` slot as the last replaces it, a step under 20 cm is no move; a jump always counts.
+    pub fn note_track(&self, entity_id: i32, x: f32, y: f32, t: i64, jump: bool) {
+        let mut inner = self.inner.write();
+        let tracked = inner.known_player_ids.contains(&entity_id)
+            || inner.boss_entity_ids.contains(&entity_id)
+            || inner.local_player_id == Some(entity_id as i64);
+        if !tracked {
+            return;
+        }
+        let p = TrackPoint { t, x: x.round() as i32, y: y.round() as i32, jump };
+        let track = inner.tracks.entry(entity_id).or_default();
+        match track.back_mut() {
+            // Out of order (two streams): the replay reads a track oldest first.
+            Some(last) if t < last.t => {}
+            Some(last) if !jump && ((p.x - last.x) as f32).hypot((p.y - last.y) as f32) < 20.0 => {}
+            Some(last) if t / TRACK_STEP_MS == last.t / TRACK_STEP_MS && !last.jump => *last = p,
+            _ => track.push_back(p),
+        }
+        while track.len() > 1 && track.front().is_some_and(|f| t - f.t > TRACK_KEEP_MS) {
+            track.pop_front();
+        }
+    }
+
+    /// The entities' tracks between `from` and `to` (ms), each led by where it stood at `from` (its last sample before,
+    /// moved to `from`): someone standing still sends nothing, and would be missing from the replay's start.
+    pub fn tracks_between(&self, ids: &HashSet<i32>, from: i64, to: i64) -> Vec<(i32, Vec<TrackPoint>)> {
+        let inner = self.inner.read();
+        let mut out: Vec<(i32, Vec<TrackPoint>)> = ids
+            .iter()
+            .filter_map(|id| {
+                let track = inner.tracks.get(id)?;
+                let mut points: Vec<TrackPoint> = Vec::new();
+                if let Some(before) = track.iter().rev().find(|p| p.t < from) {
+                    points.push(TrackPoint { t: from, jump: false, ..*before });
+                }
+                points.extend(track.iter().filter(|p| p.t >= from && p.t <= to));
+                (!points.is_empty()).then_some((*id, points))
+            })
+            .collect();
+        out.sort_by_key(|(id, _)| *id);
+        out
+    }
+
     pub fn is_entity_dead(&self, entity_id: i32) -> bool {
         self.inner.read().dead_entity_ids.contains(&entity_id)
     }
@@ -1477,6 +1538,7 @@ impl DataStorage {
         inner.heal_storage.clear();
         inner.heal_received.clear();
         inner.mob_hits.clear();
+        inner.tracks.clear();
         inner.current_target = 0;
     }
 
@@ -1499,6 +1561,7 @@ impl DataStorage {
         inner.heal_storage.clear();
         inner.heal_received.clear();
         inner.mob_hits.clear();
+        inner.tracks.clear();
         inner.current_target = 0;
     }
 
@@ -1697,6 +1760,11 @@ fn append_nickname_inner_with_force(inner: &mut Inner, uid: i32, nickname: &str,
         // A death is what moves a player to a new id: it follows them, or the fight would lose it.
         for d in inner.deaths.iter_mut().filter(|d| d.actor_id == old_id) {
             d.actor_id = uid;
+        }
+        if let Some(old) = inner.tracks.remove(&old_id) {
+            let cur = inner.tracks.entry(uid).or_default();
+            cur.extend(old);
+            cur.make_contiguous().sort_by_key(|p| p.t);
         }
     }
 
@@ -2148,6 +2216,35 @@ mod cube_tests {
         // Its entity id back as a new cube: shown again, with 5 new minutes.
         s.add_cube(1, [7.0, 8.0, 9.0]);
         assert_eq!(s.cubes_seen().len(), 2);
+    }
+}
+
+#[cfg(test)]
+mod track_tests {
+    use super::*;
+
+    /// 5 samples a second at most (the last of each 200 ms slot), small steps dropped, a teleport always kept; a stranger
+    /// or a mob is not tracked; the window opens with where each one stood before it.
+    #[test]
+    fn tracks_keep_five_a_second_and_open_with_who_stands_still() {
+        let s = DataStorage::new();
+        s.set_local_player_id(Some(1));
+        s.register_boss(2);
+        for i in 0..10 {
+            s.note_track(2, i as f32 * 100.0, 0.0, 1_000 + i * 50, false);
+        }
+        s.note_track(2, 900.0, 10.0, 1_600, false);
+        s.note_track(2, 3_000.0, 0.0, 1_610, true);
+        s.note_track(99, 5.0, 5.0, 1_000, false);
+        s.note_track(1, 50.0, 60.0, 500, false);
+        let ids = HashSet::from([1, 2, 99]);
+        let tracks = s.tracks_between(&ids, 1_000, 5_000);
+        assert_eq!(tracks.len(), 2, "a stranger is not tracked");
+        assert_eq!(tracks[0].1, vec![TrackPoint { t: 1_000, x: 50, y: 60, jump: false }], "you, still since 500");
+        let boss: Vec<(i64, i32, bool)> = tracks[1].1.iter().map(|p| (p.t, p.x, p.jump)).collect();
+        assert_eq!(boss, vec![(1_150, 300, false), (1_350, 700, false), (1_450, 900, false), (1_610, 3_000, true)]);
+        s.flush_combat_only();
+        assert!(s.tracks_between(&ids, 0, 5_000).is_empty(), "a zone load forgets them");
     }
 }
 

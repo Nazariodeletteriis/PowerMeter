@@ -278,3 +278,73 @@ fn ludra_easy_deaths_inside_a_pull_do_not_split_it() {
     let dead_ludra: Vec<i32> = mobs.iter().filter(|e| *e.1 == 2301038 && storage.is_entity_dead(*e.0)).map(|e| *e.0).collect();
     assert!(dead_ludra.is_empty(), "no pull killed Ludra: {dead_ludra:?}");
 }
+
+fn capture_ms(ts: &str) -> i64 {
+    chrono::DateTime::parse_from_rfc3339(ts).unwrap().timestamp_millis()
+}
+
+/// The spatial replay's tracks of the entities between two capture times.
+fn window_tracks(storage: &DataStorage, ids: &[i32], from: &str, to: &str) -> Vec<(i32, Vec<a2tools_dps_meter_lib::combat::data_storage::TrackPoint>)> {
+    let ids: std::collections::HashSet<i32> = ids.iter().copied().collect();
+    storage.tracks_between(&ids, capture_ms(from), capture_ms(to))
+}
+
+/// Ludra P8 (23:32:21-23:42:29, boss 23701): every player of the ten and the boss have a track from the pull's first
+/// second, inside the 60 m arena; the boss teleports to its edges (21 `3c 37` in the pull) and is placed by the casts on it.
+#[test]
+fn ludra_pull_tracks_every_player_and_the_boss() {
+    let Some((path, npcs)) = ludra_capture() else { return };
+    let storage = replay_with(&path, "2026-12-12T23:42:31", npcs);
+    const BOSS: i32 = 23701;
+    let players = [1238, 2243, 10192, 9173, 15029, 1446, 13319, 431, 1798, 5507];
+    let mut ids = players.to_vec();
+    ids.push(BOSS);
+    let (from, to) = ("2026-12-12T23:32:21.379+01:00", "2026-12-12T23:42:29.609+01:00");
+    let tracks = window_tracks(&storage, &ids, from, to);
+    let start = capture_ms(from);
+    let mut size = 0;
+    for (id, pts) in &tracks {
+        let inside = pts.iter().filter(|p| (-3_200..=3_200).contains(&p.x) && (-23_650..=-17_250).contains(&p.y)).count();
+        let jumps = pts.iter().filter(|p| p.jump).count();
+        size += pts.len() * 18;
+        eprintln!("{id}: {} points, first at +{} ms, {} in the arena, {jumps} jumps", pts.len(), pts[0].t - start, inside);
+        assert!(inside * 100 >= pts.len() * 97, "{id}: {inside} of {} points in the arena", pts.len());
+    }
+    eprintln!("track JSON about {} KB", size / 1024);
+    let found: Vec<i32> = tracks.iter().map(|t| t.0).collect();
+    for id in &ids {
+        assert!(found.contains(id), "no track for {id}: {found:?}");
+    }
+    // All placed from the start (the window opens with where each stood); the boss stands in the middle between its
+    // teleports, so only the players walk enough for hundreds of points.
+    for (id, pts) in &tracks {
+        assert_eq!(pts[0].t, start, "{id} not placed at the start");
+        assert!(*id == BOSS || pts.len() >= 300, "{id}: {} points", pts.len());
+    }
+    let boss = &tracks.iter().find(|t| t.0 == BOSS).unwrap().1;
+    let edges = boss.iter().filter(|p| p.jump && (p.x.abs() > 2_500 || (p.y + 20_450).abs() > 2_500)).count();
+    assert!(edges >= 10, "boss teleports to the edges: {edges}");
+}
+
+/// Rahu (5 players, wipe at 22:11:28, kill at 22:21:38, entity 24272): the same parser on another room, no Ludra constant.
+/// The other five fought Ketu (2301031) elsewhere at the same time: none of its fight is in this capture.
+#[test]
+fn rahu_pull_tracks_its_players_and_the_boss() {
+    let Some((path, npcs)) = ludra_capture() else { return };
+    let storage = replay_with(&path, "2026-12-12T22:21:40", npcs);
+    const RAHU: i32 = 24272;
+    let known: Vec<i32> = storage.get_known_player_ids().into_iter().collect();
+    let mut ids = known.clone();
+    ids.push(RAHU);
+    ids.extend(storage.local_player_id().map(|l| l as i32));
+    let tracks = window_tracks(&storage, &ids, "2026-12-12T22:15:00+01:00", "2026-12-12T22:21:38+01:00");
+    for (id, pts) in &tracks {
+        let (xs, ys): (Vec<i32>, Vec<i32>) = pts.iter().map(|p| (p.x, p.y)).unzip();
+        eprintln!("{id}: {} points, x {}..{}, y {}..{}", pts.len(), xs.iter().min().unwrap(), xs.iter().max().unwrap(), ys.iter().min().unwrap(), ys.iter().max().unwrap());
+    }
+    let boss = tracks.iter().find(|t| t.0 == RAHU).expect("Rahu's track");
+    assert!(boss.1.len() >= 50, "Rahu: {} points", boss.1.len());
+    let busy = tracks.iter().filter(|t| t.0 != RAHU && t.1.len() >= 100).count();
+    assert!(busy >= 4, "players with a real track: {busy}");
+    eprintln!("Ketu (2301031) in the capture: {}", storage.get_mob_data().values().any(|&c| c == 2301031));
+}

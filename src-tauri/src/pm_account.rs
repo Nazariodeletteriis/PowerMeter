@@ -330,7 +330,11 @@ pub async fn upload_combat_log(
 }
 
 /// Body of POST /api/logs. Onboarding's region (pm.region) feeds the class stats' region filter.
-fn log_body(state: &AppState, fight: Value, visibility: &str) -> Value {
+/// The fight's movement track stays on this PC.
+fn log_body(state: &AppState, mut fight: Value, visibility: &str) -> Value {
+    if let Some(f) = fight.as_object_mut() {
+        f.remove("track");
+    }
     let region = match state.settings.get("pm.region").as_deref() {
         Some("global-eu") => json!("EU"),
         Some("us-na") => json!("NA"),
