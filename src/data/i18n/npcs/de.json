@@ -10512,6 +10512,102 @@
     "name": "Drakan Spähvogt (Abgrund)",
     "isBoss": false
   },
+  "2301025": {
+    "name": "Drakan (Ludraanhänger)",
+    "isBoss": false
+  },
+  "2301026": {
+    "name": "Bestie (Ludraanhänger)",
+    "isBoss": false
+  },
+  "2301027": {
+    "name": "Kampfzauberer (Ludraanhänger)",
+    "isBoss": false
+  },
+  "2301028": {
+    "name": "Offizier (Ludraanhänger)",
+    "isBoss": false
+  },
+  "2301029": {
+    "name": "Aufklärer (Ludraanhänger)",
+    "isBoss": false
+  },
+  "2301030": {
+    "name": "Rahu der Isolation",
+    "isBoss": true,
+    "category": "Weihestätte",
+    "dungeonId": 600081
+  },
+  "2301031": {
+    "name": "Abgrundsflügel Ketu",
+    "isBoss": true,
+    "category": "Weihestätte",
+    "dungeonId": 600081
+  },
+  "2301032": {
+    "name": "Zentraler Fusionsreaktor (Abgrund)",
+    "isBoss": true,
+    "category": "Weihestätte",
+    "dungeonId": 600081
+  },
+  "2301033": {
+    "name": "Zusatzfusionsreaktor (Abgrund)",
+    "isBoss": false
+  },
+  "2301034": {
+    "name": "Laser",
+    "isBoss": false
+  },
+  "2301035": {
+    "name": "Laser",
+    "isBoss": false
+  },
+  "2301036": {
+    "name": "Zusatzfusionsreaktor (Abgrund)",
+    "isBoss": false
+  },
+  "2301037": {
+    "name": "Zusatzfusionsreaktor (Abgrund)",
+    "isBoss": false
+  },
+  "2301038": {
+    "name": "Ludra der Ewigkeit",
+    "isBoss": true,
+    "category": "Weihestätte",
+    "dungeonId": 600081
+  },
+  "2301039": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301040": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301041": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301042": {
+    "name": "Bewaffneter Soldat (Drakan) (Abgrund)",
+    "isBoss": false
+  },
+  "2301043": {
+    "name": "Bestie (Abgrund)",
+    "isBoss": false
+  },
+  "2301044": {
+    "name": "Zaubervogt (Drakan) (Abgrund)",
+    "isBoss": false
+  },
+  "2301045": {
+    "name": "Kommandeur (Drakan) (Abgrund)",
+    "isBoss": false
+  },
+  "2301046": {
+    "name": "Drakan Spähvogt (Abgrund)",
+    "isBoss": false
+  },
   "2301050": {
     "name": "Mutierter Elitekommandant",
     "isBoss": false

@@ -94,6 +94,11 @@ impl StreamProcessor {
         self.override_timestamp = ts;
     }
 
+    /// The time of the packet being parsed: the override when replaying, else now.
+    fn packet_time(&self) -> i64 {
+        self.override_timestamp.unwrap_or_else(crate::combat::data_storage::now_ms)
+    }
+
     /// Parse as many complete packets as possible from the buffer.
     /// Returns the number of bytes consumed.
     pub fn consume_stream(&mut self, buffer: &[u8]) -> usize {
@@ -392,7 +397,9 @@ impl StreamProcessor {
                 if let Some(h) = f(at).filter(|h| h.abs() <= 360.0) {
                     self.data_storage.set_player_heading(h);
                 }
-                if b.get(o + 6) != Some(&2) {
+                // The place after the 02 flag is the target's: yours only on a cast on yourself (on Ludra, 782 of 923
+                // casts target the boss, which put you in the arena's middle).
+                if b.get(o + 6) != Some(&2) || target.value != caster.value {
                     return;
                 }
                 at + 4
@@ -500,7 +507,7 @@ impl StreamProcessor {
         if packet[offset] == 0x04 && packet[offset + 1] == 0x8D {
             let victim = read_varint(packet, offset + 2);
             if victim.length > 0 && self.is_player_id(victim.value) {
-                self.data_storage.mark_entity_dead(victim.value);
+                self.data_storage.mark_entity_dead_at(victim.value, self.packet_time());
                 // The killer after the skill code: a player you (or your summon) killed counts for the PvP popup.
                 let at = offset + 2 + victim.length as usize + 4;
                 let killer = read_varint(packet, at);
@@ -546,7 +553,7 @@ impl StreamProcessor {
 
         if flag_info.value == 3 {
             tracing::trace!("Death event: entity {} killed in combat", entity_id);
-            self.data_storage.mark_entity_dead(entity_id);
+            self.data_storage.mark_entity_dead_at(entity_id, self.packet_time());
         }
     }
 
@@ -801,11 +808,12 @@ impl StreamProcessor {
             {
                 let h = disc + 3;
                 let cur = u32::from_le_bytes([data[h], data[h + 1], data[h + 2], data[h + 3]]);
-                // Sanity bound: real HP is well under this; rejects misparses.
-                // Players also send `02 01 00` records, so known player ids
-                // (and the local player) are kept out of the mob HP store.
-                if cur <= 100_000_000 && !self.is_player_id(id_info.value) {
-                    self.data_storage.set_mob_current_hp(id_info.value, cur as i32);
+                // Sanity bound against misparses: the max HP the spawn gave, else 100 M
+                // (Ludra has 194.5 M). Players also send `02 01 00` records, so known
+                // player ids (and the local player) are kept out of the mob HP store.
+                let cap = self.data_storage.get_mob_hp(id_info.value).map_or(100_000_000, |m| m.max(100_000_000) as u32);
+                if cur <= cap && !self.is_player_id(id_info.value) {
+                    self.data_storage.set_mob_current_hp_at(id_info.value, cur as i32, self.packet_time());
                 }
                 i = disc + 11;
                 continue;
@@ -1501,6 +1509,8 @@ impl StreamProcessor {
                                 let max_hp = read_varint(packet, hp_scan + 1 + current_hp.length as usize);
                                 if max_hp.length > 0 && max_hp.value >= current_hp.value {
                                     self.data_storage.append_mob_hp(real_actor_id, max_hp.value);
+                                    // A boss met again after a wipe comes back full: its spawn is a live HP reading too.
+                                    self.data_storage.set_mob_current_hp_at(real_actor_id, current_hp.value, self.packet_time());
                                     break;
                                 }
                             }
@@ -2981,8 +2991,9 @@ mod stagger_tests {
         assert!(sp.consume_stream(&head([0x11, 0x56])) > 0, "plain packet that long is skipped");
     }
 
-    /// Where the local player is (packets_20261019_101654, self 15198 = `de 76`): a teleport, then their casts on
-    /// themselves and on a mob (`a6 e7 02`); another player's cast and a cast before the self is known move nothing.
+    /// Where the local player is (packets_20261019_101654, self 15198 = `de 76`): a teleport, then their cast on
+    /// themselves; their cast on a mob (`a6 e7 02`) carries the mob's place, not theirs (Ludra, 12-12: casts on the boss
+    /// read the arena's middle), and another player's cast or a cast before the self is known move nothing.
     #[test]
     fn own_position_from_teleport_and_casts() {
         let (storage, mut sp) = processor();
@@ -2995,9 +3006,9 @@ mod stagger_tests {
         sp.consume_stream(&cast_self);
         assert_eq!(storage.player_position().map(|p| p.map(f32::round)), Some([-188835.0, 236035.0, 795.0]));
         sp.consume_stream(&hex("280238de7600ec5fa9000202a6e7028291ebc1301938c88b60664800403f44de5701bec102"));
-        assert_eq!(storage.player_position().map(|p| p.map(f32::round)), Some([-188517.0, 235906.0, 765.0]));
+        assert_eq!(storage.player_position().map(|p| p.map(f32::round)), Some([-188835.0, 236035.0, 795.0]));
         sp.consume_stream(&hex("250238d375003428a8003002d3756732b93f403338c8492266487dd63944de570100"));
-        assert_eq!(storage.player_position().map(|p| p.map(f32::round)), Some([-188517.0, 235906.0, 765.0]));
+        assert_eq!(storage.player_position().map(|p| p.map(f32::round)), Some([-188835.0, 236035.0, 795.0]));
     }
 
     /// The effects you cause carry your x y z last (`2a 38`, packets_20261024_122715, self 391 = `87 03`): a self buff at

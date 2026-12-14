@@ -10512,6 +10512,102 @@
     "name": "深渊德拉坎侦察士官",
     "isBoss": false
   },
+  "2301025": {
+    "name": "卢德莱随从德拉坎",
+    "isBoss": false
+  },
+  "2301026": {
+    "name": "卢德莱随从野兽",
+    "isBoss": false
+  },
+  "2301027": {
+    "name": "卢德莱随从魔法兵",
+    "isBoss": false
+  },
+  "2301028": {
+    "name": "卢德莱随从军官",
+    "isBoss": false
+  },
+  "2301029": {
+    "name": "卢德莱随从侦察兵",
+    "isBoss": false
+  },
+  "2301030": {
+    "name": "隔绝者拉胡",
+    "isBoss": true,
+    "category": "圣域",
+    "dungeonId": 600081
+  },
+  "2301031": {
+    "name": "深渊翅膀凯图",
+    "isBoss": true,
+    "category": "圣域",
+    "dungeonId": 600081
+  },
+  "2301032": {
+    "name": "中央深渊融合炉",
+    "isBoss": true,
+    "category": "圣域",
+    "dungeonId": 600081
+  },
+  "2301033": {
+    "name": "深渊辅助融合炉",
+    "isBoss": false
+  },
+  "2301034": {
+    "name": "雷射",
+    "isBoss": false
+  },
+  "2301035": {
+    "name": "雷射",
+    "isBoss": false
+  },
+  "2301036": {
+    "name": "深渊辅助融合炉",
+    "isBoss": false
+  },
+  "2301037": {
+    "name": "深渊辅助融合炉",
+    "isBoss": false
+  },
+  "2301038": {
+    "name": "永劫卢德莱",
+    "isBoss": true,
+    "category": "圣域",
+    "dungeonId": 600081
+  },
+  "2301039": {
+    "name": "None",
+    "isBoss": false
+  },
+  "2301040": {
+    "name": "None",
+    "isBoss": false
+  },
+  "2301041": {
+    "name": "None",
+    "isBoss": false
+  },
+  "2301042": {
+    "name": "深渊德拉坎武装兵",
+    "isBoss": false
+  },
+  "2301043": {
+    "name": "深渊野兽",
+    "isBoss": false
+  },
+  "2301044": {
+    "name": "深渊德拉坎魔法士官",
+    "isBoss": false
+  },
+  "2301045": {
+    "name": "深渊德拉坎指挥官",
+    "isBoss": false
+  },
+  "2301046": {
+    "name": "深渊德拉坎侦察士官",
+    "isBoss": false
+  },
   "2301050": {
     "name": "变异的精锐指挥官",
     "isBoss": false

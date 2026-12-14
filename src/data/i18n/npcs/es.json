@@ -10512,6 +10512,102 @@
     "name": "Drakan oficial de patrulla abismal",
     "isBoss": false
   },
+  "2301025": {
+    "name": "Drakan seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301026": {
+    "name": "Bestia seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301027": {
+    "name": "Soldado mago seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301028": {
+    "name": "Oficial mago seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301029": {
+    "name": "Explorador seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301030": {
+    "name": "Rahu aislado",
+    "isBoss": true,
+    "category": "Santuario",
+    "dungeonId": 600081
+  },
+  "2301031": {
+    "name": "Alas abismales Ketu",
+    "isBoss": true,
+    "category": "Santuario",
+    "dungeonId": 600081
+  },
+  "2301032": {
+    "name": "Reactor de fusión abismal central",
+    "isBoss": true,
+    "category": "Santuario",
+    "dungeonId": 600081
+  },
+  "2301033": {
+    "name": "Reactor de fusión auxiliar abismal",
+    "isBoss": false
+  },
+  "2301034": {
+    "name": "Láser",
+    "isBoss": false
+  },
+  "2301035": {
+    "name": "Láser",
+    "isBoss": false
+  },
+  "2301036": {
+    "name": "Reactor de fusión auxiliar abismal",
+    "isBoss": false
+  },
+  "2301037": {
+    "name": "Reactor de fusión auxiliar abismal",
+    "isBoss": false
+  },
+  "2301038": {
+    "name": "Ludra de la eternidad",
+    "isBoss": true,
+    "category": "Santuario",
+    "dungeonId": 600081
+  },
+  "2301039": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301040": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301041": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301042": {
+    "name": "Drakan soldado armado abismal",
+    "isBoss": false
+  },
+  "2301043": {
+    "name": "Bestia abismal",
+    "isBoss": false
+  },
+  "2301044": {
+    "name": "Drakan oficial mago abismal",
+    "isBoss": false
+  },
+  "2301045": {
+    "name": "Drakan jefe abismal",
+    "isBoss": false
+  },
+  "2301046": {
+    "name": "Drakan oficial de patrulla abismal",
+    "isBoss": false
+  },
   "2301050": {
     "name": "Jefe de élite mutado",
     "isBoss": false

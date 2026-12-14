@@ -26,12 +26,13 @@ use a2tools_dps_meter_lib::i18n::lookup::{NpcLookup, SkillLookup};
 /// one zone — replaying past the end of the run would assert against the ids the
 /// game handed out on the way back to town.
 fn replay(path: &str, until: &str) -> Arc<DataStorage> {
+    replay_with(path, until, Arc::new(NpcLookup::new()))
+}
+
+/// `replay` with the NPC data loaded, for the checks that depend on which codes are bosses.
+fn replay_with(path: &str, until: &str, npcs: Arc<NpcLookup>) -> Arc<DataStorage> {
     let storage = Arc::new(DataStorage::new());
-    let mut processor = StreamProcessor::new(
-        storage.clone(),
-        Arc::new(SkillLookup::new()),
-        Arc::new(NpcLookup::new()),
-    );
+    let mut processor = StreamProcessor::new(storage.clone(), Arc::new(SkillLookup::new()), npcs);
 
     let text = std::fs::read_to_string(path).expect("capture readable");
     let mut streams: HashMap<String, PacketAccumulator> = HashMap::new();
@@ -49,6 +50,8 @@ fn replay(path: &str, until: &str) -> Arc<DataStorage> {
             break;
         }
         let Some(bytes) = decode_hex(hex) else { continue };
+        // The capture's own clock, so the gaps between hits (attempt resets, idle) are the real ones.
+        processor.set_override_timestamp(chrono::DateTime::parse_from_rfc3339(ts).ok().map(|t| t.timestamp_millis()));
 
         let acc = streams
             .entry(key.to_string())
@@ -221,4 +224,57 @@ fn divine_auras_collapse_onto_an_unnamed_cleric() {
         assert!(!ids.contains(&aura), "aura #{aura} still has its own row: {ids:?}");
     }
     assert!(ids.contains(&5492), "the Cleric (5492) should be a row: {ids:?}");
+}
+
+/// The Ludra capture (A2_LUDRA_CAPTURE) with the English NPC data, or None to skip.
+fn ludra_capture() -> Option<(String, Arc<NpcLookup>)> {
+    let Ok(path) = std::env::var("A2_LUDRA_CAPTURE") else {
+        eprintln!("A2_LUDRA_CAPTURE unset — skipping");
+        return None;
+    };
+    let npcs = Arc::new(NpcLookup::new());
+    npcs.load_from_json(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../src/data/i18n/npcs/en.json")).unwrap());
+    Some((path, npcs))
+}
+
+/// Ludra (Sanctuary, Easy, map 600081), 12-12: the first boss 2301030 (85.6 M HP) dies at 22:21:38, the first
+/// Ludra 2301038 (194.5 M HP, entity 17565) spawns at 22:21:54 and is pulled at 22:24:43. Neither code was in the
+/// NPC data, so both fights were saved as plain PVE; the boss's live HP, above 100 M, was dropped as a misparse.
+#[test]
+fn ludra_easy_bosses_are_bosses_with_their_live_hp() {
+    let Some((path, npcs)) = ludra_capture() else { return };
+    // Its spawn (22:21:54) is a live reading: full.
+    let fresh = replay_with(&path, "2026-12-12T22:22:00", npcs.clone());
+    assert_eq!(fresh.get_mob_current_hp(17565), Some(194_512_500));
+    // Two and a half minutes into the first pull: the boss is near 65 %, about 126 M.
+    let storage = replay_with(&path, "2026-12-12T22:27:15", npcs);
+
+    let mobs = storage.get_mob_data();
+    const RAHU: i32 = 24272;
+    const LUDRA: i32 = 17565;
+    assert_eq!(mobs.get(&RAHU), Some(&2301030));
+    assert_eq!(mobs.get(&LUDRA), Some(&2301038));
+    assert!(storage.is_boss(RAHU), "the first boss is a boss");
+    assert!(storage.is_boss(LUDRA), "Ludra is a boss");
+    assert_eq!(storage.get_mob_hp(LUDRA), Some(194_512_500), "max HP from the spawn");
+    let cur = storage.get_mob_current_hp(LUDRA).expect("live HP of Ludra");
+    assert!((100_000_000..194_512_500).contains(&cur), "live HP above 100 M kept: {cur}");
+}
+
+/// The same capture to the end of the last pull: 22-89 deaths and resurrections per pull must not split a Ludra
+/// pull into attempts (a wipe despawns the boss and the next pull is a new entity). Before the live-HP check, 6 pulls of
+/// 8 split in two at Purple Bolt (3:20-3:35), where you die and nobody can hit the boss for 20 s.
+#[test]
+fn ludra_easy_deaths_inside_a_pull_do_not_split_it() {
+    let Some((path, npcs)) = ludra_capture() else { return };
+    let storage = replay_with(&path, "2026-12-12T23:42:31", npcs);
+    let mobs = storage.get_mob_data();
+    // Any boss (an id reused for another NPC would hide a split behind the code read at the end): the one reset is the
+    // wipe on Rahu at 22:11:28, back from 83 % to full with nobody hitting it.
+    let split: Vec<i32> = storage.take_wiped_attempts().into_iter().map(|(td, _)| td.target_id).collect();
+    assert_eq!(split, [24272], "boss pulls split other than Rahu's wipe");
+    // The saved fights: Rahu a kill, every Ludra a wipe (its `42 36` despawn is no death).
+    assert!(storage.is_entity_dead(24272), "Rahu died at 22:21:38");
+    let dead_ludra: Vec<i32> = mobs.iter().filter(|e| *e.1 == 2301038 && storage.is_entity_dead(*e.0)).map(|e| *e.0).collect();
+    assert!(dead_ludra.is_empty(), "no pull killed Ludra: {dead_ludra:?}");
 }

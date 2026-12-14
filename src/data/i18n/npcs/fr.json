@@ -10512,6 +10512,102 @@
     "name": "Officier éclaireur Drakan d'Abîme",
     "isBoss": false
   },
+  "2301025": {
+    "name": "Drakan adepte de Ludra",
+    "isBoss": false
+  },
+  "2301026": {
+    "name": "Bête adepte de Ludra",
+    "isBoss": false
+  },
+  "2301027": {
+    "name": "Mage guerrière adepte de Ludra",
+    "isBoss": false
+  },
+  "2301028": {
+    "name": "Officier adepte de Ludra",
+    "isBoss": false
+  },
+  "2301029": {
+    "name": "Éclaireur adepte de Ludra",
+    "isBoss": false
+  },
+  "2301030": {
+    "name": "Rahu de la disjonction",
+    "isBoss": true,
+    "category": "Zone sacrée",
+    "dungeonId": 600081
+  },
+  "2301031": {
+    "name": "Ketu aux ailes d'Abîme",
+    "isBoss": true,
+    "category": "Zone sacrée",
+    "dungeonId": 600081
+  },
+  "2301032": {
+    "name": "Réacteur à fusion central d'Abîme",
+    "isBoss": true,
+    "category": "Zone sacrée",
+    "dungeonId": 600081
+  },
+  "2301033": {
+    "name": "Réacteur à fusion auxiliaire d'Abîme",
+    "isBoss": false
+  },
+  "2301034": {
+    "name": "Laser",
+    "isBoss": false
+  },
+  "2301035": {
+    "name": "Laser",
+    "isBoss": false
+  },
+  "2301036": {
+    "name": "Réacteur à fusion auxiliaire d'Abîme",
+    "isBoss": false
+  },
+  "2301037": {
+    "name": "Réacteur à fusion auxiliaire d'Abîme",
+    "isBoss": false
+  },
+  "2301038": {
+    "name": "Ludra de perpétuité",
+    "isBoss": true,
+    "category": "Zone sacrée",
+    "dungeonId": 600081
+  },
+  "2301039": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301040": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301041": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301042": {
+    "name": "Soldat armé Drakan d'Abîme",
+    "isBoss": false
+  },
+  "2301043": {
+    "name": "Bête d'Abîme",
+    "isBoss": false
+  },
+  "2301044": {
+    "name": "Officier mage Drakan d'Abîme",
+    "isBoss": false
+  },
+  "2301045": {
+    "name": "Commandant Drakan d'Abîme",
+    "isBoss": false
+  },
+  "2301046": {
+    "name": "Officier éclaireur Drakan d'Abîme",
+    "isBoss": false
+  },
   "2301050": {
     "name": "Commandant d'élite mutant",
     "isBoss": false

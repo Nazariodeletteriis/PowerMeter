@@ -15,6 +15,8 @@ const IDLE_RESET_MS: i64 = 30_000;
 /// A boss pull that a player's death ended: the pause on the boss after which its next hit starts the numbers over,
 /// without waiting for `IDLE_RESET_MS` (a quick revive and run back is shorter than that).
 const WIPE_GAP_MS: i64 = 10_000;
+/// A boss back to full HP after this long without a hit reset after a wipe (a heal mid-fight comes while it is hit).
+const RESET_QUIET_MS: i64 = 3_000;
 
 /// A zone-change auto-reset is ignored if any damage was recorded within this
 /// window, so an in-combat self-teleport (boss knockback/pull) can't wipe an
@@ -50,6 +52,17 @@ pub struct PvpKill {
     pub name: Option<String>,
     pub ts: i64,
     pub died: bool,
+}
+
+/// A failed boss pull ends: its numbers go to `wiped_attempts`, saved whole by the next auto-save, with its heals (kept
+/// per healer, not per target) and without the hits the boss landed in it.
+fn end_attempt(inner: &mut Inner, target_id: i32) {
+    inner.mob_hits.remove(&target_id);
+    let heals = std::mem::take(&mut inner.heal_storage);
+    inner.heal_received.clear();
+    if let Some(old) = inner.target_combat.remove(&target_id) {
+        inner.wiped_attempts.push((old, heals));
+    }
 }
 
 pub(crate) fn now_ms() -> i64 {
@@ -765,21 +778,19 @@ impl DataStorage {
         // and the deaths of the failed pull start over; the failed pull goes to `wiped_attempts`, saved whole by the
         // next auto-save. Only your own death: a stranger dying at a field boss, or a mate during a phase the boss
         // can't be hit, is no wipe (if you lived through it, the 30 s idle reset still ends the fight).
+        // A boss with a live HP reading ends a pull when it heals back to full (`set_mob_current_hp_at`): Ludra's
+        // intermissions, where you die and nobody can hit it for 20 s, leave it hurt and are the same pull. Without
+        // one, your own death before the pause stands in for the reset.
         let local = inner.local_player_id;
         let deaths_now = inner.deaths.iter().filter(|d| local == Some(d.actor_id as i64)).count();
         let new_attempt = inner.boss_entity_ids.contains(&target_id)
+            && !inner.mob_current_hp.contains_key(&target_id)
             && inner.target_combat.get(&target_id).is_some_and(|t| {
                 t.last_damage_time > 0 && timestamp - t.last_damage_time >= WIPE_GAP_MS && deaths_now > t.deaths_seen
             });
         if new_attempt {
             tracing::info!("Boss attempt reset: target {} — a death and a pause before this hit", target_id);
-            inner.mob_hits.remove(&target_id);
-            // Heals are kept per healer, not per target: the failed pull's go with the rest (and with its record).
-            let heals = std::mem::take(&mut inner.heal_storage);
-            inner.heal_received.clear();
-            if let Some(old) = inner.target_combat.remove(&target_id) {
-                inner.wiped_attempts.push((old, heals));
-            }
+            end_attempt(&mut inner, target_id);
         }
 
         // Get or create target combat data
@@ -881,7 +892,11 @@ impl DataStorage {
         if named_player_in_combat(&inner, mid) {
             return;
         }
-        inner.mob_storage.insert(mid, code);
+        // An id the game hands to a different NPC (Ludra's boss got the id of a mechanic object that had died 9 min
+        // before) starts alive, or its wipe would be saved as a kill.
+        if inner.mob_storage.insert(mid, code).is_some_and(|old| old != code) {
+            inner.dead_entity_ids.remove(&mid);
+        }
 
         // NPC unclassification: if this entity was previously classified as a player
         // (damage with player-band skills arrived before the 0x3640 spawn packet),
@@ -906,11 +921,15 @@ impl DataStorage {
     /// A combat death (the game's death record). A player's is also kept as a `Death`, with the last mob hit it
     /// took as the killing blow, for the fight's deaths tab and the meter's deaths column.
     pub fn mark_entity_dead(&self, entity_id: i32) {
+        self.mark_entity_dead_at(entity_id, now_ms());
+    }
+
+    /// `mark_entity_dead` at the packet's time (a replayed capture's clock instead of the wall clock).
+    pub fn mark_entity_dead_at(&self, entity_id: i32, now: i64) {
         let mut inner = self.inner.write();
         inner.dead_entity_ids.insert(entity_id);
         let player = inner.known_player_ids.contains(&entity_id) || inner.local_player_id == Some(entity_id as i64);
         // The same death in a second record (`04 8D` and a flag 3) counts once.
-        let now = now_ms();
         if player && !inner.deaths.iter().rev().any(|d| d.actor_id == entity_id && now - d.ts < 3_000) {
             let (killer_id, skill_code, damage) = inner.last_hit_on.remove(&entity_id).unwrap_or_default();
             inner.deaths.push(Death { actor_id: entity_id, ts: now, killer_id, skill_code, damage });
@@ -1266,14 +1285,29 @@ impl DataStorage {
     /// boss whose spawn packet was missed still gets a usable denominator (current
     /// HP never exceeds max in-game, so taking the max never overstates it).
     pub fn set_mob_current_hp(&self, id: i32, hp: i32) {
+        self.set_mob_current_hp_at(id, hp, now_ms());
+    }
+
+    /// `set_mob_current_hp` at the packet's time. A boss healed from hurt back to full while nobody hits it is the
+    /// whole party or force wiped and the boss reset: that pull ends here, the next hit starts a new attempt.
+    pub fn set_mob_current_hp_at(&self, id: i32, hp: i32, now: i64) {
         if hp < 0 {
             return;
         }
         let mut inner = self.inner.write();
-        inner.mob_current_hp.insert(id, hp);
+        let prev = inner.mob_current_hp.insert(id, hp);
         let max = inner.mob_hp_data.entry(id).or_insert(0);
         if hp > *max {
             *max = hp;
+        }
+        let max = *max;
+        let reset = prev.is_some_and(|p| p < max - max / 20)
+            && hp >= max - max / 1000
+            && inner.boss_entity_ids.contains(&id)
+            && inner.target_combat.get(&id).is_some_and(|t| now - t.last_damage_time >= RESET_QUIET_MS);
+        if reset {
+            tracing::info!("Boss reset: target {} back to full HP", id);
+            end_attempt(&mut inner, id);
         }
     }
 
@@ -2015,6 +2049,17 @@ mod guess_local_tests {
         let actors = &t[&MOB].actors;
         assert!(!actors.contains_key(&300));
         assert_eq!(actors[&301].total_damage, 30);
+    }
+
+    #[test]
+    fn an_id_handed_to_another_npc_starts_alive() {
+        let s = DataStorage::new();
+        s.append_mob(20438, 2920737);
+        s.mark_entity_dead(20438);
+        s.append_mob(20438, 2920737); // the same NPC seen again: still dead
+        assert!(s.is_entity_dead(20438));
+        s.append_mob(20438, 2301038); // the id now belongs to the boss of the next pull
+        assert!(!s.is_entity_dead(20438));
     }
 
     #[test]

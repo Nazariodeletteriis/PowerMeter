@@ -10512,6 +10512,102 @@
     "name": "Oficial de Reconhecimento Drakan Abissal",
     "isBoss": false
   },
+  "2301025": {
+    "name": "Drakan Seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301026": {
+    "name": "Fera do Seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301027": {
+    "name": "Soldado Mágico Seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301028": {
+    "name": "Oficial Seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301029": {
+    "name": "Batedor Seguidor de Ludra",
+    "isBoss": false
+  },
+  "2301030": {
+    "name": "Rahu da Disjunção",
+    "isBoss": true,
+    "category": "Santuário",
+    "dungeonId": 600081
+  },
+  "2301031": {
+    "name": "Asas Abissais Ketu",
+    "isBoss": true,
+    "category": "Santuário",
+    "dungeonId": 600081
+  },
+  "2301032": {
+    "name": "Reator de Fusão Central Abissal",
+    "isBoss": true,
+    "category": "Santuário",
+    "dungeonId": 600081
+  },
+  "2301033": {
+    "name": "Reator de Fusão Auxiliar Abissal",
+    "isBoss": false
+  },
+  "2301034": {
+    "name": "Laser",
+    "isBoss": false
+  },
+  "2301035": {
+    "name": "Laser",
+    "isBoss": false
+  },
+  "2301036": {
+    "name": "Reator de Fusão Auxiliar Abissal",
+    "isBoss": false
+  },
+  "2301037": {
+    "name": "Reator de Fusão Auxiliar Abissal",
+    "isBoss": false
+  },
+  "2301038": {
+    "name": "Ludra da Eternidade",
+    "isBoss": true,
+    "category": "Santuário",
+    "dungeonId": 600081
+  },
+  "2301039": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301040": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301041": {
+    "name": "???",
+    "isBoss": false
+  },
+  "2301042": {
+    "name": "Soldado Armado Drakan Abissal",
+    "isBoss": false
+  },
+  "2301043": {
+    "name": "Fera Abissal",
+    "isBoss": false
+  },
+  "2301044": {
+    "name": "Oficial Mágico Drakan Abissal",
+    "isBoss": false
+  },
+  "2301045": {
+    "name": "Chefe Drakan do Abismo",
+    "isBoss": false
+  },
+  "2301046": {
+    "name": "Oficial de Reconhecimento Drakan Abissal",
+    "isBoss": false
+  },
   "2301050": {
     "name": "Chefe de Elite Mutante",
     "isBoss": false

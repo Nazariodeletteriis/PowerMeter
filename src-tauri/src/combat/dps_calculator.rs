@@ -2238,6 +2238,32 @@ mod mode_tests {
         assert_eq!(failed.killed, Some(false));
     }
 
+    /// Ludra's intermissions: you die and nobody can hit the boss for 20 s, but its live HP says it was never reset, so
+    /// it is the same pull; a boss never hurt is not reset by a slow start either. Back at full HP with nobody hitting it
+    /// (the whole party wiped), the pull ends even if you lived, and its spawn seen again is such a reading.
+    #[test]
+    fn a_boss_with_live_hp_starts_over_only_when_healed_back() {
+        let (s, mut calc) = setup();
+        s.append_mob_hp(BOSS, 1_000_000);
+        let t = now() - 120_000;
+        s.set_mob_current_hp_at(BOSS, 1_000_000, t);
+        hit_at(&s, ME, BOSS, 100, t);
+        s.mark_entity_dead_at(ME, t + 1_000);
+        hit_at(&s, ME, BOSS, 100, t + 25_000);
+        assert_eq!(mine(&mut calc, "bossTargets"), 200.0, "never hurt: a slow start is the same pull");
+        s.set_mob_current_hp_at(BOSS, 550_000, t + 26_000);
+        s.mark_entity_dead_at(ME, t + 27_000);
+        hit_at(&s, ME, BOSS, 100, t + 50_000);
+        assert_eq!(mine(&mut calc, "bossTargets"), 300.0, "the intermission is the same pull");
+        s.set_mob_current_hp_at(BOSS, 990_000, t + 51_000);
+        assert_eq!(mine(&mut calc, "bossTargets"), 300.0, "a heal while it is hit is no reset");
+        s.set_mob_current_hp_at(BOSS, 550_000, t + 52_000);
+        s.set_mob_current_hp_at(BOSS, 1_000_000, t + 60_000);
+        hit_at(&s, ME, BOSS, 100, t + 70_000);
+        assert_eq!(mine(&mut calc, "bossTargets"), 100.0, "healed back to full: a new attempt");
+        assert_eq!(s.take_wiped_attempts().len(), 1);
+    }
+
     #[test]
     fn saved_fights_carry_their_mode() {
         let (s, mut calc) = setup();

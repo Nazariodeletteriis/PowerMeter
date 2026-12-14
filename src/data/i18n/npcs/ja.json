@@ -10512,6 +10512,102 @@
     "name": "深淵のドラカン偵察士官",
     "isBoss": false
   },
+  "2301025": {
+    "name": "ルドラ追従者ドラカン",
+    "isBoss": false
+  },
+  "2301026": {
+    "name": "ルドラ追従者野獣",
+    "isBoss": false
+  },
+  "2301027": {
+    "name": "ルドラ追従者魔法兵",
+    "isBoss": false
+  },
+  "2301028": {
+    "name": "ルドラ追従者将校",
+    "isBoss": false
+  },
+  "2301029": {
+    "name": "ルドラ追従者偵察兵",
+    "isBoss": false
+  },
+  "2301030": {
+    "name": "離隔のラフ",
+    "isBoss": true,
+    "category": "聖域",
+    "dungeonId": 600081
+  },
+  "2301031": {
+    "name": "深淵の翼ケトゥ",
+    "isBoss": true,
+    "category": "聖域",
+    "dungeonId": 600081
+  },
+  "2301032": {
+    "name": "中央の深淵融合炉",
+    "isBoss": true,
+    "category": "聖域",
+    "dungeonId": 600081
+  },
+  "2301033": {
+    "name": "深淵の補助融合炉",
+    "isBoss": false
+  },
+  "2301034": {
+    "name": "レーザー",
+    "isBoss": false
+  },
+  "2301035": {
+    "name": "レーザー",
+    "isBoss": false
+  },
+  "2301036": {
+    "name": "深淵の補助融合炉",
+    "isBoss": false
+  },
+  "2301037": {
+    "name": "深淵の補助融合炉",
+    "isBoss": false
+  },
+  "2301038": {
+    "name": "永劫のルドラ",
+    "isBoss": true,
+    "category": "聖域",
+    "dungeonId": 600081
+  },
+  "2301039": {
+    "name": "？？？",
+    "isBoss": false
+  },
+  "2301040": {
+    "name": "？？？",
+    "isBoss": false
+  },
+  "2301041": {
+    "name": "？？？",
+    "isBoss": false
+  },
+  "2301042": {
+    "name": "深淵のドラカン武装兵",
+    "isBoss": false
+  },
+  "2301043": {
+    "name": "深淵の野獣",
+    "isBoss": false
+  },
+  "2301044": {
+    "name": "深淵のドラカン魔法士官",
+    "isBoss": false
+  },
+  "2301045": {
+    "name": "深淵のドラカン指揮官",
+    "isBoss": false
+  },
+  "2301046": {
+    "name": "深淵のドラカン偵察士官",
+    "isBoss": false
+  },
   "2301050": {
     "name": "変異した精鋭指揮官",
     "isBoss": false
