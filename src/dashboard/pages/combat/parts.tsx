@@ -164,6 +164,12 @@ export type FightRecord = {
   details: { skills: FightSkill[]; healSkills?: FightSkill[] };
   /** Players' deaths (ms from the start, killing blow); missing on records saved before 0.5.64. */
   deaths?: FightDeath[];
+  /** The boss's actor id. */
+  targetId?: number;
+  /** Where each player and the boss stood: [ms from the start, x cm, y cm], `jumps` the indexes reached by teleport. Missing before 0.99.1. */
+  track?: { actorId: number; points: [number, number, number][]; jumps?: number[] }[];
+  /** Game map id. */
+  map?: number;
 };
 export type FightDeath = { actorId: number; atMs: number; killer: string; skillCode: number; skill: string; damage: number };
 /** FightSummary, the fields used here. Newest first (the backend sorts by start time). */

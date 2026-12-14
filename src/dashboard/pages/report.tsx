@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import {
+  ArrowSquareOutIcon,
   CaretLeftIcon,
   CaretRightIcon,
   CheckIcon,
@@ -382,7 +383,15 @@ function FightView({ t, lang, run, go, onError, name, rec, attempts, att, dungeo
         </div>
       )}
 
-      {tab === "replay" && <FightReplay record={rec} players={full} t={t} lang={lang} />}
+      {tab === "replay" && (
+        <FightReplay record={rec} players={full} t={t} lang={lang}
+          action={
+            <button type="button" className="btn sm" title={t("combat.replay.openWindow")} aria-label={t("combat.replay.openWindow")}
+              onClick={() => invoke("open_replay_window", { fightId: rec.id }).catch(onError)}>
+              <ArrowSquareOutIcon aria-hidden="true" />
+            </button>
+          } />
+      )}
 
       {tab === "overview" && (
         <div className="card" style={{ padding: "6px 8px", overflowX: "auto" }}>

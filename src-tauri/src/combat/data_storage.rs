@@ -1015,12 +1015,19 @@ impl DataStorage {
     /// An entity seen at (x, y) cm at `t` ms, for the spatial replay: kept only for players (yours included) and bosses.
     /// A sample in the same `TRACK_STEP_MS` slot as the last replaces it, a step under 20 cm is no move; a jump always counts.
     pub fn note_track(&self, entity_id: i32, x: f32, y: f32, t: i64, jump: bool) {
+        {
+            let inner = self.inner.read();
+            let tracked = inner.known_player_ids.contains(&entity_id)
+                || inner.boss_entity_ids.contains(&entity_id)
+                || inner.local_player_id == Some(entity_id as i64);
+            if !tracked {
+                return;
+            }
+        }
         let mut inner = self.inner.write();
-        let tracked = inner.known_player_ids.contains(&entity_id)
-            || inner.boss_entity_ids.contains(&entity_id)
-            || inner.local_player_id == Some(entity_id as i64);
-        if !tracked {
-            return;
+        // Hours in a crowded zone with no zone load: whoever left your sight long ago goes.
+        if inner.tracks.len() > 64 && !inner.tracks.contains_key(&entity_id) {
+            inner.tracks.retain(|_, tr| tr.back().is_some_and(|p| t - p.t <= TRACK_KEEP_MS));
         }
         let p = TrackPoint { t, x: x.round() as i32, y: y.round() as i32, jump };
         let track = inner.tracks.entry(entity_id).or_default();

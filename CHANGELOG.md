@@ -4,6 +4,14 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.1
+
+- Added: History: spatial replay of boss fights (History → Report → Replay): the arena seen from above, with every player by class and the boss moving in time and the deaths marked, following the replay's timeline. Fights are recorded this way from this version on; the movements stay on your PC and are never uploaded.
+- Added: The spatial replay opens in a window of its own, to put on another monitor or full screen (F11).
+- Fixed: Sanctuary Ludra (Easy): its bosses are recognized as bosses with their live HP and named in every language, and deaths are dated when they happen.
+- Fixed: Ludra: a pull ends when the boss heals back to full, so the phases where nobody can hit it no longer split a pull in two, and a wiped pull is never saved as a kill.
+- Fixed: Map: your position no longer jumps onto the boss when you cast on it.
+
 ## 0.99.0
 
 - Added: Activities: a checklist of daily and weekly activities for all your characters, as a table (characters × activities) or a list, with the widget's counters per character, the last time each was read, caps, and tasks of your own that stay between restarts.

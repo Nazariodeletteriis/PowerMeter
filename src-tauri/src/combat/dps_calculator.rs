@@ -1029,7 +1029,8 @@ impl DpsCalculator {
             mode: mode.to_string(),
             killed: (mode == "boss").then(|| self.data_storage.is_entity_dead(target_id)),
             deaths: self.fight_deaths(&record_actors, start_time_ms, duration_ms),
-            track: self.fight_track(&record_actors, target_id, start_time_ms, duration_ms),
+            // Boss fights only: a trash pull's dozens of passers-by would add megabytes to every save.
+            track: if mode == "boss" { self.fight_track(&record_actors, target_id, start_time_ms, duration_ms) } else { Vec::new() },
             map: self.data_storage.player_map(),
         }
     }

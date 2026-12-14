@@ -2,6 +2,14 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.1
+
+- Hinzugefügt: Verlauf: räumliches Replay von Bosskämpfen (Verlauf → Bericht → Replay): die Arena von oben, mit jedem Spieler nach Klasse und dem Boss in Bewegung und den markierten Toden, im Takt der Replay-Zeitleiste. Kämpfe werden ab dieser Version so aufgezeichnet; die Bewegungen bleiben auf deinem PC und werden nie hochgeladen.
+- Hinzugefügt: Das räumliche Replay öffnet sich in einem eigenen Fenster, für einen anderen Monitor oder Vollbild (F11).
+- Behoben: Sanctuary Ludra (Easy): die Bosse werden als Bosse erkannt, mit ihren Live-HP und Namen in jeder Sprache, und Tode tragen die richtige Zeit.
+- Behoben: Ludra: ein Versuch endet, wenn der Boss wieder volle HP hat, damit die Phasen, in denen ihn niemand treffen kann, einen Versuch nicht mehr teilen, und ein Wipe wird nie als Kill gespeichert.
+- Behoben: Karte: deine Position springt nicht mehr auf den Boss, wenn du eine Fähigkeit auf ihn wirkst.
+
 ## 0.99.0
 
 - Hinzugefügt: Aufgaben: eine Checkliste der täglichen und wöchentlichen Aufgaben aller deiner Charaktere, als Tabelle (Charaktere × Aufgaben) oder als Liste, mit den Widget-Zählern pro Charakter, dem letzten Auslesen jedes Zählers, den Obergrenzen und eigenen Aufgaben, die einen Neustart überdauern.

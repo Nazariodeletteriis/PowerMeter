@@ -2,6 +2,14 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.1
+
+- Añadido: Historial: repetición espacial de los combates contra jefes (Historial → Informe → Repetición): la arena vista desde arriba, con cada jugador por clase y el jefe moviéndose en el tiempo y las muertes marcadas, al ritmo de la línea de tiempo. Los combates se graban así desde esta versión; los movimientos se quedan en tu PC y nunca se suben.
+- Añadido: La repetición espacial se abre en su propia ventana, para otro monitor o pantalla completa (F11).
+- Corregido: Sanctuary Ludra (Fácil): sus jefes se reconocen como jefes con su HP en vivo y su nombre en todos los idiomas, y las muertes llevan la hora correcta.
+- Corregido: Ludra: un intento termina cuando el jefe vuelve a la vida completa, así las fases en las que nadie puede golpearlo ya no parten un intento en dos, y un wipe nunca se guarda como muerte del jefe.
+- Corregido: Mapa: tu posición ya no salta sobre el jefe cuando lanzas una habilidad sobre él.
+
 ## 0.99.0
 
 - Añadido: Tareas: una lista de comprobación de las actividades diarias y semanales de todos tus personajes, como tabla (personajes × actividades) o como lista, con los contadores del widget por personaje, la última vez que se leyó cada uno, los límites y tareas propias que se conservan entre reinicios.

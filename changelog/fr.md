@@ -2,6 +2,14 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.1
+
+- Ajouté : Historique : replay spatial des combats de boss (Historique → Rapport → Replay) : l'arène vue de dessus, avec chaque joueur par classe et le boss qui bougent dans le temps et les morts marquées, au rythme de la frise du replay. Les combats sont enregistrés ainsi à partir de cette version ; les déplacements restent sur ton PC et ne sont jamais envoyés en ligne.
+- Ajouté : Le replay spatial s'ouvre dans sa propre fenêtre, pour un autre écran ou le plein écran (F11).
+- Corrigé : Sanctuary Ludra (Facile) : ses boss sont reconnus comme boss avec leurs PV en direct et leur nom dans toutes les langues, et les morts sont datées au bon moment.
+- Corrigé : Ludra : une tentative se termine quand le boss revient à la vie pleine, donc les phases où personne ne peut le frapper ne coupent plus une tentative en deux, et un wipe n'est jamais enregistré comme un kill.
+- Corrigé : Carte : ta position ne saute plus sur le boss quand tu lances une compétence sur lui.
+
 ## 0.99.0
 
 - Ajouté : Tâches : une liste de contrôle des activités quotidiennes et hebdomadaires de tous tes personnages, sous forme de tableau (personnages × activités) ou de liste, avec les compteurs du widget par personnage, la dernière lecture de chacun, les plafonds et des tâches à toi qui restent d'un redémarrage à l'autre.

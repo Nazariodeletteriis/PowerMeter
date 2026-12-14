@@ -365,7 +365,8 @@ impl StreamProcessor {
         let (who, at, jump) = match packet.get(op..op + 2) {
             Some([0x23, 0x36]) if b.first() == Some(&0) => (local_id, 6, true),
             Some([0x21, 0x36]) => {
-                if let Some(m) = b.get(4..8) {
+                // Only a whole zone frame (its x y z end at body +28): an 11-byte `21 36` read maps like 2673994094.
+                if let Some(m) = b.get(4..8).filter(|_| b.len() >= 28) {
                     self.data_storage.set_player_map(u32::from_le_bytes([m[0], m[1], m[2], m[3]]));
                 }
                 (local_id, 16, true)
@@ -3138,6 +3139,8 @@ mod stagger_tests {
         assert_eq!(storage.player_map(), Some(20));
         sp.consume_stream(&hex("0a213601000000"));
         assert_eq!(storage.player_map(), Some(20));
+        sp.consume_stream(&hex("0e2136010000006e7e619f"));
+        assert_eq!(storage.player_map(), Some(20), "a short frame is no zone load");
     }
 
     const ZONE_1110: &str = "34213601000000560400008CFD0F0000000000DB1B38C82C3E664800003B448579DB4200000000000000000000000000000E0036B9AE3C53A1010000";

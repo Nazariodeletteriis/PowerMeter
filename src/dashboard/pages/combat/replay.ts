@@ -113,6 +113,60 @@ export function buildFightReplay(record: ReplaySource) {
   return { events, tracks, durationMs, estimates, incomplete };
 }
 
+// ---------- positions ----------
+/** Run speed. A gap between two places longer than this move takes is time stood still: hold, then move. */
+const RUN_CM_PER_MS = 0.75;
+/** Margin around the arena, as a share of its side, and its smallest side (one still actor). */
+const ARENA_MARGIN = 0.06;
+const ARENA_MIN_CM = 2000;
+
+type TrackSource = { actorId: number; points: readonly (readonly number[])[]; jumps?: readonly number[] };
+export type Spot = { atMs: number; x: number; y: number; jump: boolean };
+export type ArenaTrack = { actorId: number; spots: Spot[]; dead: { atMs: number; until: number }[] };
+
+/**
+ * Valid places of each actor and the spans it lay dead: from a death to its next place (risen, moving or casting).
+ * Hits do not end a death: damage over time keeps landing after it.
+ */
+export function buildArenaTracks(track: readonly TrackSource[], deaths: readonly { actorId: number; atMs: number }[] = []): ArenaTrack[] {
+  return track.flatMap(({ actorId, points, jumps }) => {
+    const jumped = new Set(jumps);
+    const spots = points.flatMap(([atMs, x, y], index) =>
+      validTime(atMs) && Number.isFinite(x) && Number.isFinite(y) ? [{ atMs, x, y, jump: jumped.has(index) }] : []);
+    if (!spots.length) return [];
+    const dead = deaths.filter((death) => death.actorId === actorId && validTime(death.atMs))
+      .sort((a, b) => a.atMs - b.atMs)
+      .map(({ atMs }) => ({ atMs, until: spots[replayCountAt(spots, atMs)]?.atMs ?? Infinity }));
+    return [{ actorId, spots, dead }];
+  });
+}
+
+/** Place at `atMs`: straight line between places, a clean cut onto a teleport, the last place in gaps and after the end. */
+export function spotAt(spots: readonly Spot[], atMs: number): { x: number; y: number } {
+  const index = replayCountAt(spots, atMs) - 1;
+  const from = spots[Math.max(0, index)];
+  const to = spots[index + 1];
+  if (index < 0 || !to || to.jump) return from;
+  const start = Math.max(from.atMs, to.atMs - Math.hypot(to.x - from.x, to.y - from.y) / RUN_CM_PER_MS);
+  if (atMs <= start) return from;
+  const k = (atMs - start) / (to.atMs - start);
+  return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
+}
+
+export const deadAt = (dead: ArenaTrack["dead"], atMs: number) => atMs < (dead[replayCountAt(dead, atMs) - 1]?.until ?? -1);
+
+/** Square around the places (0.5th to 99.5th percentile on each axis, so a lone straggler does not shrink the rest). */
+export function arenaBox(tracks: readonly ArenaTrack[]) {
+  const xs = tracks.flatMap((track) => track.spots.map((spot) => spot.x)).sort((a, b) => a - b);
+  const ys = tracks.flatMap((track) => track.spots.map((spot) => spot.y)).sort((a, b) => a - b);
+  if (!xs.length) return undefined;
+  const range = (values: number[]) => [values[Math.floor(values.length * 0.005)], values[Math.ceil(values.length * 0.995) - 1]];
+  const [x0, x1] = range(xs);
+  const [y0, y1] = range(ys);
+  const side = Math.max(ARENA_MIN_CM, x1 - x0, y1 - y0) * (1 + 2 * ARENA_MARGIN);
+  return { x: (x0 + x1 - side) / 2, y: (y0 + y1 - side) / 2, side };
+}
+
 /** Damage per second across equal slices of elapsed time. */
 export function replayDamageSeries(events: readonly ReplayEvent[], durationMs: number) {
   const points = Array<number>(60).fill(0);

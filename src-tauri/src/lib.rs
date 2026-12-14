@@ -1195,6 +1195,33 @@ fn open_fight_window(app: &tauri::AppHandle, label: &str) -> Result<(), String> 
     Ok(())
 }
 
+/// A saved fight's spatial replay in a window of its own, to put on another monitor or full screen (F11) and go
+/// through it with friends: a plain OS window, not on top, one per fight (asking again brings it forward).
+#[tauri::command]
+async fn open_replay_window(app: tauri::AppHandle, fight_id: String) -> Result<(), String> {
+    let safe: String = fight_id.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
+    let label = format!("replay-{safe}");
+    if let Some(window) = app.get_webview_window(&label) {
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+        return Ok(());
+    }
+    // The id as a JSON string literal: nothing in it can run as script.
+    let id = serde_json::to_string(&fight_id).map_err(|e| e.to_string())?;
+    let window = tauri::WebviewWindowBuilder::new(&app, &label, tauri::WebviewUrl::App("dashboard.html".into()))
+        .initialization_script(format!("window.__PM_VIEW__ = 'replay'; window.__A2_FIGHT_ID__ = {id};"))
+        .title("PowerMeter — Replay")
+        .resizable(true)
+        .maximizable(true)
+        .inner_size(1280.0, 800.0)
+        .min_inner_size(1024.0, 600.0)
+        .background_color(tauri::window::Color(10, 14, 22, 255))
+        .build()
+        .map_err(|e| e.to_string())?;
+    center_on_overlay_monitor(&app, &window);
+    Ok(())
+}
+
 /// The History window. Persistent by design — it is the browser you pick fights
 /// from, and it stays put while those fights open in windows of their own.
 fn open_history_window_inner(app: &tauri::AppHandle) -> Result<(), String> {
@@ -2077,6 +2104,7 @@ pub fn run() {
             request_details_view,
             take_pending_details_request,
             close_tool_window,
+            open_replay_window,
             tool_window_ready,
             details_window_ready,
             capture_screenshot,

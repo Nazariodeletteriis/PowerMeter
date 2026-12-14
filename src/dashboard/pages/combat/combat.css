@@ -390,3 +390,149 @@
     grid-template-columns: 1fr;
   }
 }
+.cbReplayChart {
+  height: 150px;
+}
+
+/* Spatial replay: arena beside the timeline (tab), or filling its own window. */
+.cbReplayStage {
+  display: grid;
+  grid-template-columns: minmax(240px, min(46%, 58vh)) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.cbReplayTimeline {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cbReplayStage .cbReplayChart {
+  flex: 1;
+  height: auto;
+  min-height: 150px;
+}
+.cbArena {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.cbArena .cbReplayChartHead {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+.cbArenaScale {
+  flex: 1;
+  font-size: 11px;
+  color: var(--pm-t3);
+  white-space: nowrap;
+}
+.cbArenaMap {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 0;
+}
+.cbArenaFloor {
+  fill: var(--pm-bg);
+  stroke: var(--pm-line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.cbArenaGrid {
+  stroke: var(--pm-line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.55;
+}
+.cbArenaPawn {
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+.cbArenaPawn circle,
+.cbArenaPawn rect {
+  fill: color-mix(in srgb, var(--c) 30%, var(--pm-s1));
+  stroke: var(--c);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  transition: fill 150ms ease, stroke 150ms ease;
+}
+.cbArenaPawn.boss {
+  cursor: default;
+}
+.cbArenaPawn rect {
+  fill: color-mix(in srgb, var(--c) 55%, var(--pm-s1));
+  stroke: var(--pm-t1);
+}
+.cbArenaPawn.dead circle {
+  fill: var(--pm-s3);
+  stroke: var(--pm-grey);
+}
+.cbArenaPawn.on circle {
+  stroke: var(--pm-t1);
+  stroke-width: 2.5px;
+}
+.cbArenaPawn.dim {
+  opacity: 0.4;
+}
+.cbArenaSkull {
+  color: var(--pm-t2);
+}
+.cbArenaInit,
+.cbArenaName {
+  fill: var(--pm-t1);
+  font-size: 2.4px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.cbArenaInit,
+.cbReplayWin .cbArenaName {
+  font-size: 1.6px;
+}
+.cbArenaName {
+  paint-order: stroke;
+  stroke: var(--pm-bg);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+}
+.cbReplayWin {
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 26%);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+  background: var(--pm-bg);
+}
+.cbReplayWin > .card {
+  min-height: 0;
+  overflow: auto;
+}
+.cbReplayWin > .cbReplayWinArena {
+  display: flex;
+  overflow: hidden;
+}
+.cbReplayWinArena .cbArena {
+  flex: 1;
+}
+.cbReplayWinArena .cbArenaMap {
+  flex: 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+}
+/* Beside the arena the table is the legend: player, damage, deaths. */
+.cbReplayWin .cbReplayTable :is(th, td):is(:nth-child(3), :nth-child(4)) {
+  display: none;
+}
+.cbReplayWinBar {
+  grid-column: 1 / -1;
+}
+.cbReplayWinBar .cbReplayChart {
+  height: 80px;
+}
+.cbReplayWinBar .cbReplayControls {
+  margin-bottom: 8px;
+}

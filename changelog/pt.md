@@ -2,6 +2,14 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.1
+
+- Adicionado: Histórico: replay espacial das lutas contra chefes (Histórico → Relatório → Replay): a arena vista de cima, com cada jogador por classe e o chefe se movendo no tempo e as mortes marcadas, junto com a linha do tempo do replay. Os combates são gravados assim a partir desta versão; os movimentos ficam no seu PC e nunca são enviados.
+- Adicionado: O replay espacial abre em uma janela própria, para outro monitor ou tela cheia (F11).
+- Corrigido: Sanctuary Ludra (Fácil): os chefes são reconhecidos como chefes, com o HP ao vivo e o nome em todos os idiomas, e as mortes têm o horário certo.
+- Corrigido: Ludra: uma tentativa termina quando o chefe volta à vida cheia, então as fases em que ninguém pode atingi-lo não dividem mais uma tentativa em duas, e um wipe nunca é salvo como kill.
+- Corrigido: Mapa: sua posição não pula mais para o chefe quando você usa uma habilidade nele.
+
 ## 0.99.0
 
 - Adicionado: Tarefas: uma lista de verificação das atividades diárias e semanais de todas as tuas personagens, como tabela (personagens × atividades) ou lista, com os contadores do widget por personagem, a última leitura de cada um, os limites e tarefas tuas que se mantêm entre reinícios.

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "fullscreen",
-  "description": "Full screen for the windows that show the map (dashboard page, Map and Cube Finder widgets).",
-  "windows": ["dashboard", "map", "cubes"],
+  "description": "Full screen for the windows that show the map (dashboard page, Map and Cube Finder widgets) and the spatial replay windows.",
+  "windows": ["dashboard", "map", "cubes", "replay-*"],
   "permissions": ["core:window:allow-set-fullscreen"]
 }
