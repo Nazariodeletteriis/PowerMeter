@@ -1427,6 +1427,21 @@ impl StreamProcessor {
             return true;
         }
 
+        // A `0x1F` skill object (a Sorcerer's Bittercold Wind, 2920655) names its caster as `07 02 06 <u32>`, but with no
+        // legion block after it. The same kind spawned by a boss names the boss or another object: only a player is an owner
+        // (Ludra 12-12: 277 Bittercold Winds of one Sorcerer stood as 43-47 bare-id rows when a second Sorcerer joined).
+        if kind == 0x1F && mask & 0x0010 != 0 {
+            let me = self.data_storage.local_player_id();
+            let owner = (cursor.max(3)..packet.len().saturating_sub(3))
+                .filter(|&i| packet[i - 3..i] == [0x07, 0x02, 0x06])
+                .map(|i| parse_u32_le(packet, i) as i32)
+                .find(|&id| id != real_actor_id && (self.data_storage.is_known_player(id) || me == Some(id as i64)));
+            if let Some(owner) = owner {
+                self.data_storage.register_confirmed_summon_by_id(real_actor_id, owner);
+                return true;
+            }
+        }
+
         // Fall back to the name the spawn carries: summons and skill-effect
         // entities are both labelled with their caster's character name.
         if let Some(name) = &spawn_name
@@ -3410,6 +3425,20 @@ mod self_record_tests {
         assert!(!storage.get_pvp_target_ids().contains(&37850));
         let boss = &storage.get_combat_snapshot_light()[&37850];
         assert!(boss.actors.contains_key(&217) && boss.actors.contains_key(&4464), "{:?}", boss.actors.keys());
+    }
+
+    /// packets_20261212_220332 (Ludra) 22:54:29.604: Shaxs's (15029) Bittercold Wind, object 2920655 on 19692, kind 0x1F,
+    /// its caster after `07 02 06`. It is his only while he is a player the meter knows: a boss's object names the boss.
+    const WIND_SPAWN: &str = "a2014136ec99011f0000cf902c00400200803bc5005488c6009996472df6f542745701f6a801f6a801511500005115000000000000000000000000000004b3020064000000f04902000100000000000000a08601000000000070d50a00010101110181969800ffffffffffffffff8075d52abb030000ec9901010200803bc5005488c600999647070206b53a000002cd0014130000d000d50100002d00000000";
+
+    #[test]
+    fn a_skill_object_links_to_the_player_who_cast_it() {
+        let (storage, mut sp) = processor();
+        sp.consume_stream(&hex(WIND_SPAWN));
+        assert_eq!(storage.get_summon_data().get(&19692), None, "a stranger is no owner");
+        storage.append_nickname_authoritative(15029, "Shaxs");
+        sp.consume_stream(&hex(WIND_SPAWN));
+        assert_eq!(storage.get_summon_data().get(&19692), Some(&15029));
     }
 }
 

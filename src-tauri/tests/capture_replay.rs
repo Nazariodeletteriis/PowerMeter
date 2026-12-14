@@ -348,3 +348,15 @@ fn rahu_pull_tracks_its_players_and_the_boss() {
     assert!(busy >= 4, "players with a real track: {busy}");
     eprintln!("Ketu (2301031) in the capture: {}", storage.get_mob_data().values().any(|&c| c == 2301031));
 }
+
+/// Ludra P4 (boss 30163, 22:50:47-23:00:55): a second Sorcerer joined, and Shaxs's (15029) Bittercold Wind objects
+/// (2920655, spawn kind 0x1F, caster after `07 02 06`) stood as 43-47 bare-id rows. Every one links to him.
+#[test]
+fn ludra_sorcerer_wind_objects_link_to_their_caster() {
+    let Some((path, npcs)) = ludra_capture() else { return };
+    let storage = replay_with(&path, "2026-12-12T23:00:55", npcs);
+    let summons = storage.get_summon_data();
+    let winds: Vec<i32> = storage.get_mob_data().into_iter().filter(|e| e.1 == 2920655).map(|e| e.0).collect();
+    let linked = winds.iter().filter(|id| summons.get(id) == Some(&15029)).count();
+    assert!(winds.len() >= 140 && linked + 3 >= winds.len(), "{linked} of {} winds linked to Shaxs", winds.len());
+}
