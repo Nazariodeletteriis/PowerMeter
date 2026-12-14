@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.5
+
+- 修正：Ludra 回放：Urugugu 的圓形競技場以中心為圓心半徑 25 公尺，包含兩個法球；Wing Whack 一次顯示一側翅膀，安全扇區更寬，第一次在左，第二次在右；賓果網格以藍色標出隊伍聚集的安全格，並一直留在地上直到暈眩。
+
 ## 0.99.4
 
 - 新增：Ludra的回放顯示競技場：置中，標出方形邊緣，周圍的虛空變暗。

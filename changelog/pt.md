@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.5
+
+- Corrigido: Replay de Ludra: a arena redonda de Urugugu tem 25 m de raio a partir do centro e inclui os dois orbes; Wing Whack mostra uma asa de cada vez com a fatia segura mais larga, à esquerda na primeira e à direita na segunda; a grade do Bingo mostra em azul a casa segura onde o grupo se reúne e fica no chão até o atordoamento.
+
 ## 0.99.4
 
 - Adicionado: O replay de Ludra mostra a arena: centrada, com a borda quadrada marcada e o vazio ao redor escurecido.

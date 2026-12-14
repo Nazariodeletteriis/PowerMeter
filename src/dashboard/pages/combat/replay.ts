@@ -344,12 +344,64 @@ export function ringsAt(skill: MechSkill, [from, until, , x, y, deg]: SceneObjec
   }).filter((ring) => ring.r > 0);
 }
 
-/** The areas of a skill with `sectors` at `atMs` (cast at `castMs`): each grows to its own hit, then fades. */
-export const sectorsAt = (skill: MechSkill, castMs: number, atMs: number) =>
-  (skill.sectors ?? []).map(([a0, a1, hit]) => ({ a0, a1, alpha: zoneAlpha(castMs, castMs + hit, atMs) })).filter((s) => s.alpha > 0);
+/**
+ * The areas of a skill with `sectors` at `atMs` (cast at `castMs`), one hit at a time: each shows from the hit before
+ * its own (the cast for the first), grows to its hit, then fades.
+ */
+export function sectorsAt(skill: MechSkill, castMs: number, atMs: number) {
+  const hits = [...new Set((skill.sectors ?? []).map(([, , hit]) => hit))].sort((a, b) => a - b);
+  return (skill.sectors ?? []).map(([a0, a1, hit]) => ({ a0, a1, alpha: zoneAlpha(castMs + (hits[hits.indexOf(hit) - 1] ?? 0), castMs + hit, atMs) }))
+    .filter((s) => s.alpha > 0);
+}
 
 /** How much of a sweep landing at `hitMs` is done at `atMs`: 0 before, 1 after `sweepMs`. */
 export const sweepAt = (hitMs: number, atMs: number, sweepMs = 250) => Math.min(1, Math.max(0, (atMs - hitMs) / sweepMs));
+
+/** The tile [column, row] of the arena's `tiles` × `tiles` floor grid under a place, from its west and north edges. */
+export function tileAt({ x, y, side }: Arena, tiles: number, px: number, py: number): [number, number] | undefined {
+  const size = (side * 100) / tiles;
+  const [c, r] = [Math.floor((px - x) / size + tiles / 2), Math.floor((py - y) / size + tiles / 2)];
+  return c >= 0 && c < tiles && r >= 0 && r < tiles ? [c, r] : undefined;
+}
+
+/**
+ * A floor grid cast at `castMs` landing at `impactMs`. Its safe tile is the one holding most of the living players at
+ * the hit, shown from when they gathered there (most of them in it ever since, checked every 250 ms); none when no tile
+ * holds most of them (a wipe). The grid stays until the next phase: most of the living within 10 m of the boss (they run
+ * onto it in the stagger), or the boss's next cast, or the fight's end.
+ */
+export function floorGrid(players: readonly ArenaTrack[], boss: ArenaTrack | undefined, arena: Arena, tiles: number,
+  castMs: number, impactMs: number, nextCastMs: number) {
+  const STEP = 250;
+  const living = (at: number) => players.filter((track) => !deadAt(track.dead, at)).map((track) => spotAt(track.spots, at));
+  const most = (at: number, held: (p: { x: number; y: number }) => boolean) => {
+    const here = living(at);
+    return here.length > 0 && 2 * here.filter(held).length > here.length;
+  };
+  const end = impactMs - STEP;
+  const counts = new Map<string, number>();
+  for (const p of living(end)) {
+    const tile = tileAt(arena, tiles, p.x, p.y);
+    if (tile) counts.set(String(tile), (counts.get(String(tile)) ?? 0) + 1);
+  }
+  const [key] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? [];
+  const inSafe = (p: { x: number; y: number }) => String(tileAt(arena, tiles, p.x, p.y)) === key;
+  let safe: { tile: [number, number]; from: number } | undefined;
+  if (key && most(end, inSafe)) {
+    let from = end;
+    while (from - STEP >= castMs && most(from - STEP, inSafe)) from -= STEP;
+    safe = { tile: key.split(",").map(Number) as [number, number], from };
+  }
+  let until = nextCastMs;
+  for (let at = impactMs; boss && at < nextCastMs; at += STEP) {
+    const b = spotAt(boss.spots, at);
+    if (most(at, (p) => Math.hypot(p.x - b.x, p.y - b.y) <= 1000)) {
+      until = at;
+      break;
+    }
+  }
+  return { safe, until: Math.max(impactMs, until) };
+}
 
 /**
  * A skill's name: the one saved with the fight, else the mechanics table's, else the table's for the cast of the same

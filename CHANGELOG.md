@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.5
+
+- Fixed: Ludra's replay: Urugugu's round arena is 25 m wide around the centre, so it holds both orbs; Wing Whack shows one wing at a time with its wider safe slice, left on the first and right on the second; the Bingo grid shows the safe tile in blue where the party gathers and stays on the ground until the stagger.
+
 ## 0.99.4
 
 - Added: Ludra's replay shows the arena: centred, with its square edge marked and the void around it darkened.

@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.5
+
+- 修复：Ludra 回放：Urugugu 的圆形竞技场以中心为圆心半径 25 米，包含两个法球；Wing Whack 一次显示一侧翅膀，安全扇区更宽，第一次在左，第二次在右；宾果网格以蓝色标出队伍聚集的安全格，并一直留在地上直到眩晕。
+
 ## 0.99.4
 
 - 新增：Ludra的回放显示竞技场：居中，标出方形边缘，周围的虚空变暗。

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync, readFileSync } from "node:fs";
 import {
-  arenaBox, arenaFrame, arenaOf, bigHitsAt, bossMechsAt, mechSkills, objectAlpha, objectLook, phaseAt, ringsAt, sectorsAt, sweepAt, takenFloatsAt, bigHitThreshold, bossHpAt, bossTargetAt, buildArenaTracks, buildFightReplay, castsAt, damageAt, damagePrefix, deadAt,
+  arenaBox, arenaFrame, floorGrid, tileAt, arenaOf, bigHitsAt, bossMechsAt, mechSkills, objectAlpha, objectLook, phaseAt, ringsAt, sectorsAt, sweepAt, takenFloatsAt, bigHitThreshold, bossHpAt, bossTargetAt, buildArenaTracks, buildFightReplay, castsAt, damageAt, damagePrefix, deadAt,
   headingAt, marksAt, mechObject, mechSkill, objectsAt, playFrom, replayCountAt, replayDps, replayFeed, skillName, spotAt, takenAt,
   takenHits, takenMatrix, teamAt, trailAt, zoneAlpha, type FightScene,
 } from "../src/dashboard/pages/combat/replay.ts";
@@ -302,7 +302,7 @@ test("zikel's lines one at a time: each shows 3 s from its arrival and is gone b
 
 test("Urugugu: the round arena from its cast to the end of the next 1803230, faded in and out", () => {
   const round = mechSkills(2301038).find((skill) => skill.shape === "round")!;
-  assert.equal(round.r, 12.5);
+  assert.equal(round.r, 25, "Takes in the two balls (20 m out, 3 m wide)");
   const casts: FightScene["casts"] = [[100000, 9, 1803240, 1500, 9], [132700, 9, 1803230, 1500, 9], [132700, 5, 1803240, 1500, 9]];
   assert.equal(phaseAt(casts, 9, round, 99999), undefined);
   assert.equal(phaseAt(casts, 9, round, 100200)?.alpha, 0.5);
@@ -318,9 +318,11 @@ test("the boss's mechanics on screen: from the cast to the last hit, wings to th
   assert.deepEqual(bossMechsAt(casts, 9, 2301038, 5000).map(({ skill }) => skill.id), ["wing"], "Second wing lands at 3.85 s");
   assert.deepEqual(bossMechsAt(casts, 9, 2301038, 5450), []);
   const wing = mechSkill(2301038, 1803370)!;
-  assert.deepEqual(sectorsAt(wing, 1000, 3100).map(({ a0, alpha }) => [a0, alpha]), [[-89, 1], [-27, 0.35 + (0.65 * 2100) / 3850]],
-    "The left wing lands first, the right one is still coming");
-  assert.deepEqual(sectorsAt(wing, 1000, 4850).map(({ a0 }) => a0), [-27]);
+  assert.deepEqual(sectorsAt(wing, 1000, 3100).map(({ a0, a1, alpha }) => [a0, a1, alpha]),
+    [[-90, -45, 1], [-30, 45, 1], [-45, 30, 0.35], [45, 90, 0.35]],
+    "First wing: the safe slice is on the boss's left (-45 to -30); the second shows from the first's hit");
+  assert.deepEqual(sectorsAt(wing, 1000, 3000).map(({ a0 }) => a0), [-90, -30], "One wing at a time");
+  assert.deepEqual(sectorsAt(wing, 1000, 4850).map(({ a0, a1 }) => [a0, a1]), [[-45, 30], [45, 90]], "Second wing: safe on its right (30 to 45)");
 });
 
 test("rings: two in a row from the object, the wave's from the boss's right paw then its left", () => {
@@ -352,4 +354,27 @@ test("damage taken over the pawns: each player's newest two hits in the window",
   assert.deepEqual(floats.get(8)?.map((hit) => hit.damage), [90]);
   assert.equal(takenFloatsAt(hits, 2500, 1100).size, 0, "Gone after the window");
   assert.equal(takenFloatsAt([], 1400, 1100).size, 0);
+});
+
+test("Bingo: the safe tile is where most of the living gather, blue from when they stay; the grid holds until they run onto the boss", () => {
+  const arena = { x: 0, y: 0, side: 60 };
+  assert.deepEqual(tileAt(arena, 6, -3000, -3000), [0, 0]);
+  assert.deepEqual(tileAt(arena, 6, 900, -1500), [3, 1]);
+  assert.equal(tileAt(arena, 6, 3000, 0), undefined, "Off the floor");
+  // Three players walk onto tile [3, 1] by 15 s; a fourth stays apart and dies at 18 s; the boss waits at (2500, 2500).
+  const players = buildArenaTracks([
+    { actorId: 1, points: [[0, -2000, 2000], [10000, 900, -1500], [30000, 900, -1500], [32000, 2400, 2400]] },
+    { actorId: 2, points: [[0, 2000, 2000], [12000, 800, -1600], [30000, 800, -1600], [32000, 2400, 2500]] },
+    { actorId: 3, points: [[0, 0, 0], [15000, 500, -1200], [30000, 500, -1200], [33000, 2500, 2400]] },
+    { actorId: 4, points: [[0, -2500, -2500], [30000, -2500, -2500]] },
+  ], [{ actorId: 4, atMs: 18000 }]);
+  const boss = buildArenaTracks([{ actorId: 9, points: [[0, 2500, 2500]] }])[0];
+  const grid = floorGrid(players, boss, arena, 6, 0, 20800, 60000);
+  assert.deepEqual(grid.safe, { tile: [3, 1], from: 14550 }, "Three of four living once the third steps in (steps of 250 ms back from the hit)");
+  assert.equal(grid.until, 32550, "Most of the living within 10 m of the boss (the fourth is up again at 30 s: three of four)");
+  assert.equal(floorGrid(players, boss, arena, 6, 0, 20800, 25000).until, 25000, "Else the boss's next cast");
+  const scattered = buildArenaTracks([
+    { actorId: 1, points: [[0, -2500, -2500]] }, { actorId: 2, points: [[0, 2500, 2500]] }, { actorId: 3, points: [[0, 0, 0]] },
+  ]);
+  assert.equal(floorGrid(scattered, undefined, arena, 6, 0, 20800, 25000).safe, undefined, "A wipe has no safe tile");
 });

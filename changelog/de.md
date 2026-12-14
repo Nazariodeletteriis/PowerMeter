@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.5
+
+- Behoben: Ludras Replay: Urugugus runde Arena hat 25 m Radius um die Mitte und enthält beide Kugeln; Wing Whack zeigt einen Flügel nach dem anderen mit breiterem sicheren Keil, links beim ersten, rechts beim zweiten; das Bingo-Raster zeigt das sichere Feld blau, wo sich die Gruppe sammelt, und bleibt bis zum Stagger am Boden.
+
 ## 0.99.4
 
 - Hinzugefügt: Ludras Replay zeigt die Arena: zentriert, mit markiertem quadratischem Rand und abgedunkelter Leere ringsum.

@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.5
+
+- Corretto: Replay di Ludra: l'arena rotonda di Urugugu ha un raggio di 25 m dal centro e include le due sfere; il Wing Whack mostra un'ala alla volta con lo spicchio safe più largo, a sinistra alla prima e a destra alla seconda; la griglia del Bingo mostra in blu la casella safe dove si raduna il gruppo e resta a terra fino allo stagger.
+
 ## 0.99.4
 
 - Aggiunto: Il replay di Ludra mostra l'arena: centrata, con il bordo quadrato segnato e il vuoto attorno scurito.

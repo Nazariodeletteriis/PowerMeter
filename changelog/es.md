@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.5
+
+- Corregido: Repetición de Ludra: la arena redonda de Urugugu tiene 25 m de radio desde el centro e incluye los dos orbes; Wing Whack muestra un ala cada vez con la porción segura más ancha, a la izquierda en la primera y a la derecha en la segunda; la cuadrícula del Bingo muestra en azul la casilla segura donde se reúne el grupo y permanece en el suelo hasta el aturdimiento.
+
 ## 0.99.4
 
 - Añadido: La repetición de Ludra muestra la arena: centrada, con su borde cuadrado marcado y el vacío alrededor oscurecido.

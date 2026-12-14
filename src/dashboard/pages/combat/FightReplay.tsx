@@ -6,7 +6,7 @@ import type { T } from "../../i18n";
 import { art, CLASSES, fmt } from "../../ui";
 import { Av, Chart, classColor, clock, playerName, type FightRecord, type FightRow } from "./parts";
 import {
-  arenaBox, arenaFrame, arenaOf, BUCKET_MS, bigHitsAt, bigHitThreshold, bossHpAt, bossMechsAt, bossTargetAt, buildArenaTracks, buildFightReplay,
+  arenaBox, arenaFrame, arenaOf, BUCKET_MS, bigHitsAt, bigHitThreshold, bossHpAt, bossMechsAt, bossTargetAt, buildArenaTracks, buildFightReplay, floorGrid,
   castsAt, damageAt, damagePrefix, deadAt, headingAt, mechObject, mechSkill, mechSkills, objectAlpha, objectLook, objectsAt, phaseAt, playFrom,
   replayCountAt, replayDps, replayFeed, ringsAt, sectorsAt, skillName, SPEEDS, spotAt, STEP_MS, sweepAt, takenAt, takenFloatsAt, takenHits,
   takenMatrix, teamAt, trailAt, zoneAlpha, type ArenaTrack, type FeedItem, type ReplayEvent,
@@ -650,6 +650,19 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
     }).sort((a, b) => Number(b.boss) - Number(a.boss) || Number(a.track.actorId === selected) - Number(b.track.actorId === selected));
   }, [tracks, party, record.targetId, record.bossName, selected]);
   const { scene, mobCode, targetId } = record;
+  // Floor grids (Bingo): each with its safe tile from where the living gather, kept until the next phase.
+  const boards = useMemo(() => {
+    const arena = arenaOf(mobCode);
+    const casts = (scene?.casts ?? []).filter(([, caster]) => caster === targetId);
+    const players = tracks.filter((track) => party.some((row) => row.id === track.actorId));
+    return arena ? casts.flatMap(([ms, , code]) => {
+      const skill = mechSkill(mobCode, code);
+      if (skill?.shape !== "grid" || !skill.tiles) return [];
+      const impact = ms + skill.impactMs;
+      const next = casts.find(([at]) => at > impact)?.[0] ?? durationMs;
+      return [{ ms, skill, impact, ...floorGrid(players, tracks.find((track) => track.actorId === targetId), arena, skill.tiles, ms, impact, next) }];
+    }) : [];
+  }, [scene, mobCode, targetId, tracks, party, durationMs]);
   // The boss's arena when the table has it: the floor, the void around it (a fall), and what clips the ground shapes.
   const arena = arenaOf(mobCode);
   const half = arena && (arena.side * 5000) / box.side;
@@ -686,7 +699,7 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
   // The round arena (the floor outside the circle is lethal) while its phase runs, and the floor grid with its countdown.
   const round = mechSkills(mobCode).find((skill) => skill.shape === "round");
   const phase = round && phaseAt(scene?.casts, targetId, round, time);
-  const board = mechs.find(({ ms, skill }) => skill.shape === "grid" && time < ms + skill.impactMs);
+  const board = boards.find(({ ms, until }) => ms <= time && time < until);
   const eyes = new Set(mechs.filter(({ ms, skill }) => skill.id === "eye" && time < ms + skill.impactMs).map(({ target }) => target));
   const marks = (scene?.marks ?? []).flatMap(([ms, code, x, y, hitMs]) => {
     const alpha = zoneAlpha(ms, ms + hitMs, time);
@@ -718,9 +731,13 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                 <path className="cbArenaDanger lethal" fillRule="evenodd" opacity={phase.alpha}
                   d={`M${floor.x} ${floor.y}h${floor.side}v${floor.side}h${-floor.side}Z` + `M${floor.x + floor.side / 2 - metres(round.r)} ${floor.y + floor.side / 2}a${metres(round.r)} ${metres(round.r)} 0 1 0 ${2 * metres(round.r)} 0a${metres(round.r)} ${metres(round.r)} 0 1 0 ${-2 * metres(round.r)} 0Z`} />
               )}
-              {board?.skill.tiles && Array.from({ length: board.skill.tiles - 1 }, (_, k) => {
+              {board?.safe && time >= board.safe.from && (
+                <rect className="cbArenaSafe" x={floor.x + (board.safe.tile[0] * floor.side) / board.skill.tiles!} y={floor.y + (board.safe.tile[1] * floor.side) / board.skill.tiles!}
+                  width={floor.side / board.skill.tiles!} height={floor.side / board.skill.tiles!} />
+              )}
+              {board && Array.from({ length: board.skill.tiles! - 1 }, (_, k) => {
                 const at = (floor.side * (k + 1)) / board.skill.tiles!;
-                const alpha = zoneAlpha(board.ms, board.ms + board.skill.impactMs, time);
+                const alpha = time < board.impact ? zoneAlpha(board.ms, board.impact, time) : 1;
                 return (
                   <g key={"g" + k} className="cbArenaBoard" opacity={alpha}>
                     <line x1={floor.x + at} x2={floor.x + at} y1={floor.y} y2={floor.y + floor.side} />
@@ -859,9 +876,9 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
             </text>
           );
         }))}
-        {board && (
+        {board && time < board.impact && (
           <text className="cbArenaCountdown" x={floor.x + floor.side / 2} y={floor.y + 4}>
-            {t("combat.replay.wipeIn", { s: ((board.ms + board.skill.impactMs - time) / 1000).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}
+            {t("combat.replay.wipeIn", { s: ((board.impact - time) / 1000).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}
           </text>
         )}
       </svg>

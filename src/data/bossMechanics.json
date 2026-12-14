@@ -16,13 +16,13 @@
         { "id": "breath", "name": "Breath Attack (Beam Breath)", "codes": [1803250], "impactMs": 2500, "lead": 5, "lethal": true, "shape": "line", "w": 3 },
         { "id": "rings", "name": "Expanding Rings", "codes": [1803280, 1803290], "impactMs": 5200, "lead": 5, "lethal": true, "shape": "ring", "objects": [2920819, 2920820], "rings": 2, "gapMs": 1800 },
         { "id": "wave", "name": "Sweeping Wave", "codes": [1803310], "impactMs": 2300, "lead": 5, "lethal": true, "shape": "ring", "objects": [2920792], "rings": 2, "gapMs": 500, "paw": 2 },
-        { "id": "wing", "name": "Wing Whack / Tail Swipe", "codes": [1803370], "impactMs": 2100, "lead": 5, "lethal": true, "shape": "wings", "r": 60, "sectors": [[-89, -31, 2100], [-27, 32, 3850]] },
+        { "id": "wing", "name": "Wing Whack / Tail Swipe", "codes": [1803370], "impactMs": 2100, "lead": 5, "lethal": true, "shape": "wings", "r": 60, "sectors": [[-90, -45, 2100], [-30, 45, 2100], [-45, 30, 3850], [45, 90, 3850]] },
         { "id": "combo", "name": "Frontal Cleave · Side AoE · Double Hit", "codes": [1803140], "impactMs": 2000, "lead": 5, "lethal": false, "shape": "claw", "r": 10, "angle": 85, "paw": 2 }
       ],
       "draw": [
         { "id": "diagonal", "name": "Diagonal Beam", "codes": [1803110], "impactMs": 2000, "lead": 0, "lethal": true, "shape": "line", "w": 6 },
-        { "id": "urugugu", "name": "Urugugu", "codes": [1803240], "impactMs": 0, "lead": 0, "lethal": true, "shape": "round", "r": 12.5, "until": 1803230 },
-        { "id": "hurricanes", "name": "Hurricanes", "codes": [1803210], "impactMs": 3300, "lead": 0, "lethal": true, "shape": "rays", "r": 12.5, "n": 12 }
+        { "id": "urugugu", "name": "Urugugu", "codes": [1803240], "impactMs": 0, "lead": 0, "lethal": true, "shape": "round", "r": 25, "until": 1803230 },
+        { "id": "hurricanes", "name": "Hurricanes", "codes": [1803210], "impactMs": 3300, "lead": 0, "lethal": true, "shape": "rays", "r": 25, "n": 12 }
       ]
     },
     "2301030": {

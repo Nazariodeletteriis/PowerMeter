@@ -1128,6 +1128,12 @@
   stroke: var(--pm-t1);
   stroke-dasharray: 3 2;
 }
+.cbArenaSafe {
+  fill: color-mix(in srgb, #4d9dff 30%, transparent);
+  stroke: #4d9dff;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
 .cbArenaBoard line {
   stroke: var(--pm-err);
   stroke-width: 1.5px;
