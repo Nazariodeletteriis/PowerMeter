@@ -2,6 +2,15 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.6
+
+- Hinzugefügt: Vakron (Conquest, Normal) und Ultimate Berk (Krao Cave, Hard) im Replay: Vakrons Dornenranken, Wurzeln und fallende Felsen; Berks Säulenregen, Felsen und Sniping Croka.
+- Behoben: Ludras Bingo wie im Spiel: ein 6×6-Raster aus 6-m-Feldern (36 m) in der Mitte der Arena, jedes Feld verdeckt, bis ein Blitz oder Treffer es aufdeckt, dann rot, oder blau mit OK für das sichere.
+- Hinzugefügt: Ludras Zikel in zwei Schritten im Replay: zuerst trifft die Linie, dann der Boden zu beiden Seiten, während die Linie der sichere Ort ist; der Tipp der Warnung sagt es.
+- Hinzugefügt: Ludras Cross Lightning und der Expanding Ring nach dem Stampfer im Replay; die Kugeln mit R (rote Raute) und B (blau) markiert.
+- Geändert: Replay-Farben: orange, solange eine Mechanik unterwegs ist, rot ab ihrem Treffer; geschätzte Größen gestrichelt.
+- Behoben: Objekte einer Mechanik fehlen im Replay nicht mehr, wenn das Spiel ihre ID erneut vergibt.
+
 ## 0.99.5
 
 - Behoben: Ludras Replay: Urugugus runde Arena hat 25 m Radius um die Mitte und enthält beide Kugeln; Wing Whack zeigt einen Flügel nach dem anderen mit breiterem sicheren Keil, links beim ersten, rechts beim zweiten; das Bingo-Raster zeigt das sichere Feld blau, wo sich die Gruppe sammelt, und bleibt bis zum Stagger am Boden.

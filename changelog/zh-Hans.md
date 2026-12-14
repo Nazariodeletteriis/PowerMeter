@@ -2,6 +2,15 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.6
+
+- 新增：回放加入Vakron（Conquest，Normal）和 Ultimate Berk（Krao Cave，Hard）：Vakron的荆棘藤蔓、根须和落石；Berk的柱雨、岩石和 Sniping Croka。
+- 修复：Ludra的宾果按游戏实际显示：竞技场中央 6×6的 6 米格子（共 36 米），每格在闪电或命中揭示前保持覆盖，之后显示红色，安全格为带 OK的蓝色。
+- 新增：回放中Ludra的Zikel 分两步：先命中线条，然后命中线两侧地面，此时线上是安全位置；警报提示也这样说明。
+- 新增：回放加入Ludra的 Cross Lightning和践踏后的 Expanding Ring；宝珠标记 R（红色菱形）和 B（蓝色）。
+- 变更：回放颜色：机制来袭时为橙色，命中起为红色；估算的尺寸以虚线绘制。
+- 修复：游戏重复使用 ID 时，机制对象不再从回放中消失。
+
 ## 0.99.5
 
 - 修复：Ludra 回放：Urugugu 的圆形竞技场以中心为圆心半径 25 米，包含两个法球；Wing Whack 一次显示一侧翅膀，安全扇区更宽，第一次在左，第二次在右；宾果网格以蓝色标出队伍聚集的安全格，并一直留在地上直到眩晕。

@@ -2,6 +2,15 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.6
+
+- 추가: 리플레이에 Vakron(Conquest, Normal)과 Ultimate Berk(Krao Cave, Hard): Vakron의 가시 덩굴, 뿌리, 낙석; Berk의 기둥 비, 바위, Sniping Croka.
+- 수정: Ludra의 빙고를 게임 그대로 표시: 아레나 중앙에 6 m 칸(36 m)의 6×6 격자, 각 칸은 번개나 피격으로 드러날 때까지 가려졌다가 빨강, 안전한 칸은 OK가 있는 파랑.
+- 추가: 리플레이에서 Ludra의 Zikel을 두 단계로: 먼저 선이 타격하고, 그다음 선 양옆 바닥이 타격하며 그동안 선 위가 안전; 알림 팁도 그렇게 안내합니다.
+- 추가: 리플레이에 Ludra의 Cross Lightning과 발구르기 후 Expanding Ring; 구슬에 R(빨간 마름모)과 B(파랑) 표시.
+- 변경: 리플레이 색상: 기믹이 다가오는 동안 주황, 타격부터 빨강; 추정 크기는 점선으로 표시.
+- 수정: 게임이 ID를 다시 쓰더라도 기믹 오브젝트가 리플레이에서 사라지지 않습니다.
+
 ## 0.99.5
 
 - 수정: Ludra 리플레이: Urugugu의 원형 경기장은 중심에서 반경 25m로 두 구슬을 모두 포함합니다. Wing Whack은 날개를 하나씩 보여 주며 안전 부채꼴이 더 넓고, 첫 번째는 왼쪽, 두 번째는 오른쪽입니다. 빙고 격자는 파티가 모이는 안전 칸을 파란색으로 표시하고 그로기까지 바닥에 남습니다.

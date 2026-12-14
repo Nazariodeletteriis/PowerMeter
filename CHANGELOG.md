@@ -4,6 +4,15 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.6
+
+- Added: Vakron (Conquest, Normal) and Ultimate Berk (Krao Cave, Hard) in the replay: Vakron's thorn vines, roots and falling rocks; Berk's pillar rain, rocks and Sniping Croka.
+- Fixed: Ludra's Bingo as the game lays it out: a 6×6 grid of 6 m tiles (36 m) in the middle of the arena, each tile covered until a lightning or a hit shows it, then red, or blue with OK for the safe one.
+- Added: Ludra's Zikel in two steps in the replay: the line strikes first, then the floor on both sides while the line is the safe place; the alert's tip says so.
+- Added: Ludra's Cross Lightning and the Expanding Ring after the stomp in the replay; the orbs marked R (red diamond) and B (blue).
+- Changed: Replay colours: orange while a mechanic is on its way, red from its hit; sizes that are an estimate are drawn dashed.
+- Fixed: A mechanic's objects no longer go missing from the replay when the game hands their id out again.
+
 ## 0.99.5
 
 - Fixed: Ludra's replay: Urugugu's round arena is 25 m wide around the centre, so it holds both orbs; Wing Whack shows one wing at a time with its wider safe slice, left on the first and right on the second; the Bingo grid shows the safe tile in blue where the party gathers and stays on the ground until the stagger.

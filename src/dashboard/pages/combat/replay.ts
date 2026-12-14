@@ -230,10 +230,18 @@ export type MechSkill = {
   showMs?: number;
   /** Rings an object sends out, `gapMs` apart; from the boss's right paw then its left, `paw` m off its middle. */
   rings?: number; gapMs?: number; paw?: number;
+  /** A ring that starts `r0` m wide and grows `speed` m a second (without them it reaches the far side as its object leaves). */
+  r0?: number; speed?: number;
   /** [from, to, hit ms]: areas around the facing (degrees, + to the boss's right) that land one after the other. */
   sectors?: [number, number, number][];
-  /** Tiles a side of the floor grid. */
-  tiles?: number;
+  /** Tiles a side of the floor grid, and each tile's side (m; the arena's side split in `tiles` without it). */
+  tiles?: number; m?: number;
+  /** The grid's tile objects, the safe one among them, and the ground markers whose landing shows a tile. */
+  cells?: number[]; safe?: number[]; reveal?: number[];
+  /** A line that strikes `hitMs` after it comes, then the floor around it `outsideMs` after it came (the line is safe). */
+  hitMs?: number; outsideMs?: number;
+  /** Its size is an estimate from the hits seen: drawn dashed. */
+  uncertain?: boolean;
   /** Rays around the boss. */
   n?: number;
   /** How its objects are drawn when not by danger ("spot": a place to stand). */
@@ -331,6 +339,15 @@ export function objectLook(objects: readonly SceneObject[], [from, , code]: Scen
 export const objectAlpha = (skill: MechSkill, from: number, atMs: number) => (skill.showMs ? zoneAlpha(from, from + skill.showMs - 600, atMs) : 1);
 
 /**
+ * A line with `hitMs` and `outsideMs` at `atMs` (arrived at `from`): the line's own danger, from its arrival to its hit,
+ * and the floor around it, from the line's hit to its own (the line is then the safe place); each fades over 600 ms.
+ */
+export const stripAt = (skill: MechSkill, from: number, atMs: number) => ({
+  lane: zoneAlpha(from, from + (skill.hitMs ?? 0), atMs),
+  outside: zoneAlpha(from + (skill.hitMs ?? 0), from + (skill.outsideMs ?? 0), atMs),
+});
+
+/**
  * The rings an object sends out at `atMs`: the row's `rings` (one by default), each `gapMs` after the one before, from
  * the boss's right paw then its left when the row has `paw`. Each grows from nothing to `sideM` (m) as the object
  * leaves (the fight's end, `endMs`, for one that stays). Places in world units, radii in metres.
@@ -340,7 +357,9 @@ export function ringsAt(skill: MechSkill, [from, until, , x, y, deg]: SceneObjec
   const side = ((deg + 90) * Math.PI) / 180;
   return Array.from({ length: skill.rings ?? 1 }, (_, k) => {
     const off = (skill.paw ?? 0) * 100 * (k % 2 ? -1 : 1);
-    return { x: x + off * Math.cos(side), y: y + off * Math.sin(side), r: (sideM * (atMs - from - k * (skill.gapMs ?? 0))) / span };
+    const t = atMs - from - k * (skill.gapMs ?? 0);
+    const r = skill.speed ? (skill.r0 ?? 0) + (skill.speed * t) / 1000 : (sideM * t) / span;
+    return { x: x + off * Math.cos(side), y: y + off * Math.sin(side), r: t > 0 ? r : 0 };
   }).filter((ring) => ring.r > 0);
 }
 
@@ -350,12 +369,15 @@ export function ringsAt(skill: MechSkill, [from, until, , x, y, deg]: SceneObjec
  */
 export function sectorsAt(skill: MechSkill, castMs: number, atMs: number) {
   const hits = [...new Set((skill.sectors ?? []).map(([, , hit]) => hit))].sort((a, b) => a - b);
-  return (skill.sectors ?? []).map(([a0, a1, hit]) => ({ a0, a1, alpha: zoneAlpha(castMs + (hits[hits.indexOf(hit) - 1] ?? 0), castMs + hit, atMs) }))
+  return (skill.sectors ?? []).map(([a0, a1, hit]) => ({ a0, a1, hit: castMs + hit, alpha: zoneAlpha(castMs + (hits[hits.indexOf(hit) - 1] ?? 0), castMs + hit, atMs) }))
     .filter((s) => s.alpha > 0);
 }
 
 /** How much of a sweep landing at `hitMs` is done at `atMs`: 0 before, 1 after `sweepMs`. */
 export const sweepAt = (hitMs: number, atMs: number, sweepMs = 250) => Math.min(1, Math.max(0, (atMs - hitMs) / sweepMs));
+
+/** A floor grid's square: the arena's middle, `tiles` tiles of `m` metres a side (the whole arena without `m`). */
+export const boardArea = (arena: Arena, skill: MechSkill): Arena => ({ ...arena, side: skill.m && skill.tiles ? skill.m * skill.tiles : arena.side });
 
 /** The tile [column, row] of the arena's `tiles` × `tiles` floor grid under a place, from its west and north edges. */
 export function tileAt({ x, y, side }: Arena, tiles: number, px: number, py: number): [number, number] | undefined {
@@ -401,6 +423,32 @@ export function floorGrid(players: readonly ArenaTrack[], boss: ArenaTrack | und
     }
   }
   return { safe, until: Math.max(impactMs, until) };
+}
+
+/**
+ * A floor grid's tiles from its tile objects arrived between `castMs` and `impactMs`: each with whether it is the safe
+ * one and when it shows: at the first `reveal` marker landing on it, or a `reveal` hit on a player standing on it
+ * (`spotOf` gives where), or at the hit. Each strike lands on one tile only. Empty for a fight saved without them.
+ */
+export function boardTiles(scene: FightScene | undefined, skill: MechSkill, board: Arena, castMs: number, impactMs: number,
+  spotOf?: (actorId: number, atMs: number) => { x: number; y: number } | undefined) {
+  const tiles = skill.tiles ?? 0;
+  const landed = [
+    ...(scene?.marks ?? []).filter(([ms, code, , , hitMs]) => skill.reveal?.includes(code) && ms >= castMs && ms + hitMs <= impactMs)
+      .map(([ms, , x, y, hitMs]) => ({ at: ms + hitMs, tile: String(tileAt(board, tiles, x, y)) })),
+    ...(scene?.taken ?? []).flatMap(([ms, player, , code]) => {
+      const spot = skill.reveal?.includes(code) && ms >= castMs && ms <= impactMs ? spotOf?.(player, ms) : undefined;
+      return spot ? [{ at: ms, tile: String(tileAt(board, tiles, spot.x, spot.y)) }] : [];
+    }),
+  ];
+  const seen = new Set<string>();
+  return (scene?.objects ?? []).flatMap(([from, , code, x, y]) => {
+    const tile = skill.cells?.includes(code) && from >= castMs && from <= impactMs ? tileAt(board, tiles, x, y) : undefined;
+    if (!tile || seen.has(String(tile))) return [];
+    seen.add(String(tile));
+    const revealAt = Math.min(impactMs, ...landed.filter((mark) => mark.tile === String(tile)).map((mark) => mark.at));
+    return [{ tile, safe: !!skill.safe?.includes(code), revealAt }];
+  });
 }
 
 /**

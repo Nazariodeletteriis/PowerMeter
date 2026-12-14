@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync, readFileSync } from "node:fs";
 import {
-  arenaBox, arenaFrame, floorGrid, tileAt, arenaOf, bigHitsAt, bossMechsAt, mechSkills, objectAlpha, objectLook, phaseAt, ringsAt, sectorsAt, sweepAt, takenFloatsAt, bigHitThreshold, bossHpAt, bossTargetAt, buildArenaTracks, buildFightReplay, castsAt, damageAt, damagePrefix, deadAt,
-  headingAt, marksAt, mechObject, mechSkill, objectsAt, playFrom, replayCountAt, replayDps, replayFeed, skillName, spotAt, takenAt,
+  arenaBox, arenaFrame, boardArea, boardTiles, floorGrid, tileAt, arenaOf, bigHitsAt, bossMechsAt, mechSkills, objectAlpha, objectLook, phaseAt, ringsAt, sectorsAt, sweepAt, takenFloatsAt, bigHitThreshold, bossHpAt, bossTargetAt, buildArenaTracks, buildFightReplay, castsAt, damageAt, damagePrefix, deadAt,
+  headingAt, marksAt, mechObject, stripAt, mechSkill, objectsAt, playFrom, replayCountAt, replayDps, replayFeed, skillName, spotAt, takenAt,
   takenHits, takenMatrix, teamAt, trailAt, zoneAlpha, type FightScene,
 } from "../src/dashboard/pages/combat/replay.ts";
 
@@ -242,7 +242,12 @@ test("the mechanics table finds a skill by its cast or marker code and by the ob
   assert.equal(mechSkill(undefined, 1803360), undefined);
   assert.equal(skillName(undefined, 2301038, 1803204), "Abyss, Expand (Orbs)", "A hit named after its cast of the same ten");
   assert.equal(skillName({ names: { 1803204: "Saved" } }, 2301038, 1803204), "Saved");
-  assert.equal(skillName(undefined, 2301038, 1803155), undefined);
+  assert.equal(skillName(undefined, 2301038, 1803155), "Expanding Ring", "The stomp's rings, named after its cast");
+  assert.equal(skillName(undefined, 2301038, 1803505), undefined);
+  // The stomp's ring: 12 m out at its arrival, 9 m a second wider (players hit 18 m out at 0.7 s, 25 m at 1.4 s).
+  const stomp = mechObject(2301038, 2920745)!;
+  assert.deepEqual(ringsAt(stomp, [1000, 7600, 2920745, 0, 0, 0], 1700, 60000, 60).map((ring) => Math.round(ring.r * 10) / 10), [18.3]);
+  assert.deepEqual(ringsAt(stomp, [1000, 7600, 2920745, 0, 0, 0], 900, 60000, 60), [], "Not before it lands");
 });
 
 const P8 = "/mnt/c/Users/nazar/pm-scratch/auto_23701_1797114741379.json";
@@ -288,15 +293,18 @@ test("Ludra's orbs: the odd one red, the four spawned with it blue, the twins ov
   assert.equal(objectLook([], [0, 1, 2921393, 0, 0, 0], mechSkill(2301038, 1803410)!), "spot");
 });
 
-test("zikel's lines one at a time: each shows 3 s from its arrival and is gone before the next, 4 s later", () => {
+test("zikel's lines one at a time: the line strikes 1.1 s after it comes, then the floor around it at 2.65 s, the line safe; gone before the next, 3.9 s later", () => {
   const zikel = mechSkill(2301038, 1803390)!;
-  const lines = [282100, 286000, 290000];
-  assert.equal(objectAlpha(zikel, lines[0], lines[0]), 0.35);
-  assert.equal(objectAlpha(zikel, lines[0], lines[0] + 2400), 1);
+  const lines = [293159, 297090, 301055];
+  assert.deepEqual(stripAt(zikel, lines[0], lines[0]), { lane: 0.35, outside: 0 });
+  assert.deepEqual(stripAt(zikel, lines[0], lines[0] + 1100), { lane: 1, outside: 0.35 }, "The line's hit");
+  assert.deepEqual(stripAt(zikel, lines[0], lines[0] + 2650), { lane: 0, outside: 1 }, "The sides' hit");
   for (const [k, from] of lines.entries()) {
     const next = lines[k + 1];
-    if (next !== undefined) assert.equal(objectAlpha(zikel, from, next), 0, "Gone when the next arrives");
+    if (next !== undefined) assert.deepEqual(stripAt(zikel, from, next), { lane: 0, outside: 0 }, "Gone when the next arrives");
   }
+  const vines = mechObject(2300812, 2920367)!;
+  assert.equal(objectAlpha(vines, 0, 3600), 1, "Vakron's vines strike 3.6 s after they grow");
   assert.equal(objectAlpha(mechSkill(2301038, 1803200)!, 0, 99999), 1, "Rows without showMs stay as long as the object");
 });
 
@@ -377,4 +385,31 @@ test("Bingo: the safe tile is where most of the living gather, blue from when th
     { actorId: 1, points: [[0, -2500, -2500]] }, { actorId: 2, points: [[0, 2500, 2500]] }, { actorId: 3, points: [[0, 0, 0]] },
   ]);
   assert.equal(floorGrid(scattered, undefined, arena, 6, 0, 20800, 25000).safe, undefined, "A wipe has no safe tile");
+});
+
+test("Bingo: Ludra's grid is 6 tiles of 6 m in the arena's middle; its tiles, the safe one, show where the lightning lands or at the hit", () => {
+  const ludra = arenaOf(2301038)!;
+  const bingo = mechSkills(2301038).find((skill) => skill.id === "bingo1")!;
+  const board = boardArea(ludra, bingo);
+  assert.equal(board.side, 36, "36 m, not the 60 m arena");
+  assert.deepEqual(tileAt(board, 6, -1500, -19550), [0, 4], "Tile centres 6 m apart from (-15, +9) m");
+  assert.equal(tileAt(board, 6, -2000, -20450), undefined, "20 m west of the middle is off the grid");
+  // Bingo cast at 0, hit at 20800: tiles at 1800 (the safe one at [0, 4]); the lightning lands on it at 9000, elsewhere at 5000.
+  const scene = {
+    objects: [[1800, 21000, 2920771, -1500, -19550, 0], [1800, 21000, 2920772, 300, -20750, 0], [1800, 21000, 2920772, 300, -20750, 0],
+      [1800, 21000, 2920772, 900, -21950, 0], [1800, 21000, 2920757, 0, -20450, 0], [40000, 60000, 2920772, -900, -19550, 0]],
+    marks: [[2250, 1803012, 394, -20900, 2750], [6250, 1803012, -1449, -19486, 2750], [19000, 1803012, 900, -21950, 2750]],
+  } as FightScene;
+  assert.deepEqual(boardTiles(scene, bingo, board, 0, 20800), [
+    { tile: [0, 4], safe: true, revealAt: 9000 },
+    { tile: [3, 2], safe: false, revealAt: 5000 },
+    { tile: [4, 0], safe: false, revealAt: 20800 },
+  ], "One per tile, the next board's left out; a marker landing after the hit shows nothing");
+  assert.deepEqual(boardTiles({}, bingo, board, 0, 20800), [], "Saved without its tiles");
+  // A strike on a player shows the tile under them: player 5 on [4, 0] at 7000, player 6 on [3, 2] at 3000.
+  const where = new Map([[5, { x: 900, y: -21950 }], [6, { x: 300, y: -20750 }]]);
+  const struck = { ...scene, taken: [[7000, 5, 1200, 1803014], [3000, 6, 900, 1803012], [2000, 5, 500, 1803200], [21500, 6, 900, 1803014], [8000, 9, 900, 1803014]] } as FightScene;
+  assert.deepEqual(boardTiles(struck, bingo, board, 0, 20800, (id) => where.get(id)).map(({ tile, revealAt }) => [tile, revealAt]),
+    [[[0, 4], 9000], [[3, 2], 3000], [[4, 0], 7000]], "Earliest of marker and strike; other codes, strikes after the hit and players nowhere left out");
+  assert.deepEqual(boardTiles(struck, bingo, board, 0, 20800).map(({ revealAt }) => revealAt), [9000, 5000, 20800], "Without where the players stand, markers only");
 });

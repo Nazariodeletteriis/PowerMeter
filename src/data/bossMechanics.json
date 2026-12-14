@@ -5,9 +5,9 @@
       "arena": { "x": 0, "y": -20450, "side": 60 },
       "skills": [
         { "id": "orbs", "name": "Abyss, Expand (Orbs)", "codes": [1803200, 1803360], "impactMs": 9300, "lead": 5, "lethal": true, "shape": "circle", "r": 3, "objects": [2920752, 2920753, 2920754, 2920755], "hidden": [2920753, 2920755], "red": [2920754] },
-        { "id": "zikel", "name": "Zikel's Apparition", "codes": [1803390], "impactMs": 5700, "lead": 5, "lethal": true, "shape": "line", "w": 5, "objects": [2920764, 2920765], "hidden": [2920765], "showMs": 3000 },
-        { "id": "bingo1", "name": "Ludra's Ordeal (Bingo)", "codes": [1803010], "impactMs": 20800, "lead": 10, "lethal": true, "shape": "grid", "tiles": 6 },
-        { "id": "bingo2", "name": "Ludra's Ordeal (Bingo)", "codes": [1803040], "impactMs": 26250, "lead": 10, "lethal": true, "shape": "grid", "tiles": 6 },
+        { "id": "zikel", "name": "Zikel's Apparition", "codes": [1803390], "impactMs": 5700, "lead": 5, "lethal": true, "shape": "line", "w": 5, "objects": [2920764, 2920765], "hidden": [2920765], "hitMs": 1100, "outsideMs": 2650 },
+        { "id": "bingo1", "name": "Ludra's Ordeal (Bingo)", "codes": [1803010], "impactMs": 20800, "lead": 10, "lethal": true, "shape": "grid", "tiles": 6, "m": 6, "objects": [2920770, 2920771, 2920772, 2920757], "hidden": [2920770, 2920771, 2920772, 2920757], "cells": [2920771, 2920772], "safe": [2920771], "reveal": [1803012, 1803014] },
+        { "id": "bingo2", "name": "Ludra's Ordeal (Bingo)", "codes": [1803040], "impactMs": 26250, "lead": 10, "lethal": true, "shape": "grid", "tiles": 6, "m": 6, "objects": [2920799, 2920771, 2920772, 2920757], "hidden": [2920799, 2920771, 2920772, 2920757], "cells": [2920771, 2920772], "safe": [2920771], "reveal": [1803012, 1803014] },
         { "id": "eye", "name": "Eye Mark", "codes": [1803220, 1803225], "impactMs": 5800, "lead": 5, "lethal": false, "shape": "circle", "r": 5 },
         { "id": "colours", "name": "Color Orbs", "codes": [1803400], "impactMs": 4700, "lead": 10, "lethal": false, "shape": "half" },
         { "id": "final", "name": "Final Safe Spots", "codes": [1803410], "impactMs": 4700, "lead": 5, "lethal": true, "shape": "circle", "r": 1.5, "objects": [2921393, 2921394], "look": "spot" },
@@ -22,7 +22,26 @@
       "draw": [
         { "id": "diagonal", "name": "Diagonal Beam", "codes": [1803110], "impactMs": 2000, "lead": 0, "lethal": true, "shape": "line", "w": 6 },
         { "id": "urugugu", "name": "Urugugu", "codes": [1803240], "impactMs": 0, "lead": 0, "lethal": true, "shape": "round", "r": 25, "until": 1803230 },
-        { "id": "hurricanes", "name": "Hurricanes", "codes": [1803210], "impactMs": 3300, "lead": 0, "lethal": true, "shape": "rays", "r": 25, "n": 12 }
+        { "id": "hurricanes", "name": "Hurricanes", "codes": [1803210], "impactMs": 3300, "lead": 0, "lethal": true, "shape": "rays", "r": 25, "n": 12 },
+        { "id": "trialBolt", "name": "Ordeal Lightning", "codes": [1803012], "impactMs": 2750, "lead": 0, "lethal": false, "shape": "circle", "r": 3, "aimed": true, "uncertain": true },
+        { "id": "stomp", "name": "Expanding Ring", "codes": [1803150], "impactMs": 0, "lead": 0, "lethal": true, "shape": "ring", "objects": [2920745], "r0": 12, "speed": 9 },
+        { "id": "cross", "name": "Cross Lightning", "codes": [1803165], "impactMs": 900, "lead": 0, "lethal": false, "shape": "cross", "w": 6, "r": 60, "objects": [2920746], "showMs": 1500 }
+      ]
+    },
+    "2300812": {
+      "skills": [],
+      "draw": [
+        { "id": "vakronVines", "name": "Thorn Vines", "codes": [1604395], "impactMs": 3600, "lead": 0, "lethal": false, "shape": "line", "w": 9, "objects": [2920367, 2920355, 2920450, 2920451, 2920452, 2920453], "hidden": [2920355, 2920450, 2920451, 2920452, 2920453], "showMs": 4200 },
+        { "id": "vakronRoots", "name": "Thorn Root", "codes": [1604373, 1604391], "impactMs": 1160, "lead": 0, "lethal": false, "shape": "circle", "r": 4, "objects": [2920463, 2920619, 2920461, 2920618], "hidden": [2920461, 2920618], "uncertain": true },
+        { "id": "vakronRocks", "name": "Falling Rocks", "codes": [1604360], "impactMs": 700, "lead": 0, "lethal": false, "shape": "circle", "r": 3, "uncertain": true }
+      ]
+    },
+    "2320171": {
+      "skills": [],
+      "draw": [
+        { "id": "berkPillars", "name": "Pillar", "codes": [1800142], "impactMs": 1000, "lead": 0, "lethal": false, "shape": "circle", "r": 3, "objects": [2920439], "hidden": [2920439], "uncertain": true },
+        { "id": "berkRocks", "name": "Rock", "codes": [], "impactMs": 6000, "lead": 0, "lethal": false, "shape": "object", "objects": [2920924, 2920906, 2920665, 2920913], "hidden": [2920665, 2920913] },
+        { "id": "berkSnipers", "name": "Sniping Croka", "codes": [], "impactMs": 0, "lead": 0, "lethal": false, "shape": "object", "objects": [2920922] }
       ]
     },
     "2301030": {

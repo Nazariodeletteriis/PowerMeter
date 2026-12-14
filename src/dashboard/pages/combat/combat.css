@@ -1090,20 +1090,33 @@
   stroke-linejoin: round;
   pointer-events: none;
 }
-/* Boss scene: ground under the pawns, in the fixed alert red whatever the palette. */
+/* Boss scene: ground under the pawns in fixed colours whatever the palette: orange until the strike lands, red from
+   then on, grey-blue dashed where the size is an estimate (or a tile still covered). */
 .cbArenaDanger {
-  fill: color-mix(in srgb, var(--pm-err) 12%, transparent);
-  stroke: color-mix(in srgb, var(--pm-err) 45%, transparent);
+  fill: color-mix(in srgb, #ffaa47 14%, transparent);
+  stroke: color-mix(in srgb, #ffaa47 60%, transparent);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
-.cbArenaDanger.lethal {
-  fill: color-mix(in srgb, var(--pm-err) 24%, transparent);
-  stroke: var(--pm-err);
+.cbArenaDanger.hit {
+  fill: color-mix(in srgb, #ff625e 24%, transparent);
+  stroke: #ff625e;
+}
+.cbArenaDanger.uncertain {
+  fill: color-mix(in srgb, #a9bdd4 6%, transparent);
+  stroke: #a9bdd4;
+  stroke-dasharray: 3 2;
+}
+/* The one place to stand while the floor around it strikes. */
+.cbArenaShelter {
+  fill: color-mix(in srgb, #42e2bb 16%, transparent);
+  stroke: #42e2bb;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
 }
 .cbArenaRing {
   fill: none;
-  stroke: var(--pm-err);
+  stroke: #ff625e;
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
@@ -1116,12 +1129,12 @@
   vector-effect: non-scaling-stroke;
 }
 .cbArenaOrb.red {
-  fill: color-mix(in srgb, var(--pm-err) 35%, transparent);
-  stroke: var(--pm-err);
+  fill: color-mix(in srgb, #ff5971 35%, transparent);
+  stroke: #ff5971;
 }
 .cbArenaOrb.blue {
-  fill: color-mix(in srgb, #4d9dff 35%, transparent);
-  stroke: #4d9dff;
+  fill: color-mix(in srgb, #5aafff 35%, transparent);
+  stroke: #5aafff;
 }
 .cbArenaOrb.spot {
   fill: color-mix(in srgb, var(--pm-t1) 10%, transparent);
@@ -1129,8 +1142,8 @@
   stroke-dasharray: 3 2;
 }
 .cbArenaSafe {
-  fill: color-mix(in srgb, #4d9dff 30%, transparent);
-  stroke: #4d9dff;
+  fill: color-mix(in srgb, #5aafff 35%, transparent);
+  stroke: #5aafff;
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
@@ -1161,8 +1174,8 @@
   fill: none;
   stroke: var(--pm-err);
 }
-.cbArenaTeam.team1 { --team: var(--pm-err); }
-.cbArenaTeam.team2 { --team: #4d9dff; }
+.cbArenaTeam.team1 { --team: #ff5971; }
+.cbArenaTeam.team2 { --team: #5aafff; }
 
 @media (prefers-reduced-motion: reduce) {
   .cbReplayControls .cbSeg button,

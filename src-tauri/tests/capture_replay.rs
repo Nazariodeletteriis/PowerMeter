@@ -392,6 +392,11 @@ fn ludra_pull_scene_and_alerts() {
     assert!(orbs >= 40, "orbs {orbs}");
     let out: Vec<&[i32; 6]> = scene.objects.iter().filter(|o| !((-4_500..=4_500).contains(&o[3]) && (-25_000..=-15_900).contains(&o[4]))).collect();
     assert!(out.is_empty(), "objects out of the arena: {out:?}");
+    // Both Bingos' tiles: 35 + 1 safe each on the 6 m grid, and the lightning's landings that show them.
+    let tiles: Vec<&[i32; 6]> = scene.objects.iter().filter(|o| o[2] == 2920771 || o[2] == 2920772).collect();
+    assert_eq!((tiles.len(), tiles.iter().filter(|o| o[2] == 2920771).count()), (72, 2), "Bingo tiles");
+    assert!(tiles.iter().all(|o| (o[3] + 1_500) % 600 == 0 && (o[4] + 20_450 + 1_500) % 600 == 0), "tile centres 6 m apart");
+    assert_eq!(scene.marks.iter().filter(|m| m[1] == 1803012).count(), 10, "lightning landings");
     let teams: std::collections::HashSet<i32> = scene.teams.iter().map(|e| e[1]).collect();
     assert!(teams.len() >= 9, "players in a Colours team: {teams:?}");
     // The boss's HP read from the game falls over the pull; the players' hits taken carry their skill.
@@ -446,4 +451,54 @@ fn boss_records_hits_taken_are_the_fights_own() {
     }
     let hell = records["auto_18521_1797114440627"].actors.iter().find(|a| a.nickname == "Хелл").unwrap();
     assert!((150_000..=170_000).contains(&hell.damage_received), "Хелл on 18521: {}", hell.damage_received);
+}
+
+/// A capture named by `var` with the English NPC data, or None to skip.
+fn capture(var: &str) -> Option<(String, Arc<NpcLookup>)> {
+    let Ok(path) = std::env::var(var) else {
+        eprintln!("{var} unset — skipping");
+        return None;
+    };
+    let npcs = Arc::new(NpcLookup::new());
+    npcs.load_from_json(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../src/data/i18n/npcs/en.json")).unwrap());
+    Some((path, npcs))
+}
+
+/// Vakron (Conquest Normal, 14-12, A2_VAKRON_CAPTURE): one fight 14:34:59-14:37:16 on entity 21607, its thorn vines
+/// (2920367, a boss in the NPC data) no fight of their own; the scene holds the vines and the roots.
+#[test]
+fn vakron_scene_holds_its_vines_and_roots() {
+    let Some((path, npcs)) = capture("A2_VAKRON_CAPTURE") else { return };
+    let storage = replay_with(&path, "2026-12-14T14:37:30", npcs);
+    let scene = storage.fight_scene(21607, capture_ms("2026-12-14T14:34:59+01:00"), capture_ms("2026-12-14T14:37:17+01:00")).expect("Vakron's scene");
+    let count = |codes: &[i32]| scene.objects.iter().filter(|o| codes.contains(&o[2])).count();
+    assert_eq!(count(&[2920367]), 11, "vines");
+    assert_eq!(count(&[2920463, 2920619]), 4, "roots");
+    assert_eq!(scene.marks.iter().filter(|m| m[1] == 1604360).count(), 4, "falling rocks");
+}
+
+/// Ultimate Berk (Krao Cave Hard, 14-12, A2_BERK_CAPTURE): the scene holds the pillar rain (33 markers every 4 s), the
+/// four rocks twice (one back once more) and the four snipers twice.
+#[test]
+fn berk_scene_holds_its_pillars_rocks_and_snipers() {
+    let Some((path, npcs)) = capture("A2_BERK_CAPTURE") else { return };
+    let storage = replay_with(&path, "2026-12-14T18:32:45", npcs);
+    let scene = storage.fight_scene(27954, capture_ms("2026-12-14T18:30:14+01:00"), capture_ms("2026-12-14T18:32:41+01:00")).expect("Berk's scene");
+    let count = |codes: &[i32]| scene.objects.iter().filter(|o| codes.contains(&o[2])).count();
+    assert!(scene.marks.iter().filter(|m| m[1] == 1800142).count() >= 500, "pillars");
+    // The odd rock (2920906) of the first four goes at 18:30:39 and stands up again at :43.
+    assert_eq!(count(&[2920924, 2920906]), 9, "rocks");
+    assert_eq!(count(&[2920922]), 8, "snipers");
+}
+
+/// The three Conquest Normal bosses of A2_VAKRON_CAPTURE die with a `42 36` flag 3 0.4-4 s after their last hit (Vakron
+/// 21607: last hit 14:37:16.026, death 14:37:16.402). The auto-save, 10 s after the last hit, saves them as kills.
+#[test]
+fn vakron_capture_bosses_are_saved_as_kills() {
+    let Some((path, npcs)) = capture("A2_VAKRON_CAPTURE") else { return };
+    let storage = replay_with(&path, "2026-12-14T14:37:30", npcs.clone());
+    let mut calc = DpsCalculator::new(storage, Arc::new(SkillLookup::new()), npcs, Arc::new(PingTracker::new()));
+    let mut kills: Vec<_> = calc.snapshot_boss_fights().into_iter().filter(|r| r.mode == "boss").map(|r| (r.target_id, r.killed)).collect();
+    kills.sort();
+    assert_eq!(kills, [(16901, Some(true)), (21607, Some(true)), (22636, Some(true))], "Tiere, Vakron, Thamon");
 }

@@ -8,7 +8,7 @@
   "combat.replay.teamBlue": "青チーム",
   "combat.replay.cast": "詠唱中",
   "mech.tip.orbs": "青オーブ：ジャンプで取る。赤オーブ：タンクがパリィか無敵で受ける",
-  "mech.tip.zikel": "光線は南・西・東・北の順：回って光線を避ける",
+  "mech.tip.zikel": "光線は南・西・東・北の順：線の横で待ち、線が着弾したら両側が着弾する前に線の上へ",
   "mech.tip.bingo1": "タイルを叩いて安全マスを探し、そこに集合",
   "mech.tip.bingo2": "タイルを叩いて安全マスを探し、そこに集合",
   "mech.tip.eye": "マーク対象：グループから離れる",

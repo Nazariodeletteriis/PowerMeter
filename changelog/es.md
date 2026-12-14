@@ -2,6 +2,15 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.6
+
+- Añadido: Vakron (Conquest, Normal) y Ultimate Berk (Krao Cave, Hard) en la repetición: las enredaderas, raíces y rocas que caen de Vakron; la lluvia de pilares, las rocas y los Sniping Croka de Berk.
+- Corregido: El Bingo de Ludra como en el juego: una cuadrícula 6×6 de casillas de 6 m (36 m) en el centro de la arena, cada casilla cubierta hasta que un rayo o un golpe la descubre, luego roja, o azul con OK la segura.
+- Añadido: El Zikel de Ludra en dos tiempos en la repetición: primero golpea la línea, luego el suelo a ambos lados mientras la línea es el lugar seguro; el consejo del aviso lo dice.
+- Añadido: El Cross Lightning de Ludra y el Expanding Ring tras el pisotón en la repetición; los orbes marcados R (rombo rojo) y B (azul).
+- Cambiado: Colores de la repetición: naranja mientras una mecánica llega, rojo desde su golpe; los tamaños estimados se dibujan discontinuos.
+- Corregido: Los objetos de una mecánica ya no desaparecen de la repetición cuando el juego reutiliza su id.
+
 ## 0.99.5
 
 - Corregido: Repetición de Ludra: la arena redonda de Urugugu tiene 25 m de radio desde el centro e incluye los dos orbes; Wing Whack muestra un ala cada vez con la porción segura más ancha, a la izquierda en la primera y a la derecha en la segunda; la cuadrícula del Bingo muestra en azul la casilla segura donde se reúne el grupo y permanece en el suelo hasta el aturdimiento.

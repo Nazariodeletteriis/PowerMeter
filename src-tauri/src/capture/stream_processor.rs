@@ -475,7 +475,7 @@ impl StreamProcessor {
                 }
                 let at = l + 7 + target.length as usize;
                 let cast = read_varint(b, at + 16);
-                let Some(heading) = f(at) else { return };
+                let (Some(heading), Some(x), Some(y)) = (f(at), f(at + 4), f(at + 8)) else { return };
                 if cast.length <= 0 || self.is_player_id(id) || ds.is_summon(id) {
                     return;
                 }
@@ -484,7 +484,7 @@ impl StreamProcessor {
                     if boss {
                         s.note_heading(id, t, heading);
                     }
-                    s.note_cast(t, id, code(id), skill, cast.value, target.value);
+                    s.note_cast(t, id, code(id), skill, cast.value, target.value, x, y);
                 });
             }
             // <caster> 00 <skill> <seq> <flag> <target> <heading>
@@ -510,9 +510,10 @@ impl StreamProcessor {
                     ds.with_scene(|s, _| s.note_mark(t, skill, x, y, u16::from_le_bytes([d[0], d[1]]) as i32));
                 }
             }
-            // <ent> <kind> 00 00 <code u32> 00 02 <x y z> <heading>
+            // <ent> <kind> <2 bytes> <code u32> 00 02 <x y z> <heading>
+            // Kinds 0x14 / 0x1C / 0x1F, and 0x04 for a floor grid's tiles: the code tells a mechanic's object.
             Some([0x41, 0x36]) => {
-                let (Some([0x14 | 0x1C | 0x1F, 0, 0]), Some(code)) = (b.get(l..l + 3), u32_at(l + 3)) else { return };
+                let Some(code) = u32_at(l + 3) else { return };
                 if !is_mechanic_object(code) || b.get(l + 7..l + 9) != Some(&[0, 2]) {
                     return;
                 }

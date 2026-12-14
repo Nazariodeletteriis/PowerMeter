@@ -2,6 +2,15 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.6
+
+- Aggiunto: Vakron (Conquest, Normal) e Ultimate Berk (Krao Cave, Hard) nel replay: i rovi, le radici e la caduta di massi di Vakron; la pioggia di pilastri, le rocce e gli Sniping Croka di Berk.
+- Corretto: Il Bingo di Ludra com'è nel gioco: una griglia 6×6 di caselle da 6 m (36 m) al centro dell'arena, ogni casella coperta finché un fulmine o un colpo non la scopre, poi rossa, o blu con OK quella sicura.
+- Aggiunto: Lo Zikel di Ludra in due tempi nel replay: prima colpisce la linea, poi il pavimento ai due lati mentre la linea è il posto sicuro; lo dice anche il consiglio dell'avviso.
+- Aggiunto: Il Cross Lightning di Ludra e l'Expanding Ring dopo la pestata nel replay; le sfere segnate R (rombo rosso) e B (blu).
+- Modificato: Colori del replay: arancione mentre una meccanica sta arrivando, rosso dal colpo; le misure stimate sono disegnate tratteggiate.
+- Corretto: Gli oggetti di una meccanica non spariscono più dal replay quando il gioco riusa il loro id.
+
 ## 0.99.5
 
 - Corretto: Replay di Ludra: l'arena rotonda di Urugugu ha un raggio di 25 m dal centro e include le due sfere; il Wing Whack mostra un'ala alla volta con lo spicchio safe più largo, a sinistra alla prima e a destra alla seconda; la griglia del Bingo mostra in blu la casella safe dove si raduna il gruppo e resta a terra fino allo stagger.

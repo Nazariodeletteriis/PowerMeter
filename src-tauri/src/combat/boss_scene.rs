@@ -6,7 +6,8 @@
 //!   before it starts, its cast time in ms; the heading is the caster's facing in degrees, atan2 of south and east;
 //! - `02 38 <caster> 00 <skill u32> <seq> <flag> <target> <heading f32> <x y z>`: a cast starting; on the boss, its facing;
 //! - `48 38 <caster> <skill u32> <seq> 02 <5 bytes> <x y z> <heading f32> <ms to the hit u16>`: a ground marker;
-//! - `41 36 <ent> <kind> 00 00 <code u32> 00 02 <x y z> <heading f32>`: a mechanic object (kinds 0x14 / 0x1C / 0x1F); `42 36 <ent>` it goes.
+//! - `41 36 <ent> <kind> <2 bytes> <code u32> 00 02 <x y z> <heading f32>`: a mechanic object, told by its code (kinds 0x14 / 0x1C /
+//!   0x1F, 0x04 for a floor grid's tiles); `42 36 <ent>` it goes.
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::OnceLock;
@@ -33,6 +34,9 @@ struct BossDef {
     #[serde(default)]
     enrage: Option<Enrage>,
     skills: Vec<SkillDef>,
+    /// Rows the replay draws without an alert: their objects are recorded all the same.
+    #[serde(default)]
+    draw: Vec<SkillDef>,
 }
 
 #[derive(Deserialize)]
@@ -51,6 +55,9 @@ struct SkillDef {
     lethal: bool,
     #[serde(default)]
     objects: Vec<i32>,
+    /// Its cast lands where it aims (the cast's x y, not its caster's): kept as a ground marker until the hit.
+    #[serde(default)]
+    aimed: bool,
 }
 
 #[derive(Deserialize)]
@@ -70,7 +77,12 @@ fn boss_def(code: i32) -> Option<&'static BossDef> {
 
 /// A mechanic object's code is one the table draws.
 pub fn is_mechanic_object(code: i32) -> bool {
-    table().bosses.values().flat_map(|b| &b.skills).any(|s| s.objects.contains(&code))
+    table().bosses.values().flat_map(|b| b.skills.iter().chain(&b.draw)).any(|s| s.objects.contains(&code))
+}
+
+/// A cast that lands where it aims (a row with `aimed`), whoever casts it.
+fn is_aimed(skill: i32) -> bool {
+    table().bosses.values().flat_map(|b| b.skills.iter().chain(&b.draw)).any(|s| s.aimed && s.codes.contains(&skill))
 }
 
 /// The Colours team a cast puts its target in: 1 red, 2 blue.
@@ -125,7 +137,9 @@ pub struct BossScene {
     headings: HashMap<i32, VecDeque<(i64, i32)>>,
     casts: VecDeque<Cast>,
     marks: VecDeque<Mark>,
+    /// Objects on the ground by entity, and those gone (the game hands their entity ids out again).
     objects: HashMap<i32, Object>,
+    gone_objects: VecDeque<Object>,
     /// Colours team changes (ms, player, 1 red / 2 blue) and each player's team now.
     teams: VecDeque<(i64, i32, u8)>,
     team_now: HashMap<i32, u8>,
@@ -181,8 +195,13 @@ impl BossScene {
         }
     }
 
-    /// A cast announced by a boss or one of its objects (`09 38`); `caster_code` the caster's NPC code, for the alerts.
-    pub fn note_cast(&mut self, t: i64, caster: i32, caster_code: Option<i32>, skill: i32, cast_ms: i32, target: i32) {
+    /// A cast announced by a boss or one of its objects (`09 38`) aimed at `x y`; `caster_code` the caster's NPC code,
+    /// for the alerts. An aimed one is also a ground marker until its hit.
+    #[allow(clippy::too_many_arguments)]
+    pub fn note_cast(&mut self, t: i64, caster: i32, caster_code: Option<i32>, skill: i32, cast_ms: i32, target: i32, x: f32, y: f32) {
+        if is_aimed(skill) && [x, y].iter().all(|v| v.is_finite() && v.abs() < 1e6) {
+            self.note_mark(t, skill, x, y, cast_ms);
+        }
         self.casts.push_back(Cast { t, caster, skill, cast_ms, target });
         while self.casts.front().is_some_and(|c| t - c.t > KEEP_MS) {
             self.casts.pop_front();
@@ -222,14 +241,21 @@ impl BossScene {
         if self.objects.len() > 512 {
             self.objects.retain(|_, o| t - o.from <= KEEP_MS);
         }
+        while self.gone_objects.front().is_some_and(|o| t - o.from > KEEP_MS) {
+            self.gone_objects.pop_front();
+        }
         let heading = if heading.is_finite() && heading.abs() <= 360.0 { heading.round() as i32 } else { 0 };
-        self.objects.insert(id, Object { from: t, to: None, code, x: x.round() as i32, y: y.round() as i32, heading });
+        // A respawn on an id still standing (no `42 36` seen) ends the one before.
+        let new = Object { from: t, to: None, code, x: x.round() as i32, y: y.round() as i32, heading };
+        if let Some(old) = self.objects.insert(id, new) {
+            self.gone_objects.push_back(Object { to: Some(t), ..old });
+        }
     }
 
     /// An entity despawns or dies: an object ends, a boss's pull ends with its pending alerts.
     pub fn note_gone(&mut self, id: i32, t: i64) {
-        if let Some(o) = self.objects.get_mut(&id).filter(|o| o.to.is_none()) {
-            o.to = Some(t);
+        if let Some(o) = self.objects.remove(&id) {
+            self.gone_objects.push_back(Object { to: Some(t), ..o });
         }
         // The next pull deals the Colours teams again: each player's first team in it is a change.
         if self.pulls.remove(&id).is_some() {
@@ -279,7 +305,7 @@ impl BossScene {
             headings: self.headings.get(&boss).map(|h| h.iter().filter(|e| inside(e.0)).map(|&(t, d)| [rel(t), d]).collect()).unwrap_or_default(),
             casts: self.casts.iter().filter(|c| inside(c.t)).map(|c| [rel(c.t), c.caster, c.skill, c.cast_ms, c.target]).collect(),
             marks: self.marks.iter().filter(|m| inside(m.t)).map(|m| [rel(m.t), m.skill, m.x, m.y, m.delay_ms]).collect(),
-            objects: self.objects.values().filter(|o| inside(o.from))
+            objects: self.objects.values().chain(&self.gone_objects).filter(|o| inside(o.from))
                 .map(|o| [rel(o.from), o.to.map_or(-1, rel), o.code, o.x, o.y, o.heading]).collect(),
             teams: self.teams.iter().filter(|e| inside(e.0)).map(|&(t, p, team)| [rel(t), p, team as i32]).collect(),
             boss_hp: self.hp.get(&boss).map(|h| h.iter().filter(|e| inside(e.0)).map(|&(t, hp)| [rel(t), hp]).collect()).unwrap_or_default(),
@@ -303,6 +329,8 @@ mod tests {
     fn the_table_reads() {
         assert!(boss_def(LUDRA).is_some_and(|d| d.enrage.is_some() && d.skills.len() >= 14));
         assert!(is_mechanic_object(2920763));
+        assert!(is_mechanic_object(2920772) && is_mechanic_object(2920367), "a drawn row's objects are recorded too");
+        assert!(is_aimed(1803012) && !is_aimed(1803010));
         assert_eq!((team_of(1803401), team_of(1803402), team_of(1803400)), (Some(1), Some(2), None));
     }
 
@@ -311,9 +339,9 @@ mod tests {
     #[test]
     fn an_alert_shows_its_lead_before_the_hit() {
         let mut s = BossScene::default();
-        s.note_cast(1_000, 7, Some(LUDRA), 1803010, 1670, 7);
-        s.note_cast(1_200, 7, Some(LUDRA), 1803010, 1670, 7);
-        s.note_cast(1_000, 8, Some(2301030), 1803010, 1670, 8);
+        s.note_cast(1_000, 7, Some(LUDRA), 1803010, 1670, 7, 0.0, 0.0);
+        s.note_cast(1_200, 7, Some(LUDRA), 1803010, 1670, 7, 0.0, 0.0);
+        s.note_cast(1_000, 8, Some(2301030), 1803010, 1670, 8, 0.0, 0.0);
         assert!(s.take_due(11_000).is_empty());
         let due = s.take_due(11_800);
         assert_eq!(due, vec![MechAlert { boss: 7, id: "bingo1".into(), lethal: true, show_at: 11_800, impact: 21_800 }]);
@@ -325,7 +353,7 @@ mod tests {
     #[test]
     fn short_casts_show_at_once_and_a_gone_boss_drops_its_alerts() {
         let mut s = BossScene::default();
-        s.note_cast(5_000, 7, Some(LUDRA), 1803250, 1500, 9);
+        s.note_cast(5_000, 7, Some(LUDRA), 1803250, 1500, 9, 0.0, 0.0);
         assert_eq!(s.take_due(5_000).iter().map(|a| (a.id.as_str(), a.impact)).collect::<Vec<_>>(), [("breath", 7_500)]);
         s.note_pull(7, Some(LUDRA), 10_000);
         s.note_pull(7, Some(LUDRA), 20_000);
@@ -348,13 +376,26 @@ mod tests {
         s.note_team(1_600, 3, 1);
         s.note_object(40, 2_000, 2920763, 100.4, -200.0, 45.0);
         s.note_gone(40, 5_000);
+        // The id handed out again: both objects stay.
+        s.note_object(40, 6_000, 2920772, 300.0, -900.0, 0.0);
         s.note_mark(2_500, 1803220, 1.0, 2.0, 4200);
         let scene = s.fight_scene(7, 1_000, 10_000).unwrap();
         assert_eq!(scene.headings, vec![[0, 90], [200, -170]]);
         assert_eq!(scene.teams, vec![[500, 3, 1]]);
-        assert_eq!(scene.objects, vec![[1_000, 4_000, 2920763, 100, -200, 45]]);
+        assert_eq!(scene.objects, vec![[1_000, 4_000, 2920763, 100, -200, 45], [5_000, -1, 2920772, 300, -900, 0]]);
         assert_eq!(scene.marks, vec![[1_500, 1803220, 1, 2, 4200]]);
         assert!(s.fight_scene(7, 20_000, 30_000).is_none());
+    }
+
+    /// The Bingo's lightning lands where it aims: kept as a marker there until its hit; another cast is no marker.
+    #[test]
+    fn an_aimed_cast_is_a_ground_marker() {
+        let mut s = BossScene::default();
+        s.note_cast(1_000, 40, Some(2920757), 1803012, 2750, 3, 394.4, -21144.0);
+        s.note_cast(1_000, 41, Some(2920770), 1803011, 16000, 41, 0.0, -20450.0);
+        let scene = s.fight_scene(7, 0, 10_000).unwrap();
+        assert_eq!(scene.marks, vec![[1_000, 1803012, 394, -21144, 2750]]);
+        assert_eq!(scene.casts.len(), 2);
     }
 
     /// HP: a repeat is no change, readings closer than a step keep the last; hits taken keep their time and skill.
