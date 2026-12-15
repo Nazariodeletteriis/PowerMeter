@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.10
+
+- Aggiunto: Ferocious Horn Nuakum (Ferocious Horn Den) nel replay: ogni suo attacco mostra la sua area attorno al boss, nella direzione in cui guarda, dal cast al colpo (coni, cerchi e il doppio anello del suo terremoto).
+
 ## 0.99.9
 
 - Corretto: Le cure su un compagno di gruppo di cui non era ancora arrivato il nome non vengono più contate come PvP.

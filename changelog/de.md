@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.10
+
+- Neu: Ferocious Horn Nuakum (Ferocious Horn Den) im Replay: Jeder seiner Angriffe zeigt seinen Bereich um den Boss, in Blickrichtung, vom Zauber bis zum Treffer (Kegel, Kreise und der doppelte Ring seines Bebens).
+
 ## 0.99.9
 
 - Behoben: Heilungen auf ein Gruppenmitglied, dessen Name noch nicht angekommen war, zählen nicht mehr als PvP.

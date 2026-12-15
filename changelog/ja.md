@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.10
+
+- 追加: リプレイにFerocious Horn Nuakum（Ferocious Horn Den）を追加。各攻撃の範囲をボスの周囲、向いている方向に、詠唱から命中まで表示します（扇形、円、地震の二重リング）。
+
 ## 0.99.9
 
 - 修正: 名前がまだ届いていないパーティーメンバーへの回復がPvPとして数えられなくなりました。

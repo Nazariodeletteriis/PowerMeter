@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.10
+
+- Added: Ferocious Horn Nuakum (Ferocious Horn Den) in the replay: each of its attacks shows its area around the boss, along where it faces, from the cast to the hit (cones, circles and the double ring of its quake).
+
 ## 0.99.9
 
 - Fixed: Heals on a party member whose name had not come yet are no longer counted as PvP.

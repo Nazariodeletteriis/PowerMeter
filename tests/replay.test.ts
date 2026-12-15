@@ -250,6 +250,15 @@ test("the mechanics table finds a skill by its cast or marker code and by the ob
   assert.deepEqual(ringsAt(stomp, [1000, 7600, 2920745, 0, 0, 0], 900, 60000, 60), [], "Not before it lands");
 });
 
+test("a boss skill striking several areas at once draws each, until its hit and the fade", () => {
+  // Ferocious Horn Nuakum (2320910, entity 28750): 1802110 is a disc and two rings, 850 ms after its cast.
+  const casts: FightScene["casts"] = [[1000, 28750, 1802110, 850, 1], [1000, 99, 1802110, 850, 1]];
+  const at = (ms: number) => bossMechsAt(casts, 28750, 2320910, ms).map(({ skill }) => `${skill.shape}${skill.r0 ?? 0}-${skill.r}`);
+  assert.deepEqual(at(1500), ["cone0-5", "donut8-15", "donut15-25"]);
+  assert.deepEqual(at(999), [], "Not before the cast");
+  assert.deepEqual(at(1000 + 850 + 600), [], "Gone after the hit's fade");
+});
+
 const P8 = "/mnt/c/Users/nazar/pm-scratch/auto_23701_1797114741379.json";
 test("a saved Ludra fight: the orbs cast, then their objects, then the Colours teams", { skip: !existsSync(P8) && "sample fight not on this machine" }, () => {
   const record = JSON.parse(readFileSync(P8, "utf8")) as { mobCode: number; targetId: number; scene: FightScene };

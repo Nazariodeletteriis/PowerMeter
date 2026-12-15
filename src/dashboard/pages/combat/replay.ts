@@ -301,12 +301,16 @@ export function zoneAlpha(fromMs: number, hitMs: number, atMs: number, fadeMs = 
 /** When a skill's last hit lands, from its cast. */
 const lastHitMs = (skill: MechSkill) => Math.max(skill.impactMs, ...(skill.sectors ?? []).map(([, , hit]) => hit));
 
-/** The boss's casts of table skills on screen at `atMs`: from the cast to its last hit and the fade after it. */
+/**
+ * The boss's casts of table skills on screen at `atMs`: from the cast to its last hit and the fade after it. A skill
+ * that strikes several areas at once has a row each (a disc and two rings).
+ */
 export function bossMechsAt(casts: FightScene["casts"] = [], bossId: number | undefined, mobCode: number | undefined, atMs: number, fadeMs = 600) {
-  return casts.flatMap(([ms, caster, code, , target]) => {
-    const skill = caster === bossId && ms <= atMs ? mechSkill(mobCode, code) : undefined;
-    return skill && atMs < ms + lastHitMs(skill) + fadeMs ? [{ ms, skill, target }] : [];
-  });
+  return casts.flatMap(([ms, caster, code, , target]) =>
+    caster === bossId && ms <= atMs
+      ? mechSkills(mobCode).filter((skill) => skill.codes.includes(code) && atMs < ms + lastHitMs(skill) + fadeMs).map((skill) => ({ ms, skill, target }))
+      : [],
+  );
 }
 
 /**

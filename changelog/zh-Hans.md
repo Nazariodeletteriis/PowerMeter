@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.10
+
+- 新增：回放中加入Ferocious Horn Nuakum（Ferocious Horn Den）：它的每次攻击都会在首领周围、沿其朝向显示范围，从施放到命中（扇形、圆形以及地震的双环）。
+
 ## 0.99.9
 
 - 修复：对尚未收到名字的队友的治疗不再被计为PvP。

@@ -1,5 +1,17 @@
 {
   "bosses": {
+    "2320910": {
+      "skills": [],
+      "draw": [
+        {"id": "nuakumBlast", "name": "Attack", "codes": [1802030], "impactMs": 950, "lead": 0, "lethal": false, "shape": "cone", "r": 30, "angle": 360},
+        {"id": "nuakumSwipe", "name": "Attack", "codes": [1802040], "impactMs": 1000, "lead": 0, "lethal": false, "shape": "cone", "r": 7, "angle": 140},
+        {"id": "nuakumSweep", "name": "Attack", "codes": [1802090, 1802091], "impactMs": 1300, "lead": 0, "lethal": false, "shape": "cone", "r": 9, "angle": 200},
+        {"id": "nuakumStomp", "name": "Attack", "codes": [1802100], "impactMs": 850, "lead": 0, "lethal": false, "shape": "cone", "r": 7.5, "angle": 360},
+        {"id": "nuakumQuake1", "name": "Attack", "codes": [1802110], "impactMs": 850, "lead": 0, "lethal": false, "shape": "cone", "r": 5, "angle": 360},
+        {"id": "nuakumQuake2", "name": "Attack", "codes": [1802110], "impactMs": 850, "lead": 0, "lethal": false, "shape": "donut", "r0": 8, "r": 15},
+        {"id": "nuakumQuake3", "name": "Attack", "codes": [1802110], "impactMs": 850, "lead": 0, "lethal": false, "shape": "donut", "r0": 15, "r": 25}
+      ]
+    },
     "2301038": {
       "enrage": { "ms": 600000, "lead": 60 },
       "arena": { "x": 0, "y": -20450, "side": 60 },

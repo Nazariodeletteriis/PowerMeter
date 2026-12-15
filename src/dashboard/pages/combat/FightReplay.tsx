@@ -37,7 +37,7 @@ const FACING_DEG = 50;
 /** Ground marker radius when its skill has none in the table (m). */
 const MARK_M = 3;
 /** Boss skills drawn around the boss along its facing while they are on their way to the hit. */
-const FACING_SHAPES = ["cone", "line", "claw", "wings", "rays"];
+const FACING_SHAPES = ["cone", "line", "claw", "wings", "rays", "donut"];
 /** A claw sweeps its arc in this long from its hit, from the boss's right to its left. */
 const CLAW_SWEEP_MS = 250;
 /** Hurricane rays: width (m). */
@@ -841,6 +841,9 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                     const className = danger(time >= ms + skill.impactMs);
                     const key = ms + skill.id;
                     const alpha = zoneAlpha(ms, ms + skill.impactMs, time);
+                    // A ring around the boss, from `r0` to `r` metres: safe inside and outside it.
+                    if (skill.shape === "donut")
+                      return <path key={key} className={className} opacity={alpha} fillRule="evenodd" d={wedge(metres(skill.r ?? 10), 360) + wedge(metres(skill.r0 ?? 0), 360)} />;
                     if (skill.shape === "line") return <rect key={key} className={className} opacity={alpha} y={-metres(skill.w ?? 1) / 2} width={200} height={metres(skill.w ?? 1)} />;
                     if (skill.shape === "wings")
                       return sectorsAt(skill, ms, time).map(({ a0, a1, hit, alpha: a }) => <path key={key + a0} className={danger(time >= hit)} opacity={a} d={sector(metres(skill.r ?? 60), a0, a1)} />);

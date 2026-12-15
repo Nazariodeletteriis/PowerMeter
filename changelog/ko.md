@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.10
+
+- 추가: 리플레이에 Ferocious Horn Nuakum(Ferocious Horn Den) 추가. 각 공격의 범위를 보스 주변, 바라보는 방향으로 시전부터 적중까지 표시합니다(부채꼴, 원, 지진의 이중 고리).
+
 ## 0.99.9
 
 - 수정: 아직 이름이 들어오지 않은 파티원에게 한 치유가 더 이상 PvP로 집계되지 않습니다.
