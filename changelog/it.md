@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.9
+
+- Corretto: Le cure su un compagno di gruppo di cui non era ancora arrivato il nome non vengono più contate come PvP.
+
 ## 0.99.8
 
 - Corretto: Il pannello del Mercato nero elenca tutti i pet in vendita non ancora a MAX, compresi quelli che hai a livello 1 o 2; restano nascosti solo i pet a MAX. L'opzione "solo i pet non posseduti" è stata tolta.

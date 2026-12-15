@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.9
+
+- Corregido: Las curaciones a un miembro del grupo cuyo nombre aún no había llegado ya no cuentan como PvP.
+
 ## 0.99.8
 
 - Corregido: El panel del Mercado negro muestra todas las mascotas en venta que aún no están al MAX, incluidas las que tienes en nivel 1 o 2; solo se ocultan las que están al MAX. Se ha eliminado la opción «solo mascotas no obtenidas».

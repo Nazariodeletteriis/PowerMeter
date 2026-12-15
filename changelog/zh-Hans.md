@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.9
+
+- 修复：对尚未收到名字的队友的治疗不再被计为PvP。
+
 ## 0.99.8
 
 - 修复：黑市面板会列出所有在售且尚未达到MAX的宠物，包括你已拥有的1级或2级宠物；只隐藏已达MAX的宠物。已移除"仅未拥有的宠物"选项。

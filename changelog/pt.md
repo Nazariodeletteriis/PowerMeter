@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.9
+
+- Corrigido: As curas em um membro do grupo cujo nome ainda não tinha chegado não contam mais como PvP.
+
 ## 0.99.8
 
 - Corrigido: O painel do Mercado Negro lista todos os mascotes à venda que ainda não estão no MAX, incluindo os que você tem no nível 1 ou 2; só os mascotes no MAX ficam ocultos. A opção "só mascotes não obtidos" foi removida.

@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.9
+
+- 修正：對尚未收到名字的隊友的治療不再被計為PvP。
+
 ## 0.99.8
 
 - 修正：黑市面板會列出所有在售且尚未達到MAX的寵物，包括你已擁有的1級或2級寵物；只隱藏已達MAX的寵物。已移除「僅未擁有的寵物」選項。

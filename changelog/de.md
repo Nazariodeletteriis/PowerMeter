@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.9
+
+- Behoben: Heilungen auf ein Gruppenmitglied, dessen Name noch nicht angekommen war, zählen nicht mehr als PvP.
+
 ## 0.99.8
 
 - Behoben: Das Schwarzmarkt-Fenster listet alle angebotenen Pets, die noch nicht auf MAX sind, auch die, die du auf Stufe 1 oder 2 besitzt; nur Pets auf MAX bleiben ausgeblendet. Die Option „nur nicht besessene Pets" wurde entfernt.

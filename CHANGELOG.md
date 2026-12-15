@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.9
+
+- Fixed: Heals on a party member whose name had not come yet are no longer counted as PvP.
+
 ## 0.99.8
 
 - Fixed: The Black Market panel lists every pet on sale you have not maxed yet, the ones you own at level 1 or 2 included; only pets at MAX stay hidden. The "only pets not owned" option is gone.

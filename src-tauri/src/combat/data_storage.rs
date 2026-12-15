@@ -1878,10 +1878,14 @@ fn is_ally(inner: &Inner, id: i32) -> bool {
 /// Player-on-player record from us/our party onto a player outside the party.
 /// The `04 38` record carries no heal/damage flag, so a heal cast on a
 /// non-party ally also matches this; that is why it only feeds the PvP mode.
+/// A player with no name yet while the party roster has a name no entity carries is most likely that party member
+/// (packets_20261214 Vakron: the group's Cleric 10137 never got a name, so the Chanter's heals on it read as PvP).
 fn is_pvp_hit(inner: &Inner, actor_id: i32, target_id: i32) -> bool {
     let actor = summon_resolver::resolve(actor_id, &inner.summon_storage);
     let target = summon_resolver::resolve(target_id, &inner.summon_storage);
-    is_ally(inner, actor) && !is_ally(inner, target)
+    let unnamed_mate = !inner.nickname_storage.contains_key(&target)
+        && inner.party_members.keys().any(|n| !inner.nickname_storage.values().any(|nn| nn == n));
+    is_ally(inner, actor) && !is_ally(inner, target) && !unnamed_mate
 }
 
 /// Remove friendly-fire damage from aggregates when a new player is identified.
@@ -2048,6 +2052,20 @@ mod pvp_tests {
         hit(&s, ME, MATE, 900); // MATE has a name but has not cast yet
         assert!(!s.get_combat_snapshot_light().contains_key(&MATE));
         assert_eq!(s.get_heal_snapshot()[&ME][&(SKILL, false)].total_heal, 900);
+    }
+
+    #[test]
+    fn heal_on_unnamed_party_member_is_no_pvp() {
+        let s = setup();
+        s.set_party_roster(vec![("Mate".to_string(), PartyMember::default()), ("Healer".to_string(), PartyMember::default())], true);
+        hit(&s, 500, MOB, 10); // the party's Cleric: a player, but no name ever came
+        hit(&s, MATE, 500, 900);
+        assert!(s.get_pvp_target_ids().is_empty());
+        assert_eq!(s.get_heal_snapshot()[&MATE][&(SKILL, false)].total_heal, 900);
+        // Every roster name carried by an entity: an unnamed player is a stranger again.
+        s.append_nickname_authoritative(600, "Healer");
+        hit(&s, ME, 500, 700);
+        assert!(s.get_pvp_target_ids().contains(&500));
     }
 
     #[test]
