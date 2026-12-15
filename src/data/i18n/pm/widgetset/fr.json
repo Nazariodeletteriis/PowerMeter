@@ -86,11 +86,9 @@
   "widgetset.petMarketAllMax": "Tous les familiers en vente sont au MAX",
   "widgetset.petMarket": "Familiers du Marché noir",
   "widgetset.petMarketShowMax": "Marché noir : aussi les familiers au MAX",
-  "widgetset.petMarketOnlyMissing": "Marché noir : seulement les familiers non possédés",
   "widgetset.petMarketSort": "Marché noir : ordre",
   "widgetset.petMarketSort.hard": "Les plus difficiles à farmer d'abord",
   "widgetset.petMarketSort.level": "Niveau, du plus bas",
   "widgetset.petMarketSort.name": "Nom",
-  "widgetset.petMarketAllOwned": "Vous possédez tous les familiers en vente",
   "widgetset.petMarketHint": "À l'ouverture du Marché noir, par-dessus le jeu : les familiers en vente pas encore au MAX, les plus difficiles à farmer d'abord"
 }

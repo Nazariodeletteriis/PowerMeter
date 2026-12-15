@@ -86,11 +86,9 @@
   "widgetset.petMarketAllMax": "All pets on sale are at MAX",
   "widgetset.petMarket": "Black Market pets",
   "widgetset.petMarketShowMax": "Black Market: also pets at MAX",
-  "widgetset.petMarketOnlyMissing": "Black Market: only pets not owned",
   "widgetset.petMarketSort": "Black Market: order",
   "widgetset.petMarketSort.hard": "Hard to farm first",
   "widgetset.petMarketSort.level": "Level, lowest first",
   "widgetset.petMarketSort.name": "Name",
-  "widgetset.petMarketAllOwned": "You own every pet on sale",
   "widgetset.petMarketHint": "When you open the Black Market, over the game: the pets on sale you have not maxed yet, the hard-to-farm ones first"
 }

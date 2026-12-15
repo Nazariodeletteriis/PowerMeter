@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.8
+
+- Corrigé : Le panneau du Marché noir liste tous les familiers en vente pas encore au MAX, y compris ceux que vous possédez au niveau 1 ou 2 ; seuls les familiers au MAX restent masqués. L'option « seulement les familiers non possédés » a été retirée.
+
 ## 0.99.7
 
 - Ajouté : Un bouton « Noms » dans le replay affiche le nom de chaque joueur au-dessus de son pion (les noms longs sont raccourcis) ; le choix est mémorisé.

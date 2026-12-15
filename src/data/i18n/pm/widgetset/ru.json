@@ -86,11 +86,9 @@
   "widgetset.petMarketAllMax": "Все питомцы в продаже на MAX",
   "widgetset.petMarket": "Питомцы чёрного рынка",
   "widgetset.petMarketShowMax": "Чёрный рынок: и питомцы на MAX",
-  "widgetset.petMarketOnlyMissing": "Чёрный рынок: только питомцы, которых нет",
   "widgetset.petMarketSort": "Чёрный рынок: порядок",
   "widgetset.petMarketSort.hard": "Сначала трудные для добычи",
   "widgetset.petMarketSort.level": "Уровень, по возрастанию",
   "widgetset.petMarketSort.name": "Имя",
-  "widgetset.petMarketAllOwned": "У вас есть все питомцы в продаже",
   "widgetset.petMarketHint": "При открытии чёрного рынка поверх игры: питомцы в продаже, ещё не на MAX, сначала трудные для добычи"
 }

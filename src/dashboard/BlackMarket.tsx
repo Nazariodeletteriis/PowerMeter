@@ -103,7 +103,6 @@ export function BlackMarket() {
   }, [bought]);
 
   // The bought item stays in its place for its exit; the rest as the settings say (impostazioni.tsx WIDGET_DEFAULTS).
-  const onlyMissing = settings["petMarket.onlyMissing"] === "true";
   const showMax = settings["petMarket.showMax"] === "true";
   const sort = settings["petMarket.sort"] || "hard";
   const pets = useMemo(() => {
@@ -113,8 +112,8 @@ export function BlackMarket() {
       return code ? [{ code, gone: id === bought }] : [];
     });
     const name = (code: string) => creatures?.find((r) => r.id === code)?.name ?? code;
-    return marketPets(sale, owned ?? undefined, (code) => spotCount(points, code) < HARD_SPOTS, { showMax, onlyMissing, sort, name, lang });
-  }, [items, bought, owned, points, creatures, showMax, onlyMissing, sort, lang]);
+    return marketPets(sale, owned ?? undefined, (code) => spotCount(points, code) < HARD_SPOTS, { showMax, sort, name, lang });
+  }, [items, bought, owned, points, creatures, showMax, sort, lang]);
   const empty = !!pets && !pets.some((p) => !p.gone);
   useEffect(() => {
     listed.current = new Set(pets?.filter((p) => !p.gone).map((p) => p.code));
@@ -185,7 +184,7 @@ export function BlackMarket() {
             ×
           </button>
           {empty && bought === undefined ? (
-            <p className="bmEmpty">{t(onlyMissing ? "widgetset.petMarketAllOwned" : "widgetset.petMarketAllMax")}</p>
+            <p className="bmEmpty">{t("widgetset.petMarketAllMax")}</p>
           ) : (
             <ul className="bmList">
               {pets.slice(0, MAX_ROWS).map((p, i) => {

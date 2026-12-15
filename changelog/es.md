@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.8
+
+- Corregido: El panel del Mercado negro muestra todas las mascotas en venta que aún no están al MAX, incluidas las que tienes en nivel 1 o 2; solo se ocultan las que están al MAX. Se ha eliminado la opción «solo mascotas no obtenidas».
+
 ## 0.99.7
 
 - Añadido: Un botón "Nombres" en la repetición muestra el nombre de cada jugador sobre su ficha (los nombres largos se acortan); la elección se recuerda.

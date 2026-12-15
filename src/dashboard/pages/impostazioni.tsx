@@ -87,7 +87,6 @@ const WIDGET_DEFAULTS: Record<string, string> = {
   "petPopup.enabled": "true", // read by lib.rs: only "false" turns the pet popup off
   "petMarket.enabled": "true", // read by lib.rs: only "false" turns the Black Market panel off
   "petMarket.showMax": "false", // BlackMarket.tsx: pets at MAX listed too
-  "petMarket.onlyMissing": "false", // BlackMarket.tsx: only pets not owned
   "petMarket.sort": "hard", // BlackMarket.tsx: "hard" (hard to farm first, then level), "level", "name"
 };
 const MONITOR = "dpsMeter.detailsMonitor";
@@ -601,7 +600,6 @@ export default function Impostazioni({ t, lang, settings, save, name, go, run }:
         {widgetSwitch("petPopup.enabled", t("widgetset.petPopup"), t("widgetset.petPopupHint"))}
         {widgetSwitch("petMarket.enabled", t("widgetset.petMarket"), t("widgetset.petMarketHint"))}
         {widgetSwitch("petMarket.showMax", t("widgetset.petMarketShowMax"))}
-        {widgetSwitch("petMarket.onlyMissing", t("widgetset.petMarketOnlyMissing"))}
         <Row label={t("widgetset.petMarketSort")}>
           <Select
             label={t("widgetset.petMarketSort")}

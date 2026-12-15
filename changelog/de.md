@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.8
+
+- Behoben: Das Schwarzmarkt-Fenster listet alle angebotenen Pets, die noch nicht auf MAX sind, auch die, die du auf Stufe 1 oder 2 besitzt; nur Pets auf MAX bleiben ausgeblendet. Die Option „nur nicht besessene Pets" wurde entfernt.
+
 ## 0.99.7
 
 - Hinzugefügt: Eine Schaltfläche „Namen“ im Replay zeigt den Namen jedes Spielers über seiner Figur (lange Namen gekürzt); die Wahl wird gespeichert.

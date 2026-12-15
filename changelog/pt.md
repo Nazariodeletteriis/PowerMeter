@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.8
+
+- Corrigido: O painel do Mercado Negro lista todos os mascotes à venda que ainda não estão no MAX, incluindo os que você tem no nível 1 ou 2; só os mascotes no MAX ficam ocultos. A opção "só mascotes não obtidos" foi removida.
+
 ## 0.99.7
 
 - Adicionado: Um botão "Nomes" no replay mostra o nome de cada jogador sobre o seu marcador (nomes longos são encurtados); a escolha fica salva.

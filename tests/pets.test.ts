@@ -94,7 +94,7 @@ test("Black Market rows: filters and order follow the settings", () => {
   const sale = ["A", "B", "C", "D", "E"].map((code) => ({ code, gone: false }));
   const hard = (code: string) => code === "E" || code === "C";
   const names: Record<string, string> = { A: "Zeta", B: "Alfa", C: "Mu", D: "Beta", E: "Kappa" };
-  const opts = (o: Partial<MarketOptions> = {}): MarketOptions => ({ showMax: false, onlyMissing: false, sort: "hard", name: (c) => names[c], lang: "en", ...o });
+  const opts = (o: Partial<MarketOptions> = {}): MarketOptions => ({ showMax: false, sort: "hard", name: (c) => names[c], lang: "en", ...o });
   const codes = (rows: { code: string }[]) => rows.map((r) => r.code).join("");
 
   // Defaults: no MAX, hard first then lowest level (the panel before these settings).
@@ -105,13 +105,13 @@ test("Black Market rows: filters and order follow the settings", () => {
   assert.equal(codes(marketPets(sale, owned, hard, opts({ sort: "name", showMax: true }))), "BDECA");
   // A pet at MAX goes last even when hard to farm: it never pushes a missing one out of the panel.
   assert.equal(codes(marketPets(sale, owned, (c) => c === "A" || hard(c), opts({ showMax: true }))), "ECDBA");
-  // Only missing wins over show MAX.
-  assert.equal(codes(marketPets(sale, owned, hard, opts({ onlyMissing: true, showMax: true }))), "ED");
+  // Owned but not at MAX (B level 2, C level 1) are listed with the ones not owned (D, E): only MAX is hidden.
+  assert.ok(["B", "C", "D", "E"].every((c) => codes(marketPets(sale, owned, hard, opts())).includes(c)));
   // Unknown collection: nothing is hidden, every row is "unknown".
-  const unknown = marketPets(sale, undefined, hard, opts({ onlyMissing: true }));
+  const unknown = marketPets(sale, undefined, hard, opts());
   assert.equal(codes(unknown), "CEABD");
   assert.ok(unknown.every((r) => r.status === "unknown"));
   // The pet just bought keeps its row whatever the filters; a pet on sale twice is one row.
   const bought = [...sale, { code: "B", gone: false }, { code: "A", gone: true }];
-  assert.equal(codes(marketPets(bought, owned, hard, opts({ onlyMissing: true }))), "EDA");
+  assert.equal(codes(marketPets(bought, owned, hard, opts())), "ECDBA");
 });

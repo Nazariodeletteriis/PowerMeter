@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.8
+
+- Corretto: Il pannello del Mercato nero elenca tutti i pet in vendita non ancora a MAX, compresi quelli che hai a livello 1 o 2; restano nascosti solo i pet a MAX. L'opzione "solo i pet non posseduti" è stata tolta.
+
 ## 0.99.7
 
 - Aggiunto: Un pulsante "Nomi" nel replay mostra il nome di ogni giocatore sopra la sua pedina (i nomi lunghi vengono accorciati); la scelta viene ricordata.

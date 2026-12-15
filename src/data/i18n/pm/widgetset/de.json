@@ -86,11 +86,9 @@
   "widgetset.petMarketAllMax": "Alle angebotenen Pets sind auf MAX",
   "widgetset.petMarket": "Pets im Schwarzmarkt",
   "widgetset.petMarketShowMax": "Schwarzmarkt: auch Pets auf MAX",
-  "widgetset.petMarketOnlyMissing": "Schwarzmarkt: nur Pets, die du nicht hast",
   "widgetset.petMarketSort": "Schwarzmarkt: Reihenfolge",
   "widgetset.petMarketSort.hard": "Schwer zu farmende zuerst",
   "widgetset.petMarketSort.level": "Stufe, niedrigste zuerst",
   "widgetset.petMarketSort.name": "Name",
-  "widgetset.petMarketAllOwned": "Du besitzt alle angebotenen Pets",
   "widgetset.petMarketHint": "Beim Öffnen des Schwarzmarkts über dem Spiel: die angebotenen Pets, die noch nicht auf MAX sind, schwer zu farmende zuerst"
 }

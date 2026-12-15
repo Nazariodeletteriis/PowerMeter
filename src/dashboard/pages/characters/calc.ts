@@ -215,17 +215,16 @@ export const petStatus = (code: string, owned: PetSet | undefined): PetStatus =>
 /** One row of the Black Market panel. */
 export type MarketPet = { code: string; lvl: number; exp: number; status: PetStatus; hard: boolean; gone: boolean };
 /** The Black Market panel's settings (Settings, Widget DPS tab); sort "hard" = hard to farm first, then level. */
-export type MarketOptions = { showMax: boolean; onlyMissing: boolean; sort: string; name: (code: string) => string; lang: string };
+export type MarketOptions = { showMax: boolean; sort: string; name: (code: string) => string; lang: string };
 /**
  * The Black Market rows: one per pet on sale, in shop order (`gone` = the one just bought, kept for its exit whatever the
- * filters). Pets at MAX only with showMax, and then last; with onlyMissing only the ones not owned (an unknown collection hides none).
+ * filters). Pets not owned and not at MAX always; pets at MAX only with showMax, and then last (an unknown collection hides none).
  */
 export function marketPets(sale: { code: string; gone: boolean }[], owned: PetSet | undefined, hard: (code: string) => boolean, o: MarketOptions): MarketPet[] {
   const out = new Map<string, MarketPet>();
   for (const { code, gone } of sale) {
     const status = petStatus(code, owned);
-    const hidden = (status === "max" && !o.showMax) || (o.onlyMissing && (status === "max" || status === "owned"));
-    if (out.has(code) || (!gone && hidden)) continue;
+    if (out.has(code) || (!gone && status === "max" && !o.showMax)) continue;
     out.set(code, { code, lvl: owned?.[code]?.lvl ?? 0, exp: owned?.[code]?.exp ?? 0, status, hard: hard(code), gone });
   }
   const byLevel = (a: MarketPet, b: MarketPet) => a.lvl - b.lvl;

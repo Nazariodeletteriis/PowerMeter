@@ -86,11 +86,9 @@
   "widgetset.petMarketAllMax": "在售寵物均已達到 MAX",
   "widgetset.petMarket": "黑市寵物",
   "widgetset.petMarketShowMax": "黑市：也顯示已達 MAX 的寵物",
-  "widgetset.petMarketOnlyMissing": "黑市：僅顯示未擁有的寵物",
   "widgetset.petMarketSort": "黑市：排序",
   "widgetset.petMarketSort.hard": "難以刷取的優先",
   "widgetset.petMarketSort.level": "等級從低到高",
   "widgetset.petMarketSort.name": "名稱",
-  "widgetset.petMarketAllOwned": "在售寵物你已全部擁有",
   "widgetset.petMarketHint": "開啟黑市時，在遊戲上方顯示尚未達到 MAX的在售寵物，難以刷取的優先"
 }
