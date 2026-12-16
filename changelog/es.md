@@ -2,6 +2,13 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.11
+
+- Corregido: Desde la actualización del juego del 16 de diciembre la repetición ya no mostraba los objetos de las mecánicas de los jefes (orbes, baldosas, enredaderas, charcos); vuelven a estar.
+- Añadido: Isolation Specialist Rahu en la repetición: la bomba sobre quien la lleva con su cuenta atrás de 20 s mientras pasa de un jugador a otro, el charco morado que deja una bomba perdida (crece con el tiempo), las cruces, anillos y tajos alrededor del jefe, los charcos en el borde, los anillos de los jugadores, las cuatro secciones y los abanicos giratorios de Wheel of Torment. Los tamaños aún no medidos van discontinuos.
+- Añadido: Un aviso 5 s antes de que se agote el temporizador de la bomba.
+- Añadido: Rahu Normal y Eternal Ludra Normal tienen la misma repetición y los mismos avisos que en Easy.
+
 ## 0.99.10
 
 - Añadido: Ferocious Horn Nuakum (Ferocious Horn Den) en la repetición: cada uno de sus ataques muestra su área alrededor del jefe, hacia donde mira, desde el lanzamiento hasta el golpe (conos, círculos y el doble anillo de su terremoto).

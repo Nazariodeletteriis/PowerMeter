@@ -518,3 +518,44 @@ fn ferocious_horn_scene_holds_the_boss_casts() {
     assert!((1_300..=1_500).contains(&boss[0][0]), "first cast at {} ms", boss[0][0]);
     assert_eq!(boss.iter().filter(|c| c[2] == 1802110 && c[3] == 850).count(), 4, "1802110");
 }
+
+/// Normal Rahu (2301006, 16-12, A2_RAHU_NM_CAPTURE): the capture starts with the boss already up (entity 141647, no spawn
+/// record), so it is named here as the meter running before the instance would have. 20 wipes, then the kill 23:01:20-23:06:14.
+/// The kill's scene holds the bomb on its holders (Abyss Corrosion 1802710, passed on with 1802715, 20 s each), the
+/// puddles of the bombs lost (2920725, named for who dropped them), the edge puddles, the players' rings and the wheel's fans.
+#[test]
+fn rahu_normal_scene_holds_the_bomb_and_its_puddles() {
+    let Some((path, npcs)) = capture("A2_RAHU_NM_CAPTURE") else { return };
+    const RAHU: i32 = 141647;
+    let mut alerts: Vec<String> = Vec::new();
+    let mut named = false;
+    let storage = replay_each(&path, "2026-12-16T23:06:20", npcs, |s, now| {
+        if !named {
+            s.append_mob(RAHU, 2301006);
+            s.register_boss(RAHU);
+            named = true;
+        }
+        alerts.extend(s.take_mech_alerts(now).into_iter().map(|a| a.id));
+    });
+    let (from, to) = (1_797_458_480_123, 1_797_458_480_123 + 293_999);
+    let scene = storage.fight_scene(RAHU, from, to).expect("the kill's scene");
+    let count = |code: i32| scene.objects.iter().filter(|o| o[2] == code).count();
+    eprintln!("debuffs {:?}", scene.debuffs);
+    assert_eq!(scene.debuffs.len(), 5, "bombs");
+    assert!(scene.debuffs.iter().all(|d| [1802710, 1802715].contains(&d[2]) && d[3] == 20_000), "20 s bombs");
+    assert_eq!(count(2920725), 2, "bomb puddles");
+    assert_eq!((count(2920718), count(2920717), count(2920723)), (45, 13, 8), "edge puddles, rings, fans");
+    assert!(alerts.iter().filter(|a| *a == "bomb").count() >= 100, "bomb alerts {}", alerts.len());
+}
+
+/// Normal Ludra (2301014, 16-12, A2_LUDRA_NM_CAPTURE): since that day's update a `41 36` spawn's mask is 4 bytes, not 2.
+/// The objects of its longest pull (entity 36007, 23:22:51-23:27:00) are kept all the same: orbs, the Bingo tiles.
+#[test]
+fn ludra_normal_objects_after_the_spawn_layout_change() {
+    let Some((path, npcs)) = capture("A2_LUDRA_NM_CAPTURE") else { return };
+    let storage = replay_with(&path, "2026-12-16T23:27:10", npcs);
+    let from = 1_797_459_771_926;
+    let scene = storage.fight_scene(36007, from, from + 249_484).expect("the pull's scene");
+    let count = |code: i32| scene.objects.iter().filter(|o| o[2] == code).count();
+    assert_eq!((count(2920752), count(2920772)), (24, 35), "orbs, Bingo tiles");
+}

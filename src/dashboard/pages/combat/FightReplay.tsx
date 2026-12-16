@@ -1,15 +1,15 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import {
-  ArrowCounterClockwiseIcon, CrownIcon, EyeIcon, LightningIcon, PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon, SkullIcon,
+  ArrowCounterClockwiseIcon, BombIcon, CrownIcon, EyeIcon, LightningIcon, PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon, SkullIcon,
 } from "@phosphor-icons/react";
 import type { T } from "../../i18n";
 import { art, CLASSES, fmt } from "../../ui";
 import { Av, Chart, classColor, clock, playerName, type FightRecord, type FightRow } from "./parts";
 import {
   arenaBox, arenaFrame, arenaOf, boardArea, boardTiles, BUCKET_MS, bigHitsAt, bigHitThreshold, bossHpAt, bossMechsAt, bossTargetAt, buildArenaTracks, buildFightReplay, floorGrid,
-  castsAt, damageAt, damagePrefix, deadAt, headingAt, mechObject, mechSkill, mechSkills, objectAlpha, objectLook, objectsAt, phaseAt, playFrom,
+  castsAt, damageAt, damagePrefix, deadAt, debuffAt, headingAt, mechObject, mechSkill, mechSkills, objectAlpha, objectLook, objectsAt, phaseAt, playFrom,
   replayCountAt, replayDps, replayFeed, ringsAt, sectorsAt, shortName, skillName, SPEEDS, spotAt, STEP_MS, stripAt, sweepAt, takenAt, takenFloatsAt, takenHits,
-  takenMatrix, teamAt, trailAt, zoneAlpha, type ArenaTrack, type FeedItem, type ReplayEvent,
+  stageR, takenMatrix, teamAt, trailAt, zoneAlpha, type ArenaTrack, type FeedItem, type ReplayEvent,
 } from "./replay";
 import ludra from "../../../assets/bosses/ludra.webp";
 
@@ -37,7 +37,7 @@ const FACING_DEG = 50;
 /** Ground marker radius when its skill has none in the table (m). */
 const MARK_M = 3;
 /** Boss skills drawn around the boss along its facing while they are on their way to the hit. */
-const FACING_SHAPES = ["cone", "line", "claw", "wings", "rays", "donut"];
+const FACING_SHAPES = ["cone", "line", "claw", "wings", "rays", "donut", "cross"];
 /** A claw sweeps its arc in this long from its hit, from the boss's right to its left. */
 const CLAW_SWEEP_MS = 250;
 /** Hurricane rays: width (m). */
@@ -817,6 +817,12 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                   return <path key={key} className={className} opacity={objectAlpha(skill, from, time)} transform={`${ground(x, y)} rotate(${deg})`}
                     d={`M${-l} ${-h}H${-h}V${-l}H${h}V${-h}H${l}V${h}H${h}V${l}H${-h}V${h}H${-l}Z`} />;
                 }
+                // A ring from `r0` to `r` around the object (a player's ring).
+                if (skill?.shape === "donut" && skill.r)
+                  return <path key={key} className={className} transform={ground(x, y)} fillRule="evenodd" d={wedge(metres(skill.r), 360) + wedge(metres(skill.r0 ?? 0), 360)} />;
+                // Two opposite fans `angle` wide along the object's heading (they turn as the game sends it again).
+                if (skill?.shape === "fans" && skill.r)
+                  return <path key={key} className={className} transform={`${ground(x, y)} rotate(${deg})`} d={wedge(metres(skill.r), skill.angle ?? 30) + sector(metres(skill.r), 180 - (skill.angle ?? 30) / 2, 180 + (skill.angle ?? 30) / 2)} />;
                 // A ring has no size in the table: it grows from the object and reaches the far side as the object leaves.
                 if (skill?.shape === "ring")
                   return ringsAt(skill, object, time, durationMs, arena?.side ?? box.side / 100).map((ring, k) => (
@@ -833,35 +839,48 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                   );
                 }
                 if (skill?.shape === "circle" && skill.r) return <circle key={key} className={className} transform={ground(x, y)} r={metres(skill.r)} />;
+                // A puddle that grows in steps while it stays (the bomb's).
+                const stage = skill?.stages && stageR(skill.stages, time - from);
+                if (stage) return <circle key={key} className={danger(true, skill?.uncertain)} transform={ground(x, y)} r={metres(stage)} />;
                 return <circle key={key} className="cbArenaObject" transform={ground(x, y)} r={0.7} />;
               })}
               {boss && heading !== undefined && (
                 <g transform={`translate(${boss.left} ${boss.top}) rotate(${heading})`}>
                   {facingAreas.map(({ ms, skill }) => {
-                    const className = danger(time >= ms + skill.impactMs);
+                    const className = danger(time >= ms + skill.impactMs, skill.uncertain);
                     const key = ms + skill.id;
                     const alpha = zoneAlpha(ms, ms + skill.impactMs, time);
-                    // A ring around the boss, from `r0` to `r` metres: safe inside and outside it.
-                    if (skill.shape === "donut")
-                      return <path key={key} className={className} opacity={alpha} fillRule="evenodd" d={wedge(metres(skill.r ?? 10), 360) + wedge(metres(skill.r0 ?? 0), 360)} />;
-                    if (skill.shape === "line") return <rect key={key} className={className} opacity={alpha} y={-metres(skill.w ?? 1) / 2} width={200} height={metres(skill.w ?? 1)} />;
-                    if (skill.shape === "wings")
-                      return sectorsAt(skill, ms, time).map(({ a0, a1, hit, alpha: a }) => <path key={key + a0} className={danger(time >= hit)} opacity={a} d={sector(metres(skill.r ?? 60), a0, a1)} />);
-                    if (skill.shape === "rays")
-                      return Array.from({ length: skill.n ?? 12 }, (_, k) => (
-                        <rect key={key + k} className={className} opacity={alpha} transform={`rotate(${(360 * k) / (skill.n ?? 12)})`} y={-metres(RAY_M) / 2} width={metres(skill.r ?? 10)} height={metres(RAY_M)} />
-                      ));
-                    // A claw: from the boss's right paw, its arc outlined until the hit, then raked from right to left.
-                    if (skill.shape === "claw") {
-                      const [r, deg, hit] = [metres(skill.r ?? 10), skill.angle ?? 90, ms + skill.impactMs];
-                      return (
-                        <g key={key} transform={`translate(0 ${metres(skill.paw ?? 0)})`} opacity={alpha}>
-                          {time < hit ? <path className="cbArenaDanger" d={wedge(r, deg)} />
-                            : <path className={className} d={sector(r, deg / 2 - Math.max(1, sweepAt(hit, time, CLAW_SWEEP_MS) * deg), deg / 2)} />}
-                        </g>
-                      );
-                    }
-                    return <path key={key} className={className} opacity={alpha} d={wedge(metres(skill.r ?? 5), skill.angle ?? 90)} />;
+                    const area = (() => {
+                      if (skill.shape === "donut")
+                        return <path key={key} className={className} opacity={alpha} fillRule="evenodd" d={wedge(metres(skill.r ?? 10), 360) + wedge(metres(skill.r0 ?? 0), 360)} />;
+                      if (skill.shape === "line") return <rect key={key} className={className} opacity={alpha} y={-metres(skill.w ?? 1) / 2} width={200} height={metres(skill.w ?? 1)} />;
+                      if (skill.shape === "wings")
+                        return sectorsAt(skill, ms, time).map(({ a0, a1, hit, alpha: a }) => <path key={key + a0} className={danger(time >= hit)} opacity={a} d={sector(metres(skill.r ?? 60), a0, a1)} />);
+                      if (skill.shape === "rays")
+                        return Array.from({ length: skill.n ?? 12 }, (_, k) => (
+                          <rect key={key + k} className={className} opacity={alpha} transform={`rotate(${(360 * k) / (skill.n ?? 12)})`} y={-metres(RAY_M) / 2} width={metres(skill.r ?? 10)} height={metres(RAY_M)} />
+                        ));
+                      // A claw: from the boss's right paw, its arc outlined until the hit, then raked from right to left.
+                      if (skill.shape === "claw") {
+                        const [r, deg, hit] = [metres(skill.r ?? 10), skill.angle ?? 90, ms + skill.impactMs];
+                        return (
+                          <g key={key} transform={`translate(0 ${metres(skill.paw ?? 0)})`} opacity={alpha}>
+                            {time < hit ? <path className="cbArenaDanger" d={wedge(r, deg)} />
+                              : <path className={className} d={sector(r, deg / 2 - Math.max(1, sweepAt(hit, time, CLAW_SWEEP_MS) * deg), deg / 2)} />}
+                          </g>
+                        );
+                      }
+                      // A cross: two arms `w` wide reaching `r` each way.
+                      if (skill.shape === "cross") {
+                        const [h, l] = [metres(skill.w ?? 6) / 2, metres(skill.r ?? 50)];
+                        return <path key={key} className={className} opacity={alpha} d={`M${-l} ${-h}H${-h}V${-l}H${h}V${-h}H${l}V${h}H${h}V${l}H${-h}V${h}H${-l}Z`} />;
+                      }
+                      // A sector from `r0` (0: from the boss) to `r` metres.
+                      return <path key={key} className={className} opacity={alpha} fillRule="evenodd"
+                        d={wedge(metres(skill.r ?? 5), skill.angle ?? 90) + (skill.r0 ? wedge(metres(skill.r0), skill.angle ?? 90) : "")} />;
+                    })();
+                    // Turned off the facing: a cross turned 45°, an area behind the boss.
+                    return skill.rot ? <g key={key} transform={`rotate(${skill.rot})`}>{area}</g> : area;
                   })}
                   <path className="cbArenaFacing" d={wedge(FACING_R, FACING_DEG)} />
                 </g>
@@ -907,6 +926,9 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
           const icon = cls && art(cls);
           const team = teamAt(scene?.teams, track.actorId, time);
           const teamName = team === 1 ? t("combat.replay.teamRed") : team === 2 ? t("combat.replay.teamBlue") : undefined;
+          // Rahu's bomb: a ring that empties as its time runs out, and the seconds left.
+          const bomb = dead ? undefined : debuffAt(scene?.debuffs, track.actorId, time);
+          const bombName = bomb && `${t("combat.replay.bomb")} ${Math.ceil(bomb.left / 1000)} s`;
           const hit = (on || names) && !dead ? hits.get(track.actorId) : undefined;
           const struck = hurt.get(track.actorId) ?? [];
           const ring = struck[struck.length - 1];
@@ -915,14 +937,21 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
           return (
             <g key={track.actorId} className={className} transform={`translate(${left} ${top})`} style={{ "--c": classColor(cls!) } as CSSProperties}
               onClick={() => onSelect(track.actorId)}>
-              <title>{[name, teamName, dead && t("combat.replay.dead")].filter(Boolean).join(" · ")}</title>
+              <title>{[name, teamName, bombName, dead && t("combat.replay.dead")].filter(Boolean).join(" · ")}</title>
               {teamName && <circle className={`cbArenaTeam team${team}`} r={PAWN_R + 1} />}
+              {bomb && <path className="cbArenaBomb" d={arc(PAWN_R + 1.4, bomb.frac)} />}
               {ringAge < 1 && <circle className="cbArenaStruck" r={PAWN_R + 0.3 + ringAge * 1.6} opacity={1 - ringAge} />}
               <circle r={PAWN_R} />
               {dead ? <SkullIcon x={-1.3} y={-1.3} size={2.6} weight="fill" className="cbArenaSkull" />
                 : icon ? <image href={icon} x={-1.5} y={-1.5} width={3} height={3} />
                 : <text className="cbArenaInit" dy="0.35em">{CLASSES[cls!]?.[0]}</text>}
               {(on || names || labels) && <text className="cbArenaName" y={-PAWN_R - 1}>{on || names ? name : shortName(name)}</text>}
+              {bomb && (
+                <g className="cbArenaBombTag" transform={`translate(${PAWN_R + 0.6} ${PAWN_R - 0.4})`}>
+                  <BombIcon x={0} y={0} size={2.4} weight="fill" />
+                  <text x={2.6} y={1.2} dy="0.35em">{Math.ceil(bomb.left / 1000)}</text>
+                </g>
+              )}
               {eyes.has(track.actorId) && !dead && <EyeIcon x={-1.4} y={-PAWN_R - (on || names || labels ? 5.6 : 3.4)} size={2.8} weight="fill" className="cbArenaEye" />}
               {hit?.kind === "hit" && <text className="cbArenaName cbArenaSkill" y={PAWN_R + 2.2}>{hit.skill}</text>}
             </g>

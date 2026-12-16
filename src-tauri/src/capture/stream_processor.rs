@@ -449,7 +449,7 @@ impl StreamProcessor {
     /// casts it and its objects announce, its facing, the ground markers, the mechanic objects, the Colours teams, and
     /// the pull's start (a player's first cast on it, the enrage clock).
     fn parse_boss_scene(&self, packet: &[u8]) {
-        use crate::combat::boss_scene::{is_mechanic_object, team_of};
+        use crate::combat::boss_scene::{is_debuff, is_mechanic_object, team_of};
         let len = read_varint(packet, 0);
         if len.length <= 0 {
             return;
@@ -510,20 +510,41 @@ impl StreamProcessor {
                     ds.with_scene(|s, _| s.note_mark(t, skill, x, y, u16::from_le_bytes([d[0], d[1]]) as i32));
                 }
             }
-            // <ent> <kind> <2 bytes> <code u32> 00 02 <x y z> <heading>
-            // Kinds 0x14 / 0x1C / 0x1F, and 0x04 for a floor grid's tiles: the code tells a mechanic's object.
+            // <ent> <mask u32 (u16 before 12-16)> <gate> [<name len> <name>] <code u32> 00 02 <x y z> <heading>
+            // The mask's low byte is the kind: 0x14 / 0x1C / 0x1F, 0x04 for a floor grid's tiles. Gate bit 0: a name
+            // follows (Rahu's bomb puddle 2920725 carries the name of who dropped it). The code tells a mechanic's object.
             Some([0x41, 0x36]) => {
-                let Some(code) = u32_at(l + 3) else { return };
-                if !is_mechanic_object(code) || b.get(l + 7..l + 9) != Some(&[0, 2]) {
-                    return;
-                }
-                if let (Some(x), Some(y), Some(h)) = (f(l + 9), f(l + 13), f(l + 21))
+                let code_at = |gate: usize| {
+                    let named = b.get(gate)? & 1 == 1;
+                    let at = if named { gate + 2 + *b.get(gate + 1)? as usize } else { gate + 1 };
+                    let code = u32_at(at)?;
+                    (is_mechanic_object(code) && b.get(at + 4..at + 6) == Some(&[0, 2])).then_some((code, at + 4))
+                };
+                let Some((code, at)) = code_at(l + 4).or_else(|| code_at(l + 2)) else { return };
+                if let (Some(x), Some(y), Some(h)) = (f(at + 2), f(at + 6), f(at + 14))
                     && [x, y].iter().all(|v| v.is_finite() && v.abs() < 1e6)
                 {
                     ds.with_scene(|s, _| s.note_object(id, t, code, x, y, h));
                 }
             }
             Some([0x42, 0x36]) => ds.with_scene(|s, _| s.note_gone(id, t)),
+            // <target> <2 bytes> <seq> <4 bytes> <ms i64> <expiry i64> <caster> 01 <skill u32>: an effect on the target.
+            Some([0x2a, 0x38]) => {
+                let seq = read_varint(b, l + 2);
+                if seq.length <= 0 {
+                    return;
+                }
+                let at = l + 2 + seq.length as usize + 4;
+                let caster = read_varint(b, at + 16);
+                if caster.length <= 0 {
+                    return;
+                }
+                let (Some(ms), Some(skill)) = (b.get(at..at + 8), u32_at(at + 16 + caster.length as usize + 1)) else { return };
+                let ms = i64::from_le_bytes(ms.try_into().unwrap());
+                if is_debuff(skill) && (1..=600_000).contains(&ms) && self.is_player_id(id) {
+                    ds.with_scene(|s, code| s.note_debuff(t, id, skill, ms as i32, caster.value, code(caster.value)));
+                }
+            }
             _ => {}
         }
     }
@@ -3250,6 +3271,24 @@ mod stagger_tests {
 
     const ZONE_1110: &str = "34213601000000560400008CFD0F0000000000DB1B38C82C3E664800003B448579DB4200000000000000000000000000000E0036B9AE3C53A1010000";
     const ZONE_ABYSS: &str = "3421360100000014000000188B680000000000EB48574754BA4FC7008A9F460000074300000000000000000000004F00000E00364AF57054A1010000";
+
+    /// A mechanic object's spawn, before the 16-12 update (mask 2 bytes: Vakron's vines 2920367), after it (4 bytes: Normal
+    /// Ludra's orb 2920752) and with a name (Rahu's bomb puddle 2920725, named for who dropped it).
+    #[test]
+    fn mechanic_objects_in_both_spawn_layouts() {
+        let (storage, mut sp) = processor();
+        sp.set_override_timestamp(Some(1_000));
+        for spawn in [
+            "BB0141369CA1011C0000AF8F2C000002009715C7009A98C600E358470000874300C00180D3FC0580D3FC05640000006400000000000000000000000000000000000000C0A80000C0A8000001000000000000000000000000000000000000000602110181969800FFFFFFFFFFFFFFFF8075D52ABB0300009CA1010104009715C7009A98C600E35847110284969800FFFFFFFFFFFFFFFF8075D52ABB0300009CA10101009715C7009A98C600E3584706CC6A0000003600000000",
+            "BD014136D9A90E140000000030912C000002B4B905C5C837AEC600999647B19469431AA601F48CE05CF48CE05C640000006400000000000000000000000000000000000000640000008038010001000000000000000000000000000000000000001502110181969800FFFFFFFFFFFFFFFF8075D52ABB030000D9A90E0100B4B905C5C837AEC600999647110284969800FFFFFFFFFFFFFFFF8075D52ABB030000D9A90E01B4B905C5C837AEC600999647065D1E0200004B00000000",
+            "C2014136D8D9031C0000000106416E676C757315912C000002E3038EC7020CCB47004A3047DCE674428A2B01C1A104C1A104640000006400000000000000000000000000000000000000640000006400000001000000000000000000000000000000000000000602110181969800FFFFFFFFFFFFFFFF8075D52ABB030000D8D9030104E3038EC7020CCB47004A3047110284969800FFFFFFFFFFFFFFFF8075D52ABB030000D8D90301E3038EC7020CCB47004A3047064F290200004B00000000",
+        ] {
+            sp.consume_stream(&hex(spawn));
+        }
+        let scene = storage.fight_scene(0, 0, 2_000).expect("objects");
+        let got: Vec<[i32; 3]> = scene.objects.iter().map(|o| [o[2], o[3], o[4]]).collect();
+        assert_eq!(got, [[2920367, -38295, -19533], [2920725, -72712, 103960], [2920752, -2140, -22300]]);
+    }
 
     /// A hidden cube showing up (packets_20261011_183820, 18:42:25): `34 36 <entity f2ea03 = 62834> 04 00
     /// <env 1301199 u32> <x f32> <y f32>`, at the spot the game's cube table lists (Altgard -91095, -103566). Any other

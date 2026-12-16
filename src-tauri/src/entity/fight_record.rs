@@ -78,6 +78,9 @@ pub struct FightScene {
     /// Hits the players took from mobs: [ms, player, damage, skill].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub taken: Vec<[i32; 4]>,
+    /// Effects on the players that a mechanic keeps (Rahu's bomb): [ms, player, skill, duration ms].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub debuffs: Vec<[i32; 4]>,
     /// The names of the skills in `casts` and `taken`, by code (filled when the fight is saved).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub names: std::collections::BTreeMap<i32, String>,

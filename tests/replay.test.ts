@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync, readFileSync } from "node:fs";
 import {
-  arenaBox, arenaFrame, boardArea, boardTiles, floorGrid, tileAt, arenaOf, bigHitsAt, bossMechsAt, mechSkills, objectAlpha, objectLook, phaseAt, ringsAt, sectorsAt, sweepAt, takenFloatsAt, bigHitThreshold, bossHpAt, bossTargetAt, buildArenaTracks, buildFightReplay, castsAt, damageAt, damagePrefix, deadAt,
+  arenaBox, arenaFrame, boardArea, boardTiles, floorGrid, tileAt, arenaOf, bigHitsAt, bossMechsAt, mechSkills, objectAlpha, objectLook, phaseAt, ringsAt, sectorsAt, sweepAt, takenFloatsAt, bigHitThreshold, bossHpAt, bossTargetAt, buildArenaTracks, buildFightReplay, castsAt, damageAt, damagePrefix, deadAt, debuffAt, stageR,
   headingAt, marksAt, mechObject, shortName, stripAt, mechSkill, objectsAt, playFrom, replayCountAt, replayDps, replayFeed, skillName, spotAt, takenAt,
   takenHits, takenMatrix, teamAt, trailAt, zoneAlpha, type FightScene,
 } from "../src/dashboard/pages/combat/replay.ts";
@@ -428,4 +428,29 @@ test("a name over a pawn keeps 10 characters, then an ellipsis", () => {
   assert.equal(shortName("Abcdefghij"), "Abcdefghij", "Exactly 10 stays whole");
   assert.equal(shortName("Abcdefghijk"), "Abcdefghij…");
   assert.equal(shortName("가나다라마바사아자차카"), "가나다라마바사아자차…");
+});
+
+test("Normal Rahu and Ludra are drawn with the Easy ones' rows", () => {
+  assert.deepEqual(mechSkills(2301006), mechSkills(2301030));
+  assert.deepEqual(mechSkills(2301014), mechSkills(2301038));
+  assert.deepEqual(arenaOf(2301014), arenaOf(2301038));
+  assert.equal(mechObject(2301006, 2920725)?.id, "rahuPuddle");
+});
+
+test("Rahu's bomb: its holder's time left, gone when it ends or passes on", () => {
+  const debuffs: FightScene["debuffs"] = [[1000, 5, 1802710, 20000], [21000, 6, 1802715, 20000]];
+  assert.deepEqual(debuffAt(debuffs, 5, 6000), { left: 15000, frac: 0.75 });
+  assert.equal(debuffAt(debuffs, 5, 21000), undefined, "Passed on at its end");
+  assert.deepEqual(debuffAt(debuffs, 6, 21000), { left: 20000, frac: 1 });
+  assert.equal(debuffAt(debuffs, 7, 6000), undefined);
+  assert.equal(debuffAt(undefined, 5, 6000), undefined);
+});
+
+test("a puddle grows in steps while it stays", () => {
+  const stages: [number, number][] = [[0, 3], [20000, 5], [40000, 7]];
+  assert.equal(stageR(stages, -1), undefined);
+  assert.equal(stageR(stages, 0), 3);
+  assert.equal(stageR(stages, 19999), 3);
+  assert.equal(stageR(stages, 20000), 5);
+  assert.equal(stageR(stages, 90000), 7);
 });

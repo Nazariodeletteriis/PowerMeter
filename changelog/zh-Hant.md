@@ -2,6 +2,13 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.11
+
+- 修正：自12月16日遊戲更新後，回放不再顯示首領機制物件（光球、地磚、藤蔓、水窪），現已恢復。
+- 新增：回放加入 Isolation Specialist Rahu：炸彈在攜帶者身上並顯示20秒倒數，隨其在玩家之間傳遞；失敗的炸彈留下的紫色水窪（隨時間擴大）；首領周圍的十字、圓環和斬擊；邊緣水窪、玩家圓環、四分區以及 Wheel of Torment 的旋轉扇形。尚未測量的尺寸以虛線顯示。
+- 新增：炸彈計時結束前5秒發出提醒。
+- 新增：Rahu Normal 和 Eternal Ludra Normal 使用與 Easy 相同的回放和提醒。
+
 ## 0.99.10
 
 - 新增：重播中加入Ferocious Horn Nuakum（Ferocious Horn Den）：牠的每次攻擊都會在首領周圍、沿其朝向顯示範圍，從施放到命中（扇形、圓形以及地震的雙環）。

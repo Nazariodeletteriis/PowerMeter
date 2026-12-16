@@ -215,6 +215,8 @@ export type FightScene = {
   bossHp?: [number, number][];
   /** [ms, player id, damage, skill code]: hits the players took from mobs. Missing before 0.99.3. */
   taken?: [number, number, number, number][];
+  /** [ms, player id, skill code, duration ms]: effects a mechanic keeps on the players (Rahu's bomb). Missing before 0.99.11. */
+  debuffs?: [number, number, number, number][];
   /** Skill code → name, for the codes in `casts` and `taken`. */
   names?: Record<string, string>;
 };
@@ -248,12 +250,18 @@ export type MechSkill = {
   look?: string;
   /** The cast that closes the phase this skill opens. */
   until?: number;
+  /** Degrees off the boss's facing (+ to its right): a cross turned 45°, an area behind it at 180. */
+  rot?: number;
+  /** [ms from its arrival, radius m]: an object that grows in steps (the bomb's puddle). */
+  stages?: [number, number][];
 };
 /** Where a boss fights: the middle in world units (cm), the side in metres. */
 export type Arena = { x: number; y: number; side: number };
 type BossTable = { skills: MechSkill[]; draw?: MechSkill[]; arena?: Arena };
 
-const bossTable = (mobCode?: number) => (MECHANICS.bosses as Record<string, BossTable>)[String(mobCode)];
+// A Normal boss of Ludra's Sanctuary casts the Easy one's skills: it is drawn with its rows.
+const ALIAS = (MECHANICS as { alias?: Record<string, number> }).alias ?? {};
+const bossTable = (mobCode?: number) => (MECHANICS.bosses as Record<string, BossTable>)[String(ALIAS[String(mobCode)] ?? mobCode)];
 // `draw` rows are drawn in the replay only: the alerts read `skills`.
 export const mechSkills = (mobCode?: number): MechSkill[] => [...(bossTable(mobCode)?.skills ?? []), ...(bossTable(mobCode)?.draw ?? [])];
 export const arenaOf = (mobCode?: number) => bossTable(mobCode)?.arena;
@@ -286,6 +294,20 @@ export function teamAt(teams: FightScene["teams"] = [], playerId: number, atMs: 
   let team: number | undefined;
   for (const [ms, id, colour] of teams) if (id === playerId && ms <= atMs) team = colour;
   return team;
+}
+
+/** The bomb on a player at `atMs`: ms left and the share of its time left, undefined when they carry none. */
+export function debuffAt(debuffs: FightScene["debuffs"] = [], playerId: number, atMs: number) {
+  let on: { left: number; frac: number } | undefined;
+  for (const [ms, id, , dur] of debuffs) if (id === playerId && ms <= atMs && atMs < ms + dur) on = { left: ms + dur - atMs, frac: (ms + dur - atMs) / dur };
+  return on;
+}
+
+/** An object's radius (m) `ageMs` after it came, by its row's `stages`; undefined before the first. */
+export function stageR(stages: readonly [number, number][], ageMs: number) {
+  let r: number | undefined;
+  for (const [ms, m] of stages) if (ageMs >= ms) r = m;
+  return r;
 }
 
 /**

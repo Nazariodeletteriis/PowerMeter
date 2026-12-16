@@ -1155,6 +1155,27 @@
 .cbArenaEye {
   color: #ffb020;
 }
+/* Rahu's bomb: the ring empties as its 20 s run out, the seconds left next to the pawn. */
+.cbArenaPawn path.cbArenaBomb {
+  fill: none;
+  stroke: #c86bff;
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.cbArenaBombTag {
+  color: #c86bff;
+  pointer-events: none;
+}
+.cbArenaBombTag text {
+  fill: #c86bff;
+  font-size: 2.2px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--pm-bg);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+}
 .cbArenaFacing {
   fill: color-mix(in srgb, var(--pm-t1) 9%, transparent);
 }

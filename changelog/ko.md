@@ -2,6 +2,13 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.11
+
+- 수정: 12월 16일 게임 업데이트 이후 리플레이에 보스 기믹 오브젝트(구슬, 타일, 덩굴, 웅덩이)가 표시되지 않던 문제를 고쳤습니다.
+- 추가: 리플레이에 Isolation Specialist Rahu 추가: 폭탄 보유자와 플레이어 사이를 옮겨 다니는 20초 카운트다운, 실패한 폭탄이 남기는 보라색 웅덩이(시간이 지나며 커짐), 보스 주변의 십자·고리·베기, 가장자리 웅덩이, 플레이어 고리, 4구역, Wheel of Torment의 회전하는 부채꼴. 아직 측정되지 않은 크기는 점선으로 표시됩니다.
+- 추가: 폭탄 타이머가 끝나기 5초 전에 알림을 표시합니다.
+- 추가: Rahu Normal과 Eternal Ludra Normal도 Easy와 같은 리플레이와 알림을 사용합니다.
+
 ## 0.99.10
 
 - 추가: 리플레이에 Ferocious Horn Nuakum(Ferocious Horn Den) 추가. 각 공격의 범위를 보스 주변, 바라보는 방향으로 시전부터 적중까지 표시합니다(부채꼴, 원, 지진의 이중 고리).

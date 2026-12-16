@@ -61,9 +61,33 @@
         { "id": "soul", "name": "Soul Strike", "codes": [1802720], "impactMs": 4200, "lead": 5, "lethal": false, "shape": "circle", "r": 9 },
         { "id": "wheel", "name": "Wheel of Suffering", "codes": [1802900], "impactMs": 1000, "lead": 5, "lethal": true, "shape": "arena" },
         { "id": "predation", "name": "Time of Predation", "codes": [1802980], "impactMs": 5500, "lead": 5, "lethal": true, "shape": "line", "w": 5 },
-        { "id": "gaze", "name": "Fixed Gaze", "codes": [1802880], "impactMs": 6000, "lead": 5, "lethal": true, "shape": "cone", "r": 30, "angle": 350 }
+        { "id": "gaze", "name": "Fixed Gaze", "codes": [1802880], "impactMs": 6000, "lead": 5, "lethal": true, "shape": "cone", "r": 30, "angle": 350 },
+        { "id": "bomb", "name": "Abyss Corrosion (Bomb)", "codes": [1802710, 1802715], "impactMs": 20000, "lead": 5, "lethal": true, "shape": "bomb", "debuff": true }
+      ],
+      "draw": [
+        { "id": "rahuPuddle", "name": "Corrosion Puddle", "codes": [], "impactMs": 0, "lead": 0, "lethal": true, "shape": "puddle", "objects": [2920725], "stages": [[0, 3], [20000, 5], [40000, 7]], "uncertain": true },
+        { "id": "rahuCross", "name": "Cross", "codes": [1802730], "impactMs": 2000, "lead": 0, "lethal": false, "shape": "cross", "w": 6, "r": 50, "uncertain": true },
+        { "id": "rahuCrossX", "name": "Cross", "codes": [1802730], "impactMs": 2950, "lead": 0, "lethal": false, "shape": "cross", "w": 6, "r": 50, "rot": 45, "uncertain": true },
+        { "id": "rahuRings1", "name": "Rings", "codes": [1802740, 1802750], "impactMs": 2000, "lead": 0, "lethal": false, "shape": "cone", "r": 7, "angle": 360, "uncertain": true },
+        { "id": "rahuRings2", "name": "Rings", "codes": [1802740, 1802750], "impactMs": 2800, "lead": 0, "lethal": false, "shape": "donut", "r0": 7, "r": 14, "uncertain": true },
+        { "id": "rahuRings3", "name": "Rings", "codes": [1802740, 1802750], "impactMs": 3600, "lead": 0, "lethal": false, "shape": "donut", "r0": 14, "r": 21, "uncertain": true },
+        { "id": "rahuRings4", "name": "Rings", "codes": [1802740, 1802750], "impactMs": 4400, "lead": 0, "lethal": false, "shape": "donut", "r0": 21, "r": 28, "uncertain": true },
+        { "id": "rahuCleave", "name": "Cleave", "codes": [1802760], "impactMs": 1000, "lead": 0, "lethal": false, "shape": "cone", "r": 9, "angle": 180 },
+        { "id": "rahuChain1", "name": "Chained Cleave", "codes": [1802770], "impactMs": 1000, "lead": 0, "lethal": false, "shape": "cone", "r": 8, "angle": 180, "uncertain": true },
+        { "id": "rahuChain2", "name": "Chained Cleave", "codes": [1802770], "impactMs": 1250, "lead": 0, "lethal": false, "shape": "cone", "r0": 8, "r": 12, "angle": 180, "uncertain": true },
+        { "id": "rahuLeapA", "name": "Leap", "codes": [1802800], "impactMs": 1000, "lead": 0, "lethal": false, "shape": "cone", "r": 6, "angle": 360, "uncertain": true },
+        { "id": "rahuLeapB", "name": "Leap", "codes": [1802805], "impactMs": 800, "lead": 0, "lethal": false, "shape": "cone", "r": 6, "angle": 360, "uncertain": true },
+        { "id": "rahuRear", "name": "Rear then Front", "codes": [1802810], "impactMs": 2000, "lead": 0, "lethal": false, "shape": "cone", "r": 20, "angle": 220, "rot": 180, "uncertain": true },
+        { "id": "rahuFront", "name": "Rear then Front", "codes": [1802810], "impactMs": 3300, "lead": 0, "lethal": false, "shape": "cone", "r": 10, "angle": 200, "uncertain": true },
+        { "id": "rahuWaves", "name": "Personal Rings", "codes": [], "impactMs": 0, "lead": 0, "lethal": false, "shape": "donut", "r0": 3, "r": 6, "objects": [2920717], "uncertain": true },
+        { "id": "rahuPuddles", "name": "Edge Puddles", "codes": [], "impactMs": 0, "lead": 0, "lethal": false, "shape": "circle", "r": 3, "objects": [2920718], "uncertain": true },
+        { "id": "rahuQuarters", "name": "Four Sections", "codes": [], "impactMs": 0, "lead": 0, "lethal": true, "shape": "cross", "w": 16, "r": 60, "objects": [2920719, 2920749], "hidden": [2920749], "uncertain": true },
+        { "id": "rahuFans", "name": "Wheel of Torment", "codes": [], "impactMs": 0, "lead": 0, "lethal": true, "shape": "fans", "r": 40, "angle": 30, "objects": [2920723], "uncertain": true },
+        { "id": "rahuWheelRings", "name": "Wheel of Torment", "codes": [], "impactMs": 0, "lead": 0, "lethal": false, "shape": "ring", "objects": [2920724], "rings": 4, "gapMs": 1000 },
+        { "id": "rahuStack", "name": "Wheel of Torment", "codes": [], "impactMs": 0, "lead": 0, "lethal": false, "shape": "circle", "r": 3, "objects": [2920722], "look": "spot" }
       ]
     }
   },
+  "alias": { "2301006": 2301030, "2301014": 2301038 },
   "teams": { "red": 1803401, "blue": 1803402 }
 }

@@ -6,8 +6,10 @@
 //!   before it starts, its cast time in ms; the heading is the caster's facing in degrees, atan2 of south and east;
 //! - `02 38 <caster> 00 <skill u32> <seq> <flag> <target> <heading f32> <x y z>`: a cast starting; on the boss, its facing;
 //! - `48 38 <caster> <skill u32> <seq> 02 <5 bytes> <x y z> <heading f32> <ms to the hit u16>`: a ground marker;
-//! - `41 36 <ent> <kind> <2 bytes> <code u32> 00 02 <x y z> <heading f32>`: a mechanic object, told by its code (kinds 0x14 / 0x1C /
-//!   0x1F, 0x04 for a floor grid's tiles); `42 36 <ent>` it goes.
+//! - `41 36 <ent> <mask> <gate> [<len> <name>] <code u32> 00 02 <x y z> <heading f32>`: a mechanic object, told by its code
+//!   (kinds 0x14 / 0x1C / 0x1F, 0x04 for a floor grid's tiles); `42 36 <ent>` it goes;
+//! - `2a 38 <target> <2 bytes> <seq> <4 bytes> <ms i64> <expiry i64> <caster> 01 <skill u32>`: an effect put on the target for
+//!   `ms` (Rahu's bomb, packets_20261216_215449, Normal).
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::OnceLock;
@@ -26,6 +28,9 @@ const HP_STEP_MS: i64 = 250;
 #[derive(Deserialize)]
 struct Table {
     bosses: HashMap<String, BossDef>,
+    /// A boss drawn with another's rows (the Normal bosses of Ludra's Sanctuary cast the Easy ones' skills).
+    #[serde(default)]
+    alias: HashMap<String, i32>,
     teams: Teams,
 }
 
@@ -58,6 +63,9 @@ struct SkillDef {
     /// Its cast lands where it aims (the cast's x y, not its caster's): kept as a ground marker until the hit.
     #[serde(default)]
     aimed: bool,
+    /// Its codes are an effect put on a player (`2a 38`), kept with its duration: the alert comes at its end.
+    #[serde(default)]
+    debuff: bool,
 }
 
 #[derive(Deserialize)]
@@ -72,7 +80,9 @@ fn table() -> &'static Table {
 }
 
 fn boss_def(code: i32) -> Option<&'static BossDef> {
-    table().bosses.get(&code.to_string())
+    let t = table();
+    let code = t.alias.get(&code.to_string()).copied().unwrap_or(code);
+    t.bosses.get(&code.to_string())
 }
 
 /// A mechanic object's code is one the table draws.
@@ -83,6 +93,11 @@ pub fn is_mechanic_object(code: i32) -> bool {
 /// A cast that lands where it aims (a row with `aimed`), whoever casts it.
 fn is_aimed(skill: i32) -> bool {
     table().bosses.values().flat_map(|b| b.skills.iter().chain(&b.draw)).any(|s| s.aimed && s.codes.contains(&skill))
+}
+
+/// An effect a row keeps on the players (a row with `debuff`), whoever puts it.
+pub fn is_debuff(skill: i32) -> bool {
+    table().bosses.values().flat_map(|b| b.skills.iter().chain(&b.draw)).any(|s| s.debuff && s.codes.contains(&skill))
 }
 
 /// The Colours team a cast puts its target in: 1 red, 2 blue.
@@ -143,6 +158,8 @@ pub struct BossScene {
     /// Colours team changes (ms, player, 1 red / 2 blue) and each player's team now.
     teams: VecDeque<(i64, i32, u8)>,
     team_now: HashMap<i32, u8>,
+    /// Effects on players (ms, player, skill, duration ms), of the rows with `debuff`.
+    debuffs: VecDeque<(i64, i32, i32, i32)>,
     /// Each boss's pull start (a player's first cast on it): the enrage clock.
     pulls: HashMap<i32, i64>,
     /// The last time each mechanic of each boss started, for one alert per cast.
@@ -276,6 +293,18 @@ impl BossScene {
         }
     }
 
+    /// An effect of a `debuff` row put on a player for `ms` by `caster`: kept for the replay, and an alert at its end when
+    /// the row warns.
+    pub fn note_debuff(&mut self, t: i64, player: i32, skill: i32, ms: i32, caster: i32, caster_code: Option<i32>) {
+        self.debuffs.push_back((t, player, skill, ms));
+        while self.debuffs.front().is_some_and(|e| t - e.0 > KEEP_MS) {
+            self.debuffs.pop_front();
+        }
+        let Some(s) = caster_code.and_then(boss_def).and_then(|d| d.skills.iter().find(|s| s.codes.contains(&skill))) else { return };
+        let impact = t + ms as i64;
+        self.pending.push(MechAlert { boss: caster, id: s.id.clone(), lethal: s.lethal, show_at: (impact - s.lead * 1000).max(t), impact });
+    }
+
     /// The alerts due at `now`, nearest impact first; one long past its impact is dropped.
     pub fn take_due(&mut self, now: i64) -> Vec<MechAlert> {
         let mut due: Vec<MechAlert> = Vec::new();
@@ -310,11 +339,12 @@ impl BossScene {
             teams: self.teams.iter().filter(|e| inside(e.0)).map(|&(t, p, team)| [rel(t), p, team as i32]).collect(),
             boss_hp: self.hp.get(&boss).map(|h| h.iter().filter(|e| inside(e.0)).map(|&(t, hp)| [rel(t), hp]).collect()).unwrap_or_default(),
             taken: self.taken.iter().filter(|e| inside(e.0)).map(|&(t, p, d, s)| [rel(t), p, d, s]).collect(),
+            debuffs: self.debuffs.iter().filter(|e| inside(e.0)).map(|&(t, p, s, ms)| [rel(t), p, s, ms]).collect(),
             names: Default::default(),
         };
         scene.objects.sort_unstable();
         let empty = scene.headings.is_empty() && scene.casts.is_empty() && scene.marks.is_empty() && scene.objects.is_empty()
-            && scene.boss_hp.is_empty() && scene.taken.is_empty();
+            && scene.boss_hp.is_empty() && scene.taken.is_empty() && scene.debuffs.is_empty();
         (!empty).then_some(scene)
     }
 }
@@ -332,6 +362,20 @@ mod tests {
         assert!(is_mechanic_object(2920772) && is_mechanic_object(2920367), "a drawn row's objects are recorded too");
         assert!(is_aimed(1803012) && !is_aimed(1803010));
         assert_eq!((team_of(1803401), team_of(1803402), team_of(1803400)), (Some(1), Some(2), None));
+    }
+
+    #[test]
+    fn a_normal_boss_reads_the_easy_ones_rows_and_its_bomb_warns_at_its_end() {
+        assert!(boss_def(2301006).is_some_and(|d| d.skills.iter().any(|s| s.id == "bomb")), "Normal Rahu");
+        assert!(boss_def(2301014).is_some_and(|d| d.enrage.is_some()), "Normal Ludra");
+        assert!(is_debuff(1802710) && is_debuff(1802715) && !is_debuff(1802720));
+        let mut s = BossScene::default();
+        s.note_debuff(1_000, 5, 1802710, 20_000, 9, Some(2301006));
+        let scene = s.fight_scene(9, 0, 30_000).expect("scene");
+        assert_eq!(scene.debuffs, vec![[1_000, 5, 1802710, 20_000]]);
+        assert!(s.take_due(15_999).is_empty());
+        let due = s.take_due(16_000);
+        assert_eq!(due.iter().map(|a| (a.id.as_str(), a.impact)).collect::<Vec<_>>(), [("bomb", 21_000)]);
     }
 
     /// Bingo: Purple Bolt (1803010) announced at 0 lands 20.8 s later; the 10 s warning shows at 10.8 s. A second

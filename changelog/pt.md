@@ -2,6 +2,13 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.11
+
+- Corrigido: Desde a atualização do jogo de 16 de dezembro o replay não mostrava mais os objetos das mecânicas dos chefes (orbes, ladrilhos, vinhas, poças); eles voltaram.
+- Adicionado: Isolation Specialist Rahu no replay: a bomba em quem a carrega com a contagem regressiva de 20 s enquanto passa de um jogador para outro, a poça roxa que uma bomba perdida deixa (cresce com o tempo), as cruzes, anéis e golpes ao redor do chefe, as poças na borda, os anéis dos jogadores, as quatro seções e os leques giratórios do Wheel of Torment. Tamanhos ainda não medidos ficam tracejados.
+- Adicionado: Um aviso 5 s antes de o cronômetro da bomba acabar.
+- Adicionado: Rahu Normal e Eternal Ludra Normal têm o mesmo replay e os mesmos avisos do Easy.
+
 ## 0.99.10
 
 - Adicionado: Ferocious Horn Nuakum (Ferocious Horn Den) no replay: cada ataque dele mostra a sua área em volta do chefe, na direção em que ele olha, da conjuração ao golpe (cones, círculos e o anel duplo do seu terremoto).

@@ -4,6 +4,13 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.11
+
+- Fixed: Since the game update of 16 December the replay no longer showed the bosses' mechanic objects (orbs, tiles, vines, puddles); they are back.
+- Added: Isolation Specialist Rahu in the replay: the bomb on its holder with its 20 s countdown as it passes from player to player, the purple puddle a lost bomb leaves (it grows over time), the crosses, rings and cleaves around the boss, the edge puddles, the players' rings, the four sections and the turning fans of the Wheel of Torment. Sizes not measured yet are dashed.
+- Added: An alert 5 s before the bomb's timer runs out.
+- Added: Normal Rahu and Normal Eternal Ludra get the same replay and alerts as Easy.
+
 ## 0.99.10
 
 - Added: Ferocious Horn Nuakum (Ferocious Horn Den) in the replay: each of its attacks shows its area around the boss, along where it faces, from the cast to the hit (cones, circles and the double ring of its quake).

@@ -2,6 +2,13 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.11
+
+- Corretto: Dall'aggiornamento del gioco del 16 dicembre il replay non mostrava più gli oggetti delle meccaniche dei boss (sfere, piastrelle, liane, pozze); ora ci sono di nuovo.
+- Aggiunto: Isolation Specialist Rahu nel replay: la bomba sul giocatore che la porta, con il conto alla rovescia di 20 s mentre passa da un giocatore all'altro, la pozza viola che lascia una bomba persa (si allarga col tempo), croci, anelli e fendenti attorno al boss, le pozze ai bordi, gli anelli dei giocatori, i quattro settori e i ventagli rotanti della Wheel of Torment. Le misure non ancora verificate sono tratteggiate.
+- Aggiunto: Un avviso 5 s prima che scada il timer della bomba.
+- Aggiunto: Rahu Normal ed Eternal Ludra Normal hanno lo stesso replay e gli stessi avvisi della Easy.
+
 ## 0.99.10
 
 - Aggiunto: Ferocious Horn Nuakum (Ferocious Horn Den) nel replay: ogni suo attacco mostra la sua area attorno al boss, nella direzione in cui guarda, dal cast al colpo (coni, cerchi e il doppio anello del suo terremoto).

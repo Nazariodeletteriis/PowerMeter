@@ -2,6 +2,13 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.11
+
+- Corrigé : Depuis la mise à jour du jeu du 16 décembre, le replay n'affichait plus les objets des mécaniques des boss (orbes, dalles, lianes, flaques) ; ils sont de retour.
+- Ajouté : Isolation Specialist Rahu dans le replay : la bombe sur son porteur avec son compte à rebours de 20 s pendant qu'elle passe d'un joueur à l'autre, la flaque violette laissée par une bombe ratée (elle s'agrandit avec le temps), les croix, anneaux et coups autour du boss, les flaques au bord, les anneaux des joueurs, les quatre secteurs et les éventails tournants du Wheel of Torment. Les tailles pas encore mesurées sont en pointillés.
+- Ajouté : Une alerte 5 s avant la fin du minuteur de la bombe.
+- Ajouté : Rahu Normal et Eternal Ludra Normal ont le même replay et les mêmes alertes qu'en Easy.
+
 ## 0.99.10
 
 - Ajouté : Ferocious Horn Nuakum (Ferocious Horn Den) dans le replay : chacune de ses attaques montre sa zone autour du boss, dans la direction où il regarde, de l'incantation à l'impact (cônes, cercles et le double anneau de son séisme).
