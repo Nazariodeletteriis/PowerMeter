@@ -497,8 +497,9 @@ test("Normal Ludra's side, rear and tail swipes and its fly-up blast have rows, 
   assert.ok([1803060, 1803070, 1803080, 1803120].every((code) => row(code)?.uncertain), "Sizes from the hits seen: dashed");
 });
 
-test("Zikel's laser walls: each piece waits 1.58 s where it came, then runs its way at 24.1 m/s for 100 m", () => {
+test("Zikel's laser walls: each laser waits 1.58 s where it came, then runs its way at 24.1 m/s for 100 m", () => {
   const wall = mechObject(2301014, 2920676)!;
+  assert.equal(wall.w, 2, "Each laser 2 m wide, 6 m between their axes: 4 m free between two");
   const piece: NonNullable<FightScene["objects"]>[number] = [1000, -1, 2920676, 0, 0, 90];
   assert.deepEqual(wallAt(wall, piece, 2000), { x: 0, y: 0, running: false });
   const ran = wallAt(wall, piece, 1000 + 1584 + 1000)!;

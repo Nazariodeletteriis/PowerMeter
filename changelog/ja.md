@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.20
+
+- 修正: リプレイの Zikel のレーザーウォールは、隙間のある個別のレーザーの列として表示され、壁一面ではなくなりました。
+
 ## 0.99.19
 
 - 改善: スキルページの Brawler のスキルに説明が表示されるようになりました。

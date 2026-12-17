@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.20
+
+- 수정: 리플레이의 Zikel 레이저 벽이 이제 하나의 꽉 찬 벽이 아니라 사이에 빈틈이 있는 개별 레이저의 줄로 표시됩니다.
+
 ## 0.99.19
 
 - 개선: 스킬 페이지의 Brawler 스킬에 설명이 표시됩니다.

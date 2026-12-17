@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.20
+
+- Behoben: Zikels Laserwände im Replay sind eine Reihe einzelner Laser mit den Lücken dazwischen, keine durchgehende Wand mehr.
+
 ## 0.99.19
 
 - Verbessert: Die Fertigkeiten des Brawlers auf den Fertigkeitsseiten haben jetzt ihre Beschreibungen.

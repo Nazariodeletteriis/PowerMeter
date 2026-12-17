@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.20
+
+- 修正：回放中 Zikel 的雷射牆現在顯示為一排分開的雷射，之間留有空隙，而不再是一整面牆。
+
 ## 0.99.19
 
 - 改進：技能頁面中 Brawler 的技能現在有了說明。

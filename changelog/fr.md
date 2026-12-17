@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.20
+
+- Corrigé : Les murs laser de Zikel dans le replay sont une rangée de lasers séparés avec les espaces entre eux, et non plus un mur plein.
+
 ## 0.99.19
 
 - Amélioré : Les compétences du Brawler dans les pages de compétences ont maintenant leurs descriptions.

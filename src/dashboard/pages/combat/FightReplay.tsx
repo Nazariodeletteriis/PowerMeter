@@ -831,7 +831,8 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                 // Two opposite fans `angle` wide along the object's heading (they turn as the game sends it again).
                 if (skill?.shape === "fans" && skill.r)
                   return <path key={key} className={className} transform={`${ground(x, y)} rotate(${deg})`} d={wedge(metres(skill.r), skill.angle ?? 30) + sector(metres(skill.r), 180 - (skill.angle ?? 30) / 2, 180 + (skill.angle ?? 30) / 2)} />;
-                // A piece of a laser wall: `w` wide across its way, waiting where it came (orange), then running (red).
+                // A laser of a wall: `w` wide across its way (the lasers stand 6 m apart: the floor between them is safe), waiting where
+                // it came (orange), then running (red).
                 if (skill?.shape === "wall") {
                   const piece = wallAt(skill, object, time);
                   return piece && <rect key={key} className={danger(piece.running, skill.uncertain)} transform={`${ground(piece.x, piece.y)} rotate(${deg})`}

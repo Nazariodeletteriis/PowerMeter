@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.20
+
+- Corretto: Le pareti laser di Zikel nel replay sono una fila di laser separati con gli spazi liberi fra l'uno e l'altro, non più un muro pieno.
+
 ## 0.99.19
 
 - Migliorato: Le skill del Brawler nelle pagine delle skill ora hanno le loro descrizioni.

@@ -38,7 +38,7 @@
         { "id": "trialBolt", "name": "Ordeal Lightning", "codes": [1803012], "impactMs": 3780, "lead": 0, "lethal": false, "shape": "circle", "r": 5, "aimed": true, "uncertain": true },
         { "id": "stomp", "name": "Expanding Ring", "codes": [1803150], "impactMs": 0, "lead": 0, "lethal": true, "shape": "ring", "objects": [2920745], "r0": 0, "speed": 11.7, "r": 60 },
         { "id": "cross", "name": "Cross Lightning", "codes": [1803165], "impactMs": 900, "lead": 0, "lethal": false, "shape": "cross", "w": 6, "r": 60, "objects": [2920746], "showMs": 1500 },
-        { "id": "zikelLaser", "name": "Zikel's Laser Wall", "codes": [], "impactMs": 0, "lead": 0, "lethal": true, "shape": "wall", "objects": [2920676], "w": 6, "hitMs": 1584, "speed": 24.1, "r": 100, "uncertain": true },
+        { "id": "zikelLaser", "name": "Zikel's Laser Wall", "codes": [], "impactMs": 0, "lead": 0, "lethal": true, "shape": "wall", "objects": [2920676], "w": 2, "hitMs": 1584, "speed": 24.1, "r": 100, "uncertain": true },
         { "id": "ludraAimedCleave", "name": "Aimed Cleave", "codes": [1803050], "start": true, "impactMs": 1234, "lead": 0, "lethal": false, "shape": "cone", "r": 16, "angle": 100, "rot": 15, "uncertain": true },
         { "id": "ludraComboCircle1", "name": "Frontal Cleave · Side AoE · Double Hit", "codes": [1803140], "impactMs": 4596, "lead": 0, "lethal": false, "shape": "disc", "r": 6, "at": [11.2, -21.5], "uncertain": true },
         { "id": "ludraComboCircle2", "name": "Frontal Cleave · Side AoE · Double Hit", "codes": [1803140], "impactMs": 5486, "lead": 0, "lethal": false, "shape": "disc", "r": 6, "at": [12, 20], "uncertain": true },

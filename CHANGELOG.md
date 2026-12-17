@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.20
+
+- Fixed: Zikel's laser walls in the replay are a row of separate lasers with the gaps between them, no longer one solid wall.
+
 ## 0.99.19
 
 - Improved: The Brawler's skills in the skill pages now have their descriptions.
