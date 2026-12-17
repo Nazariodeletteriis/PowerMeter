@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.12
+
+- Corrigido: No histórico de combates, invocações cuja aparição o medidor não tinha captado (espíritos do Spiritmaster e outras) podiam aparecer como linhas próprias com um número no lugar do nome; agora contam no dano do dono, como no medidor ao vivo. Vale para os combates salvos a partir desta versão.
+
 ## 0.99.11
 
 - Corrigido: Desde a atualização do jogo de 16 de dezembro o replay não mostrava mais os objetos das mecânicas dos chefes (orbes, ladrilhos, vinhas, poças); eles voltaram.

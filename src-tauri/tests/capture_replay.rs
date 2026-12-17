@@ -559,3 +559,50 @@ fn ludra_normal_objects_after_the_spawn_layout_change() {
     let count = |code: i32| scene.objects.iter().filter(|o| o[2] == code).count();
     assert_eq!((count(2920752), count(2920772)), (24, 35), "orbs, Bingo tiles");
 }
+
+/// Normal Ludra's longest pull (A2_LUDRA_NM_CAPTURE, boss 36007, 23:22:51-23:27:00): ten players, two Spiritmasters (Kelsa,
+/// HX386). The meter shows the ten of them and nothing else: no summon, spirit or placed object as a row of its own.
+#[test]
+fn ludra_normal_meter_rows_are_the_ten_players() {
+    let Some((path, npcs)) = capture("A2_LUDRA_NM_CAPTURE") else { return };
+    let storage = replay_with(&path, "2026-12-16T23:26:00", npcs.clone());
+    let mut calc = DpsCalculator::new(storage, Arc::new(SkillLookup::new()), npcs, Arc::new(PingTracker::new()));
+    calc.set_target_selection_mode("allTargets");
+    let dps = calc.get_dps();
+    let mut rows: Vec<_> = dps.map.iter().map(|(&id, d)| (id, d.nickname.clone(), d.job.clone(), d.amount as i64)).collect();
+    rows.sort_by_key(|r| -r.3);
+    for r in &rows {
+        eprintln!("{r:?}");
+    }
+    let unnamed: Vec<_> = rows.iter().filter(|r| r.1 == r.0.to_string() || r.1.is_empty()).collect();
+    assert!(unnamed.is_empty(), "{} unnamed rows", unnamed.len());
+    assert_eq!(rows.len(), 10);
+}
+
+/// The same pull saved to the history: the record's rows are the meter's ten players with the meter's damage (every
+/// spirit of the two Spiritmasters on its owner, by power scalar), and no skill of the details belongs to an actor
+/// outside them (a spirit whose spawn never came was a row of its own).
+#[test]
+fn ludra_normal_record_rows_are_the_meters() {
+    let Some((path, npcs)) = capture("A2_LUDRA_NM_CAPTURE") else { return };
+    let storage = replay_with(&path, "2026-12-16T23:27:10", npcs.clone());
+    let mut calc = DpsCalculator::new(storage, Arc::new(SkillLookup::new()), npcs, Arc::new(PingTracker::new()));
+    calc.set_target_selection_mode("bossTargets");
+    let dps = calc.get_dps();
+    assert_eq!(dps.target_id, 36007);
+    let mut meter: Vec<_> = dps.map.iter().map(|(&id, d)| (id, d.amount as i64)).collect();
+    meter.sort();
+
+    let records = calc.snapshot_boss_fights_force();
+    let record = records.iter().find(|r| r.target_id == 36007).expect("record of boss 36007");
+    let mut rows: Vec<_> = record.actors.iter()
+        .map(|a| (a.actor_id, record.details.skills.iter().filter(|s| s.actor_id == a.actor_id).map(|s| s.dmg as i64).sum::<i64>()))
+        .collect();
+    rows.sort();
+    let kept: i64 = rows.iter().map(|r| r.1).sum();
+    eprintln!("record {rows:?}\nmeter  {meter:?}\nleft out: {}", record.total_damage as i64 - kept);
+    assert!(record.actors.iter().all(|a| a.nickname != a.actor_id.to_string() && !a.nickname.is_empty()), "an unnamed row");
+    let ids: std::collections::HashSet<i32> = rows.iter().map(|r| r.0).collect();
+    assert!(record.details.skills.iter().all(|s| ids.contains(&s.actor_id)), "skills of an actor without a row");
+    assert_eq!(rows, meter);
+}

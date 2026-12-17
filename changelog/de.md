@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.12
+
+- Behoben: Im Kampfverlauf konnten Beschwörungen, deren Erscheinen der Meter verpasst hatte (Geister des Spiritmasters und andere), als eigene Zeilen mit einer Zahl als Namen erscheinen; sie zählen jetzt zum Schaden ihres Besitzers, wie im Live-Meter. Gilt für Kämpfe, die ab dieser Version gespeichert werden.
+
 ## 0.99.11
 
 - Behoben: Seit dem Spiel-Update vom 16. Dezember zeigte das Replay die Mechanik-Objekte der Bosse (Kugeln, Felder, Ranken, Pfützen) nicht mehr; sie sind wieder da.

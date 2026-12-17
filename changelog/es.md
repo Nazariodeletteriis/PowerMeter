@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.12
+
+- Corregido: En el historial de combates, las invocaciones cuya aparición el medidor no había captado (espíritus del Spiritmaster y otras) podían salir como filas propias con un número por nombre; ahora cuentan en el daño de su dueño, como en el medidor en directo. Vale para los combates guardados desde esta versión.
+
 ## 0.99.11
 
 - Corregido: Desde la actualización del juego del 16 de diciembre la repetición ya no mostraba los objetos de las mecánicas de los jefes (orbes, baldosas, enredaderas, charcos); vuelven a estar.

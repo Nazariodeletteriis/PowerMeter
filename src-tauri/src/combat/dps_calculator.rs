@@ -382,104 +382,28 @@ impl DpsCalculator {
             }
         }
 
-        // Orphan summon inference: attribute an entity that is really a summon to
-        // the player who owns it, for the summons the spawn packet never covered.
-        //
-        // Two things used to make this miss the case it exists for. It required the
-        // owner to be NAMED, and it skipped anything in `known_player_ids` — but a
-        // summon lands in that set automatically, because skills like Divine Aura
-        // (17153450) sit in the player band and `append_damage` classifies any
-        // actor using one as a player. So a Cleric's aura was filed as a player and
-        // then never reconsidered, which is why it showed as its own `#id` row next
-        // to an equally-unnamed Cleric.
-        //
-        // The discriminator is the power scalar carried in every damage record: a
-        // summon inherits its owner's (see `DataStorage::actor_power_scalars`).
-        // Matched against ground truth from a capture where the spawn packets DID
-        // arrive — 81 known summon/owner pairs — scalar + class + "the owner has a
-        // real rotation" decided 43 of them with **zero** wrong answers and never
-        // merged a real player into another.
+        // A summon or placed object whose spawn never came joins the player who owns it (`orphan_owners`).
         let known_players = self.data_storage.get_known_player_ids();
-        let scalars = self.data_storage.get_power_scalars();
         // Distinct skills per actor, taken from the combat aggregates — this fast
         // path builds PersonalData from totals and leaves `analyzed_data` empty,
         // so counting that instead would silently read zero for everyone.
-        let mut skill_counts: HashMap<i32, HashSet<i32>> = HashMap::new();
+        let mut skill_sets: HashMap<i32, HashSet<i32>> = HashMap::new();
         for &tid in &target_ids {
             if let Some(target_data) = combat_data.get(&tid) {
                 for (&actor_id, actor_data) in &target_data.actors {
-                    let e = skill_counts.entry(actor_id).or_default();
-                    for &(code, _) in actor_data.skills.keys() {
-                        e.insert(code);
-                    }
+                    skill_sets.entry(actor_id).or_default().extend(actor_data.skills.keys().map(|&(code, _)| code));
                 }
             }
         }
-        let skill_sets = skill_counts;
-        let skill_counts: HashMap<i32, usize> = skill_sets.iter().map(|(&k, v)| (k, v.len())).collect();
         let local_ids = self.resolve_local_ids(&summon_data);
         let can_own = |id: i32| nickname_data.contains_key(&id) || local_ids.as_ref().is_some_and(|l| l.contains(&id));
-        let mut orphan_merges: Vec<(i32, i32)> = Vec::new();
-        for (&uid, data) in &dps_data.map {
-            if summon_data.contains_key(&uid) { continue; }
-            if nickname_data.contains_key(&uid) { continue; }
-            let job = &data.job;
-            if job.is_empty() { continue; }
-            let my_skills = skill_counts.get(&uid).copied().unwrap_or(0);
-
-            // Original path, unchanged: an entity never classified as a player,
-            // attributed to the one NAMED same-class player on the meter. The
-            // "named" test is what makes "exactly one candidate" meaningful here —
-            // without it, other unnamed orphans of the same class count as
-            // candidates and the rule stops firing at all.
-            if !known_players.contains(&uid) {
-                let same_job: Vec<_> = dps_data.map.iter()
-                    .filter(|(oid, od)| **oid != uid && od.job == *job && nickname_data.contains_key(oid))
-                    .map(|(&oid, _)| oid)
-                    .collect();
-                if same_job.len() == 1 {
-                    orphan_merges.push((uid, same_job[0]));
-                    continue;
-                }
-            }
-
-            let jobs = dps_data.map.iter().map(|(&id, d)| (id, d.job.as_str()));
-            if let Some(owner) = placed_object_owner(uid, job, jobs, &skill_sets, &can_own) {
-                orphan_merges.push((uid, owner));
-                continue;
-            }
-
-            // Scalar path, for a summon that skill band alone made look like a
-            // player. A summon spams one or two abilities; a real player runs a
-            // rotation, so requiring the candidate to show at least three times as
-            // many distinct skills keeps two genuine players apart even when their
-            // scalars happen to coincide.
-            let Some(my_scalars) = scalars.get(&uid) else { continue };
-            if my_scalars.is_empty() || my_skills == 0 {
-                continue;
-            }
-            let owners: Vec<i32> = dps_data.map.iter()
-                .filter(|(oid, od)| {
-                    **oid != uid
-                        && od.job == *job
-                        && skill_counts.get(*oid).copied().unwrap_or(0) >= 3 * my_skills
-                        && scalars.get(*oid).is_some_and(|s| !s.is_disjoint(my_scalars))
-                })
-                .map(|(&oid, _)| oid)
-                .collect();
-            if owners.len() == 1 {
-                tracing::debug!(
-                    "Summon {} attributed to owner {} by power scalar {:?}",
-                    uid, owners[0], my_scalars
-                );
-                orphan_merges.push((uid, owners[0]));
-            }
-        }
-        for &(orphan, owner) in &orphan_merges {
-            if let Some(orphan_data) = dps_data.map.remove(&orphan) {
-                if let Some(owner_data) = dps_data.map.get_mut(&owner) {
-                    owner_data.merge_from(&orphan_data);
-                }
+        let jobs: HashMap<i32, String> = dps_data.map.iter().map(|(&id, d)| (id, d.job.clone())).collect();
+        let orphan_owner = orphan_owners(&jobs, &skill_sets, &known_players, &self.data_storage.get_power_scalars(), &summon_data, &nickname_data, &can_own);
+        for (orphan, owner) in &orphan_owner {
+            if let Some(orphan_data) = dps_data.map.remove(orphan)
+                && let Some(owner_data) = dps_data.map.get_mut(owner)
+            {
+                owner_data.merge_from(&orphan_data);
             }
         }
 
@@ -488,7 +412,6 @@ impl DpsCalculator {
         // last reset (it is not split per target). A known player who healed but
         // dealt no damage here gets a row of their own, so the widget's HEAL view
         // lists them; their job comes from the cache or their heal skills.
-        let orphan_owner: HashMap<i32, i32> = orphan_merges.into_iter().collect();
         let heal_party = self.data_storage.get_party_members();
         // Your force / battlefield side, once you are on its roster: the first packets name other groups before yours
         // (20:47:10, your group at 20:50:19), and a force you left no longer names you.
@@ -1110,6 +1033,8 @@ impl DpsCalculator {
         let mob_data = self.data_storage.get_mob_data();
         let local_ids = self.resolve_local_ids(&summon_data);
         let can_own = |id: i32| nickname_data.contains_key(&id) || local_ids.as_ref().is_some_and(|l| l.contains(&id));
+        let known_players = self.data_storage.get_known_player_ids();
+        let scalars = self.data_storage.get_power_scalars();
 
         let mut actor_meta: HashMap<i32, (String, String)> = HashMap::new();
         let mut targets = Vec::new();
@@ -1141,38 +1066,15 @@ impl DpsCalculator {
                 }
             }
 
-            // Orphan summon inference: merge true orphans (not known players) into
-            // the same-class player when there is exactly one — an unambiguous
-            // owner even if several such orphans share the class.
-            let target_actor_ids: HashSet<i32> = actor_damage.keys().copied().collect();
-            let known_players = self.data_storage.get_known_player_ids();
+            // The meter's summon owners (`orphan_owners`).
+            let jobs: HashMap<i32, String> = actor_meta.iter()
+                .filter(|(id, _)| actor_damage.contains_key(id))
+                .map(|(&id, (_, j))| (id, j.clone()))
+                .collect();
             let skill_sets: HashMap<i32, HashSet<i32>> = target_data.actors.iter()
                 .map(|(&id, ad)| (id, ad.skills.keys().map(|&(code, _)| code).collect()))
                 .collect();
-            let mut orphan_merges: Vec<(i32, i32)> = Vec::new();
-            for (&uid, (_, job)) in &actor_meta {
-                if !target_actor_ids.contains(&uid) { continue; }
-                if summon_data.contains_key(&uid) { continue; }
-                if nickname_data.contains_key(&uid) { continue; }
-                if job.is_empty() { continue; }
-                let jobs = actor_meta.iter()
-                    .filter(|(id, _)| target_actor_ids.contains(id))
-                    .map(|(&id, (_, j))| (id, j.as_str()));
-                if let Some(owner) = placed_object_owner(uid, job, jobs, &skill_sets, &can_own) {
-                    orphan_merges.push((uid, owner));
-                    continue;
-                }
-                if known_players.contains(&uid) { continue; }
-                let same_job: Vec<i32> = actor_meta.iter()
-                    .filter(|(oid, (_, oj))| **oid != uid && *oj == *job
-                        && nickname_data.contains_key(oid)
-                        && target_actor_ids.contains(oid))
-                    .map(|(oid, _)| *oid)
-                    .collect();
-                if same_job.len() == 1 {
-                    orphan_merges.push((uid, same_job[0]));
-                }
-            }
+            let orphan_merges = orphan_owners(&jobs, &skill_sets, &known_players, &scalars, &summon_data, &nickname_data, &can_own);
             for (orphan, owner) in &orphan_merges {
                 if let Some(dmg) = actor_damage.remove(orphan) {
                     *actor_damage.entry(*owner).or_insert(0) += dmg;
@@ -1346,57 +1248,27 @@ impl DpsCalculator {
             .collect();
         let canonical = build_nickname_canonical_map_from_aggregates(&actor_damage_map, &summon_data, &nickname_data, self.data_storage.local_player_id().map(|v| v as i32));
 
-        // Build orphan summon map
-        let mut orphan_to_owner: HashMap<i32, i32> = HashMap::new();
-        {
-            let known_players = self.data_storage.get_known_player_ids();
-            let local_ids = self.resolve_local_ids(&summon_data);
-            let can_own = |id: i32| nickname_data.contains_key(&id) || local_ids.as_ref().is_some_and(|l| l.contains(&id));
-            let skill_sets: HashMap<i32, HashSet<i32>> = target_data.actors.iter()
-                .map(|(&id, ad)| (id, ad.skills.keys().map(|&(code, _)| code).collect()))
-                .collect();
-            let mut actor_jobs: HashMap<i32, String> = HashMap::new();
-            for (&actor_id, actor_data) in &target_data.actors {
-                let raw_uid = summon_resolver::resolve(actor_id, &summon_data);
-                if raw_uid <= 0 { continue; }
-                let uid = *canonical.get(&resolve_nickname(raw_uid, &nickname_data, &summon_data)).unwrap_or(&raw_uid);
-                if actor_jobs.contains_key(&uid) { continue; }
-                if let Some(job) = actor_data.job {
-                    actor_jobs.insert(uid, job.class_name().to_string());
-                }
-            }
-            let mut seen = HashSet::new();
-            for (&actor_id, actor_data) in &target_data.actors {
-                let raw_uid = summon_resolver::resolve(actor_id, &summon_data);
-                if raw_uid <= 0 { continue; }
-                if summon_data.contains_key(&raw_uid) || nickname_data.contains_key(&raw_uid) { continue; }
-                if let Some(job) = actor_jobs.get(&raw_uid) {
-                    let jobs = actor_jobs.iter().map(|(&id, j)| (id, j.as_str()));
-                    if let Some(owner) = placed_object_owner(raw_uid, job, jobs, &skill_sets, &can_own) {
-                        orphan_to_owner.insert(raw_uid, owner);
-                        continue;
-                    }
-                }
-                // Never merge known players — they have their own identity
-                if known_players.contains(&raw_uid) { continue; }
-                if !seen.insert(raw_uid) { continue; }
-                // Use loose detection from any skill this actor used
-                let job = actor_data.skills.keys()
-                    .find_map(|&(sc, _)| JobClass::convert_from_skill_loose(sc))
-                    .map(|j| j.class_name().to_string());
-                let job = match job {
-                    Some(j) => j,
-                    None => continue,
-                };
-                let matching: Vec<i32> = actor_jobs.iter()
-                    .filter(|(id, j)| **id != raw_uid && **j == job && nickname_data.contains_key(id))
-                    .map(|(id, _)| *id)
-                    .collect();
-                if matching.len() == 1 {
-                    orphan_to_owner.insert(raw_uid, matching[0]);
-                }
+        // Every row with its class, then the meter's summon owners (`orphan_owners`).
+        let local_ids = self.resolve_local_ids(&summon_data);
+        let can_own = |id: i32| nickname_data.contains_key(&id) || local_ids.as_ref().is_some_and(|l| l.contains(&id));
+        let skill_sets: HashMap<i32, HashSet<i32>> = target_data.actors.iter()
+            .map(|(&id, ad)| (id, ad.skills.keys().map(|&(code, _)| code).collect()))
+            .collect();
+        let mut actor_jobs: HashMap<i32, String> = HashMap::new();
+        for (&actor_id, actor_data) in &target_data.actors {
+            let raw_uid = summon_resolver::resolve(actor_id, &summon_data);
+            if raw_uid <= 0 { continue; }
+            let nickname = resolve_nickname(raw_uid, &nickname_data, &summon_data);
+            let uid = *canonical.get(&nickname).unwrap_or(&raw_uid);
+            let job = actor_jobs.entry(uid).or_default();
+            if job.is_empty()
+                && let Some(j) = actor_data.job.map(|j| j.class_name().to_string()).or_else(|| self.cached_job(&nickname))
+            {
+                *job = j;
             }
         }
+        let known_players = self.data_storage.get_known_player_ids();
+        let orphan_to_owner = orphan_owners(&actor_jobs, &skill_sets, &known_players, &self.data_storage.get_power_scalars(), &summon_data, &nickname_data, &can_own);
 
         // Build expanded actor ID set for filtering
         let filter_uids: Option<HashSet<i32>> = actor_ids.map(|ids| {
@@ -1442,6 +1314,8 @@ impl DpsCalculator {
             let remapped = *orphan_to_owner.get(&raw_uid).unwrap_or(&raw_uid);
             let nickname = resolve_nickname(remapped, &nickname_data, &summon_data);
             let uid = *canonical.get(&nickname).unwrap_or(&remapped);
+            // A row of no class is not on the meter (a named one or yours aside): a summon no rule gave an owner.
+            if actor_jobs.get(&uid).is_none_or(String::is_empty) && !can_own(uid) { continue; }
 
             for (&(raw_skill, is_dot), skill_data) in &actor_data.skills {
                 // Normalize skill code
@@ -1676,6 +1550,60 @@ fn absorb(e: &mut DetailSkillEntry, s: DetailSkillEntry) {
             e.specs[k] = true;
         }
     }
+}
+
+/// The rows that are really a summon or a placed object whose spawn packet never came, each with the player who owns
+/// it. The meter, its details and the saved fights all use these rules, so the three show the same rows (a Spiritmaster's
+/// spirits were rows of their own in the history while the meter had them on their owner: Normal Ludra 16-12, 36007).
+/// `jobs` holds every row of the view with its class ("" if unknown), `skill_sets` the distinct skills of each.
+///
+/// The original path: a row never classified as a player joins the one NAMED same-class player. Then the skill path
+/// (`placed_object_owner`). Then the power scalar carried in every damage record: a summon inherits its owner's (see
+/// `DataStorage::actor_power_scalars`). Skills like Divine Aura (17153450) sit in the player band, so a summon lands in
+/// `known_players` too; the scalar path is what reconsiders it. Matched against a capture where the spawn packets DID
+/// arrive (81 known summon/owner pairs), scalar + class + "the owner has a real rotation" (three times as many distinct
+/// skills, which keeps two real players apart when their scalars coincide) decided 43 with **zero** wrong answers and
+/// never merged a real player into another. Every rule needs exactly one candidate: two possible owners, no owner.
+fn orphan_owners(
+    jobs: &HashMap<i32, String>,
+    skill_sets: &HashMap<i32, HashSet<i32>>,
+    known_players: &HashSet<i32>,
+    scalars: &HashMap<i32, HashSet<i32>>,
+    summon_data: &HashMap<i32, i32>,
+    nickname_data: &HashMap<i32, String>,
+    can_own: &impl Fn(i32) -> bool,
+) -> HashMap<i32, i32> {
+    fn only(mut ids: impl Iterator<Item = i32>) -> Option<i32> {
+        let first = ids.next()?;
+        ids.next().is_none().then_some(first)
+    }
+    let mut owners = HashMap::new();
+    for (&uid, job) in jobs {
+        if summon_data.contains_key(&uid) || nickname_data.contains_key(&uid) || job.is_empty() {
+            continue;
+        }
+        let same_job = || jobs.iter().filter(move |&(&oid, oj)| oid != uid && oj == job).map(|(&oid, _)| oid);
+        if !known_players.contains(&uid)
+            && let Some(owner) = only(same_job().filter(|oid| nickname_data.contains_key(oid)))
+        {
+            owners.insert(uid, owner);
+            continue;
+        }
+        if let Some(owner) = placed_object_owner(uid, job, jobs.iter().map(|(&id, j)| (id, j.as_str())), skill_sets, can_own) {
+            owners.insert(uid, owner);
+            continue;
+        }
+        let my_skills = skill_sets.get(&uid).map_or(0, HashSet::len);
+        let Some(mine) = scalars.get(&uid).filter(|s| !s.is_empty() && my_skills > 0) else { continue };
+        let by_scalar = same_job().filter(|oid| {
+            skill_sets.get(oid).map_or(0, HashSet::len) >= 3 * my_skills && scalars.get(oid).is_some_and(|s| !s.is_disjoint(mine))
+        });
+        if let Some(owner) = only(by_scalar) {
+            tracing::debug!("Summon {} attributed to owner {} by power scalar {:?}", uid, owner, mine);
+            owners.insert(uid, owner);
+        }
+    }
+    owners
 }
 
 /// Skill path, for a placed object: a Sorcerer's Fire Wall ticks from an id of its own, and with its spawn missed it

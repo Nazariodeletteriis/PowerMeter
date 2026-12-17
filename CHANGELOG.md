@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.12
+
+- Fixed: In the fight history, summons whose appearance the meter had missed (Spiritmaster spirits and others) could show up as rows of their own with a number for a name; they now count in their owner's damage, as on the live meter. Applies to fights saved from this version on.
+
 ## 0.99.11
 
 - Fixed: Since the game update of 16 December the replay no longer showed the bosses' mechanic objects (orbs, tiles, vines, puddles); they are back.

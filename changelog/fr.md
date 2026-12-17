@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.12
+
+- Corrigé : Dans l'historique des combats, les invocations dont le compteur avait manqué l'apparition (esprits du Spiritmaster et autres) pouvaient apparaître comme des lignes à part avec un numéro pour nom ; elles comptent désormais dans les dégâts de leur propriétaire, comme sur le compteur en direct. Vaut pour les combats enregistrés à partir de cette version.
+
 ## 0.99.11
 
 - Corrigé : Depuis la mise à jour du jeu du 16 décembre, le replay n'affichait plus les objets des mécaniques des boss (orbes, dalles, lianes, flaques) ; ils sont de retour.

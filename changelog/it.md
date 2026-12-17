@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.12
+
+- Corretto: Nello storico dei combattimenti le evocazioni di cui il meter non aveva visto la comparsa (spiriti dello Spiritmaster e altre) potevano apparire come righe a sé con un numero al posto del nome; ora contano nel danno del proprietario, come nel meter dal vivo. Vale per i combattimenti salvati da questa versione in poi.
+
 ## 0.99.11
 
 - Corretto: Dall'aggiornamento del gioco del 16 dicembre il replay non mostrava più gli oggetti delle meccaniche dei boss (sfere, piastrelle, liane, pozze); ora ci sono di nuovo.
