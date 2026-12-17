@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.15
+
+- Mejorado: Isolation Specialist Rahu en la repetición: el doble tajo (su ataque más frecuente) y las últimas partes del ataque encadenado se dibujan aunque el juego no los anuncie, en la dirección en que golpean de verdad; el arco de Fixed Gaze mira siempre al mismo lado de la sala, con su hueco seguro; cada anillo personal lanza su onda hasta 54 m; las líneas de Time of Predation miden 6 m de ancho; los depredadores aparecen donde están de verdad los monstruos; los charcos del borde y los cuatro sectores se vuelven morados tras el golpe, como toda área persistente.
+
 ## 0.99.14
 
 - Cambiado: En la repetición, un área que queda en el suelo tras su golpe (los charcos del borde de Rahu, los charcos de la bomba) se vuelve morada, como toda área persistente.

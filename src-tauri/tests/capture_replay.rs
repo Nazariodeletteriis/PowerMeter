@@ -548,6 +548,9 @@ fn rahu_normal_scene_holds_the_bomb_and_its_puddles() {
     eprintln!("eye helpers {}, predators {}, halos {}, predator puddles {}", count(2920720), count(2920732), count(2920733), count(2920817));
     assert_eq!((count(2920732), count(2920733), count(2920817)), (4, 4, 1), "Time of Predation's four predators and their halos, one left alive");
     assert!(count(2920720) > 0, "the Eye's helper, where its lane starts");
+    let casts = |code: i32| scene.casts.iter().filter(|c| c[2] == code).count();
+    eprintln!("executions kept as casts: 1802690 {}, 1802780 {}, 1802790 {}", casts(1802690), casts(1802780), casts(1802790));
+    assert!(casts(1802690) > 0 && casts(1802780) > 0 && casts(1802790) > 0, "the attacks with no announce, from their execution");
     assert!(alerts.iter().filter(|a| *a == "bomb").count() >= 100, "bomb alerts {}", alerts.len());
 }
 

@@ -473,11 +473,20 @@ test("Rahu's lanes: the Eye's from its helper at the edge, Time of Predation's f
   assert.equal(laneAim({ x: 0, y: 0 }, () => undefined, 1000, 6500, 3000), undefined);
 });
 
-test("Rahu's rows: the chained cleave's last two parts with no cast of their own come off 1802770; the splash markers are small", () => {
-  assert.deepEqual(mechSkills(2301006).filter((s) => s.codes.includes(1802770)).map((s) => s.impactMs), [1450, 1700, 2800, 3030, 5050, 5265, 5480]);
+test("Rahu's rows: the attacks with no announce are drawn from their execution, the chain's last parts behind it; the splash markers are small", () => {
+  assert.deepEqual(mechSkills(2301006).filter((s) => s.codes.includes(1802770)).map((s) => s.impactMs), [1450, 1700]);
+  const unannounced = mechSkills(2301006).filter((s) => s.start);
+  assert.deepEqual(unannounced.map((s) => [s.codes[0], s.impactMs, s.rot]),
+    [[1802780, 275, 180], [1802780, 500, 180], [1802790, 1050, 180], [1802790, 1265, 180], [1802790, 1480, 180], [1802690, 500, -30], [1802690, 850, 30]]);
+  assert.equal(mechSkill(2301006, 1802880)?.yaw, 270, "The gaze's arc stays on 270, whatever the boss faces");
   assert.equal(mechSkill(2301006, 1802750)?.r, 2.5, "The ring cast's ground markers are its splashes");
   assert.equal(mechSkill(2301006, 1802720)?.r, 60, "Soul Strike covers the room");
   assert.equal(mechObject(2301006, 2920817)?.id, "rahuPuddle", "A predator left alive leaves the same puddle");
+  assert.equal(objectLook([], [0, -1, 2920732, 0, 0, 0], mechObject(2301006, 2920732)!), "hidden", "The predator's ground signal; the add is 2920733");
+  // A personal ring's wave: from 6 m at 16.36 m/s, gone past 54 m.
+  const wave = mechObject(2301006, 2920717)!;
+  assert.equal(ringsAt(wave, [1000, -1, 2920717, 0, 0, 0], 2000, 9e9, 60)[0].r, 6 + 16.36);
+  assert.equal(ringsAt(wave, [1000, -1, 2920717, 0, 0, 0], 4000, 9e9, 60).length, 0);
   assert.equal(objectLook([], [0, -1, 2920722, 0, 0, 0], mechObject(2301006, 2920722)!), "hidden", "The stack follows its player, not its object");
 });
 

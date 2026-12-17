@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.15
+
+- Verbessert: Isolation Specialist Rahu im Replay: Der Doppelhieb (sein häufigster Angriff) und die letzten Teile des Kettenangriffs werden gezeichnet, obwohl das Spiel sie nicht ankündigt, in der Richtung, in die sie wirklich treffen; der Bogen von Fixed Gaze zeigt immer zur selben Seite des Raums, mit seiner sicheren Lücke; jeder persönliche Ring sendet seine Welle bis 54 m aus; die Linien von Time of Predation sind 6 m breit; die Predators erscheinen dort, wo die Monster wirklich stehen; Randpfützen und die vier Sektoren werden nach dem Treffer lila, wie jede bleibende Fläche.
+
 ## 0.99.14
 
 - Geändert: Im Replay wird eine Fläche, die nach ihrem Treffer am Boden bleibt (Rahus Randpfützen, die Pfützen der Bombe), lila wie jede bleibende Fläche.

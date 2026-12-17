@@ -449,7 +449,7 @@ impl StreamProcessor {
     /// casts it and its objects announce, its facing, the ground markers, the mechanic objects, the Colours teams, and
     /// the pull's start (a player's first cast on it, the enrage clock).
     fn parse_boss_scene(&self, packet: &[u8]) {
-        use crate::combat::boss_scene::{is_debuff, is_mechanic_object, team_of};
+        use crate::combat::boss_scene::{is_debuff, is_mechanic_object, is_start, team_of};
         let len = read_varint(packet, 0);
         if len.length <= 0 {
             return;
@@ -496,7 +496,13 @@ impl StreamProcessor {
                     let team = team_of(skill);
                     ds.with_scene(|s, _| match (team, heading) {
                         (Some(team), _) => s.note_team(t, target.value, team),
-                        (None, Some(h)) => s.note_heading(id, t, h),
+                        (None, Some(h)) => {
+                            s.note_heading(id, t, h);
+                            // A skill with no announce (Rahu's double cleave, the chain's last parts): its execution is its cast.
+                            if is_start(skill) {
+                                s.note_cast(t, id, None, skill, 0, target.value, f32::NAN, f32::NAN);
+                            }
+                        }
                         _ => {}
                     });
                 } else if ds.is_boss(target.value) && self.is_player_id(id) {

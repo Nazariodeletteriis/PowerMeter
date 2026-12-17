@@ -793,7 +793,7 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                 const look = skill && objectLook(scene.objects ?? [], object, skill);
                 if (look === "hidden") return null;
                 // Struck from the end of its showing, or its line's hit; without either, red when it kills.
-                const hitAt = skill?.showMs ? from + skill.showMs - 600 : skill?.hitMs ? from + skill.hitMs : undefined;
+                const hitAt = skill?.showMs ? from + skill.showMs - 600 : skill?.hitMs !== undefined ? from + skill.hitMs : undefined;
                 // Still on the ground after its strike's flash: a lasting area, purple as the bomb's puddles.
                 const lasting = hitAt !== undefined && time >= hitAt + 600 ? " pool" : "";
                 const className = look ? `cbArenaOrb ${look}` : danger(hitAt === undefined ? !!skill?.lethal : time >= hitAt, skill?.uncertain) + lasting;
@@ -898,8 +898,9 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                       return <path key={key} className={className} opacity={alpha} fillRule="evenodd"
                         d={wedge(metres(skill.r ?? 5), skill.angle ?? 90) + (skill.r0 ? wedge(metres(skill.r0), skill.angle ?? 90) : "")} />;
                     })();
-                    // Turned off the facing: a cross turned 45°, an area behind the boss.
-                    return skill.rot ? <g key={key} transform={`rotate(${skill.rot})`}>{area}</g> : area;
+                    // Turned off the facing (a cross turned 45°, an area behind the boss), or held on a fixed direction.
+                    const turn = (skill.yaw !== undefined ? skill.yaw - heading : 0) + (skill.rot ?? 0);
+                    return turn ? <g key={key} transform={`rotate(${turn})`}>{area}</g> : area;
                   })}
                   <path className="cbArenaFacing" d={wedge(FACING_R, FACING_DEG)} />
                 </g>

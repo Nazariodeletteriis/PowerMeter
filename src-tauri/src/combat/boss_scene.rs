@@ -4,7 +4,8 @@
 //! Read from the client's records (layouts measured on packets_20261212_220332, Ludra Easy):
 //! - `09 38 <caster> <flag> <skill u32> 01 02 <target> <heading f32> <x y z> <cast ms varint> ...`: a cast announced
 //!   before it starts, its cast time in ms; the heading is the caster's facing in degrees, atan2 of south and east;
-//! - `02 38 <caster> 00 <skill u32> <seq> <flag> <target> <heading f32> <x y z>`: a cast starting; on the boss, its facing;
+//! - `02 38 <caster> 00 <skill u32> <seq> <flag> <target> <heading f32> <x y z>`: a cast starting; on the boss, its facing,
+//!   and the cast of a skill with no announce (rows with `start`);
 //! - `48 38 <caster> <skill u32> <seq> 02 <5 bytes> <x y z> <heading f32> <ms to the hit u16>`: a ground marker;
 //! - `41 36 <ent> <mask> <gate> [<len> <name>] <code u32> 00 02 <x y z> <heading f32>`: a mechanic object, told by its code
 //!   (kinds 0x14 / 0x1C / 0x1F, 0x04 for a floor grid's tiles); `42 36 <ent>` it goes;
@@ -66,6 +67,9 @@ struct SkillDef {
     /// Its codes are an effect put on a player (`2a 38`), kept with its duration: the alert comes at its end.
     #[serde(default)]
     debuff: bool,
+    /// Its skill has no announce (`09 38`): the boss's execution (`02 38`) is kept as its cast.
+    #[serde(default)]
+    start: bool,
 }
 
 #[derive(Deserialize)]
@@ -93,6 +97,11 @@ pub fn is_mechanic_object(code: i32) -> bool {
 /// A cast that lands where it aims (a row with `aimed`), whoever casts it.
 fn is_aimed(skill: i32) -> bool {
     table().bosses.values().flat_map(|b| b.skills.iter().chain(&b.draw)).any(|s| s.aimed && s.codes.contains(&skill))
+}
+
+/// A skill a row draws from the boss's execution (a row with `start`): it has no announce.
+pub fn is_start(skill: i32) -> bool {
+    table().bosses.values().flat_map(|b| b.skills.iter().chain(&b.draw)).any(|s| s.start && s.codes.contains(&skill))
 }
 
 /// An effect a row keeps on the players (a row with `debuff`), whoever puts it.

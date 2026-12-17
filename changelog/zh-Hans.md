@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.15
+
+- 改进：回放中的 Isolation Specialist Rahu：即使游戏没有预告，双重斩击（它最常用的攻击）和连击的最后部分也会按实际命中的方向显示；Fixed Gaze 的弧形始终朝向房间的同一侧，并带有安全缺口；每个个人环都会把波推到 54 米；Time of Predation 的直线宽 6 米；掠食者显示在怪物实际所在的位置；边缘水坑和四个分区在命中后会像所有持续范围一样变为紫色。
+
 ## 0.99.14
 
 - 变更：回放中，命中后仍留在地面上的范围（Rahu 边缘的水坑、炸弹的水坑）会变为紫色，与所有持续范围一致。

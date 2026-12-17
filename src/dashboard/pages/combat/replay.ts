@@ -241,7 +241,8 @@ export type MechSkill = {
   tiles?: number; m?: number;
   /** The grid's tile objects, the safe one among them, and the ground markers whose landing shows a tile. */
   cells?: number[]; safe?: number[]; reveal?: number[];
-  /** A line that strikes `hitMs` after it comes, then the floor around it `outsideMs` after it came (the line is safe). */
+  /** A line that strikes `hitMs` after it comes, then the floor around it `outsideMs` after it came (the line is safe).
+   *  Any other object strikes `hitMs` after it comes (0: as it comes) and, still there after the flash, is a lasting area. */
   hitMs?: number; outsideMs?: number;
   /** Its size is an estimate from the hits seen: drawn dashed. */
   uncertain?: boolean;
@@ -253,6 +254,10 @@ export type MechSkill = {
   until?: number;
   /** Degrees off the boss's facing (+ to its right): a cross turned 45°, an area behind it at 180. */
   rot?: number;
+  /** A fixed direction in the arena (degrees, as the facing), whatever the boss faces (Rahu's gaze, always at 270). */
+  yaw?: number;
+  /** Its skill has no announce: the boss's execution stands for the cast (`impactMs` from it). */
+  start?: boolean;
   /** [ms from its arrival, radius m]: an object that grows in steps (the bomb's puddle). */
   stages?: [number, number][];
 };
@@ -410,7 +415,8 @@ export function ringsAt(skill: MechSkill, [from, until, , x, y, deg]: SceneObjec
     const t = atMs - from - k * (skill.gapMs ?? 0);
     const r = skill.speed ? (skill.r0 ?? 0) + (skill.speed * t) / 1000 : (sideM * t) / span;
     return { x: x + off * Math.cos(side), y: y + off * Math.sin(side), r: t > 0 ? r : 0 };
-  }).filter((ring) => ring.r > 0);
+    // A wave with a speed stops at the row's `r` (Rahu's personal rings run out at 54 m).
+  }).filter((ring) => ring.r > 0 && !(skill.speed && skill.r && ring.r > skill.r));
 }
 
 /**

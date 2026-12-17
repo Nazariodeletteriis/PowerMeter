@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.15
+
+- Amélioré : Isolation Specialist Rahu dans le replay : la double taillade (son attaque la plus fréquente) et les dernières parties de l'attaque enchaînée sont dessinées même si le jeu ne les annonce pas, dans la direction où elles frappent vraiment ; l'arc de Fixed Gaze regarde toujours le même côté de la salle, avec son passage sûr ; chaque anneau personnel envoie son onde jusqu'à 54 m ; les lignes de Time of Predation font 6 m de large ; les prédateurs apparaissent là où se trouvent vraiment les monstres ; les flaques du bord et les quatre secteurs deviennent violets après le coup, comme toute zone persistante.
+
 ## 0.99.14
 
 - Modifié : Dans le replay, une zone qui reste au sol après son coup (les flaques du bord de Rahu, les flaques de la bombe) devient violette, comme toute zone persistante.

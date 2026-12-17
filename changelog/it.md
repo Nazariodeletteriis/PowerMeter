@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.15
+
+- Migliorato: Isolation Specialist Rahu nel replay: il doppio fendente (il suo attacco più frequente) e le ultime parti dell'attacco concatenato si vedono anche se il gioco non li annuncia, nella direzione in cui colpiscono davvero; l'arco di Fixed Gaze guarda sempre lo stesso lato della stanza, con il suo varco sicuro; ogni anello personale manda la sua onda fino a 54 m; le linee di Time of Predation sono larghe 6 m; i predatori compaiono dove stanno davvero i mostri; le pozze al bordo e i quattro settori diventano viola dopo il colpo, come tutte le aree persistenti.
+
 ## 0.99.14
 
 - Modificato: Nel replay un'area che resta a terra dopo il colpo (pozze al bordo di Rahu, pozze della bomba) diventa viola, come tutte le aree persistenti.
