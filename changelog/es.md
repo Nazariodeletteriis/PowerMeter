@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.16
+
+- Mejorado: Eternal Ludra en la repetición: la explosión en vuelo es un cono de 120° delante de ella (ya no un círculo completo); el aliento cae como un círculo donde estaba cada jugador, no como una línea; se dibujan el tajo dirigido que el juego no anuncia, los dos círculos tras el combo y los círculos personales; las líneas de los huracanes, los anillos del pisotón y de la onda, el coletazo, los golpes lateral y trasero y el rayo diagonal tienen tamaños y tiempos medidos; el anillo de Urugugu pone el suelo en rojo solo cuando está activo.
+- Corregido: Un lanzamiento que el jefe cancela ya no se dibuja como un área que nunca golpea (los últimos lanzamientos de Ludra al final de un intento, el barrido interrumpido de Rahu).
+
 ## 0.99.15
 
 - Mejorado: Isolation Specialist Rahu en la repetición: el doble tajo (su ataque más frecuente) y las últimas partes del ataque encadenado se dibujan aunque el juego no los anuncie, en la dirección en que golpean de verdad; el arco de Fixed Gaze mira siempre al mismo lado de la sala, con su hueco seguro; cada anillo personal lanza su onda hasta 54 m; las líneas de Time of Predation miden 6 m de ancho; los depredadores aparecen donde están de verdad los monstruos; los charcos del borde y los cuatro sectores se vuelven morados tras el golpe, como toda área persistente.

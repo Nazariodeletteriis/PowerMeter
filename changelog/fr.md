@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.16
+
+- Amélioré : Eternal Ludra dans le replay : l'explosion en vol est un cône de 120° devant elle (plus un cercle entier) ; le souffle tombe en cercle là où se trouvait chaque joueur, pas en ligne ; la taillade visée que le jeu n'annonce pas, les deux cercles après le combo et les cercles personnels sont dessinés ; les couloirs des ouragans, les anneaux du piétinement et de l'onde, les coups de queue, latéral et arrière et le rayon diagonal ont leurs tailles et temps mesurés ; l'anneau d'Urugugu ne rend le sol rouge qu'une fois actif.
+- Corrigé : Un sort que le boss annule n'est plus dessiné comme une zone qui ne frappe jamais (les derniers sorts de Ludra en fin de pull, le balayage interrompu de Rahu).
+
 ## 0.99.15
 
 - Amélioré : Isolation Specialist Rahu dans le replay : la double taillade (son attaque la plus fréquente) et les dernières parties de l'attaque enchaînée sont dessinées même si le jeu ne les annonce pas, dans la direction où elles frappent vraiment ; l'arc de Fixed Gaze regarde toujours le même côté de la salle, avec son passage sûr ; chaque anneau personnel envoie son onde jusqu'à 54 m ; les lignes de Time of Predation font 6 m de large ; les prédateurs apparaissent là où se trouvent vraiment les monstres ; les flaques du bord et les quatre secteurs deviennent violets après le coup, comme toute zone persistante.

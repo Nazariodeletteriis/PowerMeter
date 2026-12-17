@@ -509,6 +509,11 @@ impl StreamProcessor {
                     ds.with_scene(|s, code| s.note_pull(target.value, code(target.value), t));
                 }
             }
+            // <caster> 00 00 <skill>: a cast called off (only a cast of that skill under way by that caster is dropped).
+            Some([0x0c, 0x38]) => {
+                let Some(skill) = u32_at(l + 2).filter(|_| !self.is_player_id(id)) else { return };
+                ds.with_scene(|s, code| s.note_cancel(t, id, code(id), skill));
+            }
             // <caster> <skill> <seq> 02 <5 bytes> <x y z> <heading> <ms to the hit u16>
             Some([0x48, 0x38]) => {
                 let (Some(skill), Some(x), Some(y), Some(d)) = (u32_at(l), f(l + 11), f(l + 15), b.get(l + 27..l + 29)) else { return };

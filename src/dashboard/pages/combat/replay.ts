@@ -258,6 +258,8 @@ export type MechSkill = {
   yaw?: number;
   /** Its skill has no announce: the boss's execution stands for the cast (`impactMs` from it). */
   start?: boolean;
+  /** A disc's centre off the boss: [metres, degrees off its facing, + to its right]. */
+  at?: [number, number];
   /** [ms from its arrival, radius m]: an object that grows in steps (the bomb's puddle). */
   stages?: [number, number][];
 };
@@ -334,9 +336,9 @@ const lastHitMs = (skill: MechSkill) => Math.max(skill.impactMs, ...(skill.secto
  * that strikes several areas at once has a row each (a disc and two rings).
  */
 export function bossMechsAt(casts: FightScene["casts"] = [], bossId: number | undefined, mobCode: number | undefined, atMs: number, fadeMs = 600) {
-  return casts.flatMap(([ms, caster, code, , target]) =>
+  return casts.flatMap(([ms, caster, code, castMs, target]) =>
     caster === bossId && ms <= atMs
-      ? mechSkills(mobCode).filter((skill) => skill.codes.includes(code) && atMs < ms + lastHitMs(skill) + fadeMs).map((skill) => ({ ms, skill, target }))
+      ? mechSkills(mobCode).filter((skill) => skill.codes.includes(code) && atMs < ms + lastHitMs(skill) + fadeMs).map((skill) => ({ ms, skill, target, castMs }))
       : [],
   );
 }
@@ -365,16 +367,17 @@ export function laneAim(origin: { x: number; y: number }, targetAt: (ms: number)
 }
 
 /**
- * The phase a boss cast of `skill` opens, at `atMs`: from the last such cast to the end of the next `until` cast after
- * it (the fight's end without one), with its opacity (in over 400 ms, out over 600 ms). Undefined outside.
+ * The phase a boss cast of `skill` opens, at `atMs`: from `impactMs` after the last such cast (Urugugu's ring comes
+ * alive 4 s in) to the end of the next `until` cast after it (the fight's end without one), with its opacity (in over
+ * 400 ms, out over 600 ms). Undefined outside.
  */
 export function phaseAt(casts: FightScene["casts"] = [], bossId: number | undefined, skill: MechSkill, atMs: number) {
-  const from = casts.filter(([ms, caster, code]) => caster === bossId && ms <= atMs && skill.codes.includes(code)).pop()?.[0];
+  const from = casts.filter(([ms, caster, code]) => caster === bossId && ms + skill.impactMs <= atMs && skill.codes.includes(code)).pop()?.[0];
   if (from === undefined) return undefined;
   const close = casts.find(([ms, caster, code]) => caster === bossId && ms > from && code === skill.until);
   const to = close ? close[0] + close[3] : Infinity;
-  const alpha = Math.min(1, (atMs - from) / 400, (to + 600 - atMs) / 600);
-  return alpha > 0 ? { from, to, alpha } : undefined;
+  const alpha = Math.min(1, (atMs - from - skill.impactMs) / 400, (to + 600 - atMs) / 600);
+  return alpha > 0 ? { from: from + skill.impactMs, to, alpha } : undefined;
 }
 
 type SceneObject = NonNullable<FightScene["objects"]>[number];

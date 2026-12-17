@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.16
+
+- Migliorato: Eternal Ludra nel replay: l'esplosione in volo è un cono di 120° davanti a lei (non più un cerchio intero); il soffio cade come un cerchio dove stava ogni giocatore, non come una linea; si vedono il fendente mirato che il gioco non annuncia, i due cerchi dopo la combo e i cerchi personali; le linee degli uragani, gli anelli dello schianto e dell'onda, la coda, i colpi laterale e dietro e il raggio diagonale hanno misure e tempi misurati; l'anello di Urugugu rende rosso il pavimento solo quando è attivo.
+- Corretto: Un cast che il boss annulla non viene più disegnato come un'area che non colpisce mai (gli ultimi cast di Ludra a fine pull, la spazzata interrotta di Rahu).
+
 ## 0.99.15
 
 - Migliorato: Isolation Specialist Rahu nel replay: il doppio fendente (il suo attacco più frequente) e le ultime parti dell'attacco concatenato si vedono anche se il gioco non li annuncia, nella direzione in cui colpiscono davvero; l'arco di Fixed Gaze guarda sempre lo stesso lato della stanza, con il suo varco sicuro; ogni anello personale manda la sua onda fino a 54 m; le linee di Time of Predation sono larghe 6 m; i predatori compaiono dove stanno davvero i mostri; le pozze al bordo e i quattro settori diventano viola dopo il colpo, come tutte le aree persistenti.

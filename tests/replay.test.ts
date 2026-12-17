@@ -244,9 +244,9 @@ test("the mechanics table finds a skill by its cast or marker code and by the ob
   assert.equal(skillName({ names: { 1803204: "Saved" } }, 2301038, 1803204), "Saved");
   assert.equal(skillName(undefined, 2301038, 1803155), "Expanding Ring", "The stomp's rings, named after its cast");
   assert.equal(skillName(undefined, 2301038, 1803505), undefined);
-  // The stomp's ring: 12 m out at its arrival, 9 m a second wider (players hit 18 m out at 0.7 s, 25 m at 1.4 s).
+  // The stomp's ring: from its object, 11.7 m a second wider (fitted on 38 hits of Normal Ludra).
   const stomp = mechObject(2301038, 2920745)!;
-  assert.deepEqual(ringsAt(stomp, [1000, 7600, 2920745, 0, 0, 0], 1700, 60000, 60).map((ring) => Math.round(ring.r * 10) / 10), [18.3]);
+  assert.deepEqual(ringsAt(stomp, [1000, 7600, 2920745, 0, 0, 0], 1700, 60000, 60).map((ring) => Math.round(ring.r * 10) / 10), [8.2]);
   assert.deepEqual(ringsAt(stomp, [1000, 7600, 2920745, 0, 0, 0], 900, 60000, 60), [], "Not before it lands");
 });
 
@@ -317,13 +317,13 @@ test("zikel's lines one at a time: the line strikes 1.1 s after it comes, then t
   assert.equal(objectAlpha(mechSkill(2301038, 1803200)!, 0, 99999), 1, "Rows without showMs stay as long as the object");
 });
 
-test("Urugugu: the round arena from its cast to the end of the next 1803230, faded in and out", () => {
+test("Urugugu: the round arena from its ring coming alive, 4.05 s after the cast, to the end of the next 1803230, faded in and out", () => {
   const round = mechSkills(2301038).find((skill) => skill.shape === "round")!;
   assert.equal(round.r, 25, "Takes in the two balls (20 m out, 3 m wide)");
   const casts: FightScene["casts"] = [[100000, 9, 1803240, 1500, 9], [132700, 9, 1803230, 1500, 9], [132700, 5, 1803240, 1500, 9]];
-  assert.equal(phaseAt(casts, 9, round, 99999), undefined);
-  assert.equal(phaseAt(casts, 9, round, 100200)?.alpha, 0.5);
-  assert.deepEqual(phaseAt(casts, 9, round, 120000), { from: 100000, to: 134200, alpha: 1 });
+  assert.equal(phaseAt(casts, 9, round, 104049), undefined, "Not before the ring comes alive");
+  assert.equal(phaseAt(casts, 9, round, 104250)?.alpha, 0.5);
+  assert.deepEqual(phaseAt(casts, 9, round, 120000), { from: 104050, to: 134200, alpha: 1 });
   assert.equal(phaseAt(casts, 9, round, 134500)?.alpha, 0.5);
   assert.equal(phaseAt(casts, 9, round, 134800), undefined);
   assert.equal(phaseAt([[0, 9, 1803240, 1500, 9]], 9, round, 1e7)?.to, Infinity, "No closing cast: to the end");
@@ -342,15 +342,12 @@ test("the boss's mechanics on screen: from the cast to the last hit, wings to th
   assert.deepEqual(sectorsAt(wing, 1000, 4850).map(({ a0, a1 }) => [a0, a1]), [[-45, 30], [45, 90]], "Second wing: safe on its right (30 to 45)");
 });
 
-test("rings: two in a row from the object, the wave's from the boss's right paw then its left", () => {
+test("rings: two in a row from the object; the sweeping wave's one from each paw's own object, 11.5 m a second", () => {
   const wave = mechSkill(2301038, 1803310)!;
-  const object: NonNullable<FightScene["objects"]>[number] = [0, 6000, 2920792, 0, -23450, 90];
-  assert.deepEqual(ringsAt(wave, object, 0, 1e6, 60), []);
-  const [right, left] = ringsAt(wave, object, 3000, 1e6, 60);
-  assert.ok(Math.abs(right.x + 200) < 1e-9 && Math.abs(right.y + 23450) < 1e-9, "Facing +y, the right paw is at -x");
-  assert.equal(right.r, 30);
-  assert.ok(Math.abs(left.x - 200) < 1e-9);
-  assert.equal(left.r, 25, "Half a second behind");
+  const paw: NonNullable<FightScene["objects"]>[number] = [0, 6000, 2920760, -446, -23450, 90];
+  assert.equal(mechObject(2301038, 2920760)?.id, "wave");
+  assert.deepEqual(ringsAt(wave, paw, 0, 1e6, 60), []);
+  assert.deepEqual(ringsAt(wave, paw, 2000, 1e6, 60), [{ x: -446, y: -23450, r: 23 }], "Where the paw struck");
   const rings = mechSkill(2301038, 1803280)!;
   assert.deepEqual(ringsAt(rings, [0, 8000, 2920819, 0, -24450, 90], 1000, 1e6, 60).map((ring) => ring.r), [7.5], "The second waits 1.8 s");
   assert.equal(ringsAt(mechSkill(2301038, 1803200)!, [0, -1, 2920752, 0, 0, 0], 500, 1000, 60)[0].r, 30, "One that stays reaches the side at the end");
@@ -492,7 +489,10 @@ test("Rahu's rows: the attacks with no announce are drawn from their execution, 
 
 test("Normal Ludra's side, rear and tail swipes and its fly-up blast have rows, placed from the hits seen", () => {
   const row = (code: number) => mechSkill(2301014, code);
-  assert.deepEqual([row(1803070)?.rot, row(1803060)?.rot, row(1803080)?.rot], [-90, 120, 180]);
-  assert.equal(row(1803120)?.angle, 360);
+  assert.deepEqual([row(1803070)?.rot, row(1803060)?.rot, row(1803080)?.rot], [-90, 125, 190]);
+  assert.deepEqual([row(1803120)?.angle, row(1803120)?.r], [120, 35], "The fly-up blast is a frontal cone: no hit past 70° off its facing");
+  assert.deepEqual([row(1803250)?.shape, row(1803130)?.shape], ["spread", "spread"], "The breath and the personal circles land where each player stood");
+  assert.ok(row(1803050)?.start, "The aimed cleave has no announce");
+  assert.deepEqual(mechSkills(2301014).filter((s) => s.shape === "disc").map((s) => [s.impactMs, s.at]), [[4596, [11.2, -21.5]], [5486, [12, 20]]]);
   assert.ok([1803060, 1803070, 1803080, 1803120].every((code) => row(code)?.uncertain), "Sizes from the hits seen: dashed");
 });

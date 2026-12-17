@@ -4,6 +4,7 @@
 //! Read from the client's records (layouts measured on packets_20261212_220332, Ludra Easy):
 //! - `09 38 <caster> <flag> <skill u32> 01 02 <target> <heading f32> <x y z> <cast ms varint> ...`: a cast announced
 //!   before it starts, its cast time in ms; the heading is the caster's facing in degrees, atan2 of south and east;
+//! - `0c 38 <caster> 00 00 <skill u32>`: a cast called off before it ran (its area never comes);
 //! - `02 38 <caster> 00 <skill u32> <seq> <flag> <target> <heading f32> <x y z>`: a cast starting; on the boss, its facing,
 //!   and the cast of a skill with no announce (rows with `start`);
 //! - `48 38 <caster> <skill u32> <seq> 02 <5 bytes> <x y z> <heading f32> <ms to the hit u16>`: a ground marker;
@@ -242,6 +243,18 @@ impl BossScene {
         self.pending.push(MechAlert { boss: caster, id: s.id.clone(), lethal: s.lethal, show_at: (impact - s.lead * 1000).max(t), impact });
     }
 
+    /// A cast called off (`0c 38`) while under way: dropped with its alert, its area never comes (Ludra's last casts of a
+    /// pull, announced and called off in the same millisecond, were drawn as areas that never struck). Nothing when no
+    /// cast of that skill by that caster is under way.
+    pub fn note_cancel(&mut self, t: i64, caster: i32, caster_code: Option<i32>, skill: i32) {
+        let Some(at) = self.casts.iter().rposition(|c| c.caster == caster && c.skill == skill && t <= c.t + c.cast_ms as i64) else { return };
+        let cast = self.casts.remove(at).unwrap();
+        if let Some(s) = caster_code.and_then(boss_def).and_then(|d| d.skills.iter().find(|s| s.codes.contains(&skill))) {
+            self.pending.retain(|a| !(a.boss == caster && a.id == s.id && a.impact == cast.t + s.impact_ms));
+            self.started.remove(&(caster, s.id.as_str()));
+        }
+    }
+
     /// A player cast on a boss: its first starts the pull, and the enrage clock if the boss has one.
     pub fn note_pull(&mut self, boss: i32, boss_code: Option<i32>, t: i64) {
         if self.pulls.contains_key(&boss) {
@@ -404,10 +417,21 @@ mod tests {
     /// A cast landing sooner than its lead shows at once; the enrage warns a minute before 10:00 from the pull, and
     /// the boss leaving drops what it still had coming.
     #[test]
+    fn a_called_off_cast_drops_its_area_and_alert() {
+        let mut s = BossScene::default();
+        s.note_cast(1_000, 7, Some(LUDRA), 1803220, 1500, 9, 0.0, 0.0);
+        s.note_cancel(1_200, 7, Some(LUDRA), 1803250);
+        s.note_cancel(1_200, 8, Some(LUDRA), 1803220);
+        assert_eq!(s.casts.len(), 1, "another skill or caster: nothing");
+        s.note_cancel(1_200, 7, Some(LUDRA), 1803220);
+        assert!(s.casts.is_empty() && s.take_due(10_000).is_empty());
+    }
+
+    #[test]
     fn short_casts_show_at_once_and_a_gone_boss_drops_its_alerts() {
         let mut s = BossScene::default();
         s.note_cast(5_000, 7, Some(LUDRA), 1803250, 1500, 9, 0.0, 0.0);
-        assert_eq!(s.take_due(5_000).iter().map(|a| (a.id.as_str(), a.impact)).collect::<Vec<_>>(), [("breath", 7_500)]);
+        assert_eq!(s.take_due(5_000).iter().map(|a| (a.id.as_str(), a.impact)).collect::<Vec<_>>(), [("breath", 7_540)]);
         s.note_pull(7, Some(LUDRA), 10_000);
         s.note_pull(7, Some(LUDRA), 20_000);
         assert!(s.take_due(549_999).is_empty());

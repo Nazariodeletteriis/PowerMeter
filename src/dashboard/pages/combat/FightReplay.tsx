@@ -39,7 +39,7 @@ const MARK_M = 3;
 // Rahu's bomb passes to a player this close to its carrier (an estimate: drawn dashed).
 const BOMB_REACH_M = 4;
 /** Boss skills drawn around the boss along its facing while they are on their way to the hit. */
-const FACING_SHAPES = ["cone", "line", "claw", "wings", "rays", "donut", "cross"];
+const FACING_SHAPES = ["cone", "line", "claw", "wings", "rays", "donut", "cross", "disc"];
 /** A claw sweeps its arc in this long from its hit, from the boss's right to its left. */
 const CLAW_SWEEP_MS = 250;
 /** Hurricane rays: width (m). */
@@ -850,6 +850,12 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                 if (stage) return <circle key={key} className={`${danger(true, skill?.uncertain)} pool`} transform={ground(x, y)} r={metres(stage)} />;
                 return <circle key={key} className="cbArenaObject" transform={ground(x, y)} r={0.7} />;
               })}
+              {/* A circle under every player where they stand at the cast's end (they move off it before the hit). */}
+              {mechs.filter(({ skill }) => skill.shape === "spread").flatMap(({ ms, skill, castMs }) => placed.filter((pawn) => !pawn.boss).map(({ track }) => {
+                const at = spotAt(track.spots, Math.min(time, ms + castMs));
+                return <circle key={`s${ms}${skill.id}${track.actorId}`} className={danger(time >= ms + skill.impactMs, skill.uncertain)}
+                  opacity={zoneAlpha(ms, ms + skill.impactMs, time)} transform={ground(at.x, at.y)} r={metres(skill.r ?? 5)} />;
+              }))}
               {/* Lanes from the boss or its helper towards the marked player, locked before the hit. */}
               {lanes.map(({ ms, skill, target: aimAt, origin }) => {
                 const from = origin ?? (bossTrack && spotAt(bossTrack.spots, time));
@@ -877,7 +883,7 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                         return sectorsAt(skill, ms, time).map(({ a0, a1, hit, alpha: a }) => <path key={key + a0} className={danger(time >= hit)} opacity={a} d={sector(metres(skill.r ?? 60), a0, a1)} />);
                       if (skill.shape === "rays")
                         return Array.from({ length: skill.n ?? 12 }, (_, k) => (
-                          <rect key={key + k} className={className} opacity={alpha} transform={`rotate(${(360 * k) / (skill.n ?? 12)})`} y={-metres(RAY_M) / 2} width={metres(skill.r ?? 10)} height={metres(RAY_M)} />
+                          <rect key={key + k} className={className} opacity={alpha} transform={`rotate(${(360 * k) / (skill.n ?? 12)})`} y={-metres(skill.w ?? RAY_M) / 2} width={metres(skill.r ?? 10)} height={metres(skill.w ?? RAY_M)} />
                         ));
                       // A claw: from the boss's right paw, its arc outlined until the hit, then raked from right to left.
                       if (skill.shape === "claw") {
@@ -888,6 +894,12 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                               : <path className={className} d={sector(r, deg / 2 - Math.max(1, sweepAt(hit, time, CLAW_SWEEP_MS) * deg), deg / 2)} />}
                           </g>
                         );
+                      }
+                      // A disc off the boss, `at` metres and degrees off its facing.
+                      if (skill.shape === "disc" && skill.at) {
+                        const [m, deg] = skill.at;
+                        const a = (deg * Math.PI) / 180;
+                        return <circle key={key} className={className} opacity={alpha} cx={metres(m) * Math.cos(a)} cy={metres(m) * Math.sin(a)} r={metres(skill.r ?? 5)} />;
                       }
                       // A cross: two arms `w` wide reaching `r` each way.
                       if (skill.shape === "cross") {

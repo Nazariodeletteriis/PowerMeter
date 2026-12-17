@@ -4,6 +4,11 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.16
+
+- Improved: Eternal Ludra in the replay: the fly-up blast is a 120° cone in front of her (no longer a full circle); the breath lands as a circle where each player stood, not as a line; the aimed cleave the game does not announce, the two circles after the combo and the personal circles are drawn; the hurricanes' lanes, the stomp's and the sweeping wave's rings, the tail, side and rear swipes and the diagonal beam have their measured sizes and timings; Urugugu's ring turns the floor red only once it is active.
+- Fixed: A cast the boss calls off is no longer drawn as an area that never strikes (Ludra's last casts at the end of a pull, Rahu's interrupted sweep).
+
 ## 0.99.15
 
 - Improved: Isolation Specialist Rahu in the replay: the double cleave (its most frequent attack) and the chained attack's last parts are drawn even though the game does not announce them, in the direction they really strike; Fixed Gaze's arc always faces the same side of the room, with its safe gap; each personal ring sends its wave out to 54 m; Time of Predation's lines are 6 m wide; the predators are shown where the monsters really stand; the edge puddles and the four sections turn purple once they have struck, as every lasting area.

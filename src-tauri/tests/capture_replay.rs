@@ -504,7 +504,7 @@ fn vakron_capture_bosses_are_saved_as_kills() {
 }
 
 /// Ferocious Horn Nuakum (Ferocious Horn Den Hard, 14-12, A2_FEROCIOUS_CAPTURE): the kill 20:28:42-20:31:10 on entity
-/// 28750. The scene holds the boss's 25 announced casts with their cast time and its turns, what the replay draws its
+/// 28750. The scene holds the boss's 25 announced casts but the two called off, with their cast time and its turns, what the replay draws its
 /// areas from (bossMechanics.json 2320910): the first at +1.4 s, 1802100 in 850 ms; 1802110 (disc and two rings) four times.
 #[test]
 fn ferocious_horn_scene_holds_the_boss_casts() {
@@ -512,7 +512,7 @@ fn ferocious_horn_scene_holds_the_boss_casts() {
     let storage = replay_with(&path, "2026-12-14T20:31:20", npcs);
     let scene = storage.fight_scene(28750, capture_ms("2026-12-14T20:28:42+01:00"), capture_ms("2026-12-14T20:31:10+01:00")).expect("Nuakum's scene");
     let boss: Vec<&[i32; 5]> = scene.casts.iter().filter(|c| c[1] == 28750).collect();
-    assert_eq!(boss.len(), 25, "boss casts");
+    assert_eq!(boss.len(), 23, "boss casts (25 announced, two called off)");
     assert!(scene.headings.len() >= 40, "turns {}", scene.headings.len());
     assert_eq!((boss[0][2], boss[0][3]), (1802100, 850), "first cast");
     assert!((1_300..=1_500).contains(&boss[0][0]), "first cast at {} ms", boss[0][0]);
@@ -564,6 +564,10 @@ fn ludra_normal_objects_after_the_spawn_layout_change() {
     let scene = storage.fight_scene(36007, from, from + 249_484).expect("the pull's scene");
     let count = |code: i32| scene.objects.iter().filter(|o| o[2] == code).count();
     assert_eq!((count(2920752), count(2920772)), (24, 35), "orbs, Bingo tiles");
+    let casts = |code: i32| scene.casts.iter().filter(|c| c[2] == code).count();
+    eprintln!("called off kept: {:?}; aimed cleave 1803050 {}, wave paws 2920760 {}", [1803270, 1803271, 1803300, 1803350].map(casts), casts(1803050), count(2920760));
+    assert_eq!([1803270, 1803271, 1803300, 1803350].map(casts), [0; 4], "casts only ever called off at the pull's end: no area");
+    assert!(casts(1803050) > 0, "the aimed cleave, from its execution");
 }
 
 /// Normal Ludra's longest pull (A2_LUDRA_NM_CAPTURE, boss 36007, 23:22:51-23:27:00): ten players, two Spiritmasters (Kelsa,
