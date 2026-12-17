@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.19
+
+- Melhorado: As habilidades do Brawler nas páginas de habilidades agora têm as suas descrições.
+
 ## 0.99.18
 
 - Novo: O Brawler é uma classe completa: o seu ícone e a sua cor no medidor, no histórico e nas médias por classe, em todos os filtros de classe e na criação do personagem, e as suas 36 habilidades nas páginas de habilidades.

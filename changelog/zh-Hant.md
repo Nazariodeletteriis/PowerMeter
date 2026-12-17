@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.19
+
+- 改進：技能頁面中 Brawler 的技能現在有了說明。
+
 ## 0.99.18
 
 - 新增：Brawler 成為完整職業：在計量器、歷史紀錄和職業平均值中顯示其圖示和顏色，出現在所有職業篩選和角色設定中，技能頁面收錄其 36 個技能。

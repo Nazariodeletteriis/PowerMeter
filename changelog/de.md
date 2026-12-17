@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.19
+
+- Verbessert: Die Fertigkeiten des Brawlers auf den Fertigkeitsseiten haben jetzt ihre Beschreibungen.
+
 ## 0.99.18
 
 - Neu: Der Brawler ist eine vollwertige Klasse: sein Symbol und seine Farbe im Meter, im Verlauf und in den Klassendurchschnitten, in jedem Klassenfilter und bei der Charaktereinrichtung, und seine 36 Fertigkeiten auf den Fertigkeitsseiten.

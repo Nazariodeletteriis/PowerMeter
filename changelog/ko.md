@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.19
+
+- 개선: 스킬 페이지의 Brawler 스킬에 설명이 표시됩니다.
+
 ## 0.99.18
 
 - 신규: Brawler가 정식 클래스가 되었습니다. 미터, 기록, 클래스 평균의 아이콘과 색상, 모든 클래스 필터와 캐릭터 설정, 스킬 페이지의 36개 스킬을 지원합니다.
