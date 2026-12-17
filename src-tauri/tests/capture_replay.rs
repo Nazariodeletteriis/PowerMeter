@@ -568,6 +568,8 @@ fn ludra_normal_objects_after_the_spawn_layout_change() {
     eprintln!("called off kept: {:?}; aimed cleave 1803050 {}, wave paws 2920760 {}", [1803270, 1803271, 1803300, 1803350].map(casts), casts(1803050), count(2920760));
     assert_eq!([1803270, 1803271, 1803300, 1803350].map(casts), [0; 4], "casts only ever called off at the pull's end: no area");
     assert!(casts(1803050) > 0, "the aimed cleave, from its execution");
+    eprintln!("laser wall pieces {}", count(2920676));
+    assert!(count(2920676) >= 14, "Zikel's laser walls, 14 pieces each");
 }
 
 /// Normal Ludra's longest pull (A2_LUDRA_NM_CAPTURE, boss 36007, 23:22:51-23:27:00): ten players, two Spiritmasters (Kelsa,

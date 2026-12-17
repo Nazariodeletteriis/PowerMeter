@@ -8,7 +8,7 @@ import { Av, Chart, classColor, clock, playerName, type FightRecord, type FightR
 import {
   arenaBox, arenaFrame, arenaOf, boardArea, boardTiles, BUCKET_MS, bigHitsAt, bigHitThreshold, bossHpAt, bossMechsAt, bossTargetAt, laneAim, laneCastsAt, buildArenaTracks, buildFightReplay, floorGrid,
   castsAt, damageAt, damagePrefix, deadAt, debuffAt, headingAt, mechObject, mechSkill, mechSkills, objectAlpha, objectLook, objectsAt, phaseAt, playFrom,
-  replayCountAt, replayDps, replayFeed, ringsAt, sectorsAt, shortName, skillName, SPEEDS, spotAt, STEP_MS, stripAt, sweepAt, takenAt, takenFloatsAt, takenHits,
+  replayCountAt, replayDps, replayFeed, ringsAt, sectorsAt, shortName, skillName, SPEEDS, spotAt, STEP_MS, stripAt, sweepAt, wallAt, takenAt, takenFloatsAt, takenHits,
   stageR, takenMatrix, teamAt, trailAt, zoneAlpha, type ArenaTrack, type FeedItem, type ReplayEvent,
 } from "./replay";
 import ludra from "../../../assets/bosses/ludra.webp";
@@ -44,6 +44,8 @@ const FACING_SHAPES = ["cone", "line", "claw", "wings", "rays", "donut", "cross"
 const CLAW_SWEEP_MS = 250;
 /** Hurricane rays: width (m). */
 const RAY_M = 1;
+// A laser wall's thickness along its way (m).
+const WALL_M = 2;
 /** Cast labels over the DPS chart: each as wide as this share of the chart, at most one per span. */
 const LABEL_PCT = 9;
 
@@ -829,6 +831,12 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                 // Two opposite fans `angle` wide along the object's heading (they turn as the game sends it again).
                 if (skill?.shape === "fans" && skill.r)
                   return <path key={key} className={className} transform={`${ground(x, y)} rotate(${deg})`} d={wedge(metres(skill.r), skill.angle ?? 30) + sector(metres(skill.r), 180 - (skill.angle ?? 30) / 2, 180 + (skill.angle ?? 30) / 2)} />;
+                // A piece of a laser wall: `w` wide across its way, waiting where it came (orange), then running (red).
+                if (skill?.shape === "wall") {
+                  const piece = wallAt(skill, object, time);
+                  return piece && <rect key={key} className={danger(piece.running, skill.uncertain)} transform={`${ground(piece.x, piece.y)} rotate(${deg})`}
+                    x={-metres(WALL_M) / 2} y={-metres(skill.w ?? 6) / 2} width={metres(WALL_M)} height={metres(skill.w ?? 6)} />;
+                }
                 // A ring has no size in the table: it grows from the object and reaches the far side as the object leaves.
                 if (skill?.shape === "ring")
                   return ringsAt(skill, object, time, durationMs, arena?.side ?? box.side / 100).map((ring, k) => (

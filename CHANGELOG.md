@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.17
+
+- Improved: Eternal Ludra in the replay: Zikel's laser walls are drawn, each waiting at the edge of the arena and then sweeping across it (south, west, east, north).
+
 ## 0.99.16
 
 - Improved: Eternal Ludra in the replay: the fly-up blast is a 120° cone in front of her (no longer a full circle); the breath lands as a circle where each player stood, not as a line; the aimed cleave the game does not announce, the two circles after the combo and the personal circles are drawn; the hurricanes' lanes, the stomp's and the sweeping wave's rings, the tail, side and rear swipes and the diagonal beam have their measured sizes and timings; Urugugu's ring turns the floor red only once it is active.

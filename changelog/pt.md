@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.17
+
+- Melhorado: Eternal Ludra no replay: as paredes de laser de Zikel são desenhadas, cada uma esperando na borda da arena e depois varrendo-a (sul, oeste, leste, norte).
+
 ## 0.99.16
 
 - Melhorado: Eternal Ludra no replay: a explosão em voo é um cone de 120° à frente dela (não mais um círculo inteiro); o sopro cai como um círculo onde cada jogador estava, não como uma linha; o golpe mirado que o jogo não anuncia, os dois círculos depois do combo e os círculos pessoais são desenhados; as faixas dos furacões, os anéis da pisada e da onda, a rabada, os golpes lateral e traseiro e o raio diagonal têm tamanhos e tempos medidos; o anel de Urugugu só deixa o chão vermelho quando está ativo.

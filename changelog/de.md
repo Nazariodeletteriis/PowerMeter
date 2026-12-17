@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.17
+
+- Verbessert: Eternal Ludra im Replay: Zikels Laserwände werden gezeichnet, jede wartet am Rand der Arena und fegt dann über sie hinweg (Süden, Westen, Osten, Norden).
+
 ## 0.99.16
 
 - Verbessert: Eternal Ludra im Replay: Die Explosion im Flug ist ein 120°-Kegel vor ihr (kein voller Kreis mehr); der Atem landet als Kreis dort, wo jeder Spieler stand, nicht als Linie; der gezielte Hieb, den das Spiel nicht ankündigt, die zwei Kreise nach der Kombo und die persönlichen Kreise werden gezeichnet; die Bahnen der Hurrikane, die Ringe von Stampfer und Welle, Schwanz-, Seiten- und Rückhieb sowie der diagonale Strahl haben gemessene Größen und Zeiten; Urugugus Ring färbt den Boden erst rot, wenn er aktiv ist.

@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.17
+
+- Migliorato: Eternal Ludra nel replay: si vedono le pareti laser di Zikel, ognuna ferma al bordo dell'arena e poi in corsa attraverso di essa (sud, ovest, est, nord).
+
 ## 0.99.16
 
 - Migliorato: Eternal Ludra nel replay: l'esplosione in volo è un cono di 120° davanti a lei (non più un cerchio intero); il soffio cade come un cerchio dove stava ogni giocatore, non come una linea; si vedono il fendente mirato che il gioco non annuncia, i due cerchi dopo la combo e i cerchi personali; le linee degli uragani, gli anelli dello schianto e dell'onda, la coda, i colpi laterale e dietro e il raggio diagonale hanno misure e tempi misurati; l'anello di Urugugu rende rosso il pavimento solo quando è attivo.

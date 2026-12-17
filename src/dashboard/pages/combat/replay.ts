@@ -423,6 +423,18 @@ export function ringsAt(skill: MechSkill, [from, until, , x, y, deg]: SceneObjec
 }
 
 /**
+ * A piece of a moving wall at `atMs` (Zikel's lasers): it waits `hitMs` where it came, then runs along its heading at
+ * `speed` m a second for `r` m and is gone. Its place in world units, and whether it runs; undefined once gone.
+ */
+export function wallAt(skill: MechSkill, [from, , , x, y, deg]: SceneObject, atMs: number) {
+  const runMs = atMs - from - (skill.hitMs ?? 0);
+  const m = Math.max(0, ((skill.speed ?? 0) * runMs) / 1000);
+  if (m > (skill.r ?? Infinity)) return undefined;
+  const a = (deg * Math.PI) / 180;
+  return { x: x + m * 100 * Math.cos(a), y: y + m * 100 * Math.sin(a), running: runMs >= 0 };
+}
+
+/**
  * The areas of a skill with `sectors` at `atMs` (cast at `castMs`), one hit at a time: each shows from the hit before
  * its own (the cast for the first), grows to its hit, then fades.
  */

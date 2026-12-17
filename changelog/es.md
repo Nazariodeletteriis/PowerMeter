@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.17
+
+- Mejorado: Eternal Ludra en la repetición: se dibujan las paredes láser de Zikel, cada una esperando en el borde de la arena y luego barriéndola (sur, oeste, este, norte).
+
 ## 0.99.16
 
 - Mejorado: Eternal Ludra en la repetición: la explosión en vuelo es un cono de 120° delante de ella (ya no un círculo completo); el aliento cae como un círculo donde estaba cada jugador, no como una línea; se dibujan el tajo dirigido que el juego no anuncia, los dos círculos tras el combo y los círculos personales; las líneas de los huracanes, los anillos del pisotón y de la onda, el coletazo, los golpes lateral y trasero y el rayo diagonal tienen tamaños y tiempos medidos; el anillo de Urugugu pone el suelo en rojo solo cuando está activo.
