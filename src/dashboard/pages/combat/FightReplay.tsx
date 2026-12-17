@@ -6,7 +6,7 @@ import type { T } from "../../i18n";
 import { art, CLASSES, fmt } from "../../ui";
 import { Av, Chart, classColor, clock, playerName, type FightRecord, type FightRow } from "./parts";
 import {
-  arenaBox, arenaFrame, arenaOf, boardArea, boardTiles, BUCKET_MS, bigHitsAt, bigHitThreshold, bossHpAt, bossMechsAt, bossTargetAt, buildArenaTracks, buildFightReplay, floorGrid,
+  arenaBox, arenaFrame, arenaOf, boardArea, boardTiles, BUCKET_MS, bigHitsAt, bigHitThreshold, bossHpAt, bossMechsAt, bossTargetAt, laneAim, laneCastsAt, buildArenaTracks, buildFightReplay, floorGrid,
   castsAt, damageAt, damagePrefix, deadAt, debuffAt, headingAt, mechObject, mechSkill, mechSkills, objectAlpha, objectLook, objectsAt, phaseAt, playFrom,
   replayCountAt, replayDps, replayFeed, ringsAt, sectorsAt, shortName, skillName, SPEEDS, spotAt, STEP_MS, stripAt, sweepAt, takenAt, takenFloatsAt, takenHits,
   stageR, takenMatrix, teamAt, trailAt, zoneAlpha, type ArenaTrack, type FeedItem, type ReplayEvent,
@@ -36,6 +36,8 @@ const FACING_R = 9;
 const FACING_DEG = 50;
 /** Ground marker radius when its skill has none in the table (m). */
 const MARK_M = 3;
+// Rahu's bomb passes to a player this close to its carrier (an estimate: drawn dashed).
+const BOMB_REACH_M = 4;
 /** Boss skills drawn around the boss along its facing while they are on their way to the hit. */
 const FACING_SHAPES = ["cone", "line", "claw", "wings", "rays", "donut", "cross"];
 /** A claw sweeps its arc in this long from its hit, from the boss's right to its left. */
@@ -715,6 +717,8 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
   const target = placed.find((pawn) => pawn.track.actorId === aim && !pawn.dead);
   const heading = headingAt(scene?.headings, time);
   const mechs = bossMechsAt(scene?.casts, targetId, mobCode, time);
+  const lanes = laneCastsAt(scene, mobCode, time);
+  const bossTrack = tracks.find((track) => track.actorId === targetId);
   // A boss skill's area shows from its announced cast to its hit, around the boss along where it faces now, then fades.
   // One that places objects gives way to them when the first arrives (zikel's breath, then its lines).
   const facingAreas = boss && heading !== undefined ? mechs.filter(({ ms, skill }) => FACING_SHAPES.includes(skill.shape)
@@ -841,8 +845,17 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                 if (skill?.shape === "circle" && skill.r) return <circle key={key} className={className} transform={ground(x, y)} r={metres(skill.r)} />;
                 // A puddle that grows in steps while it stays (the bomb's).
                 const stage = skill?.stages && stageR(skill.stages, time - from);
-                if (stage) return <circle key={key} className={danger(true, skill?.uncertain)} transform={ground(x, y)} r={metres(stage)} />;
+                if (stage) return <circle key={key} className={`${danger(true, skill?.uncertain)} pool`} transform={ground(x, y)} r={metres(stage)} />;
                 return <circle key={key} className="cbArenaObject" transform={ground(x, y)} r={0.7} />;
+              })}
+              {/* Lanes from the boss or its helper towards the marked player, locked before the hit. */}
+              {lanes.map(({ ms, skill, target: aimAt, origin }) => {
+                const from = origin ?? (bossTrack && spotAt(bossTrack.spots, time));
+                const track = tracks.find((row) => row.actorId === aimAt);
+                const deg = from && track ? laneAim(from, (at) => spotAt(track.spots, at), ms, skill.impactMs, time) : undefined;
+                if (!from || deg === undefined) return null;
+                return <rect key={`l${ms}${skill.id}`} className={danger(time >= ms + skill.impactMs, skill.uncertain)} opacity={zoneAlpha(ms, ms + skill.impactMs, time)}
+                  transform={`${ground(from.x, from.y)} rotate(${deg})`} y={-metres(skill.w ?? 1) / 2} width={metres(skill.r ?? 40)} height={metres(skill.w ?? 1)} />;
               })}
               {boss && heading !== undefined && (
                 <g transform={`translate(${boss.left} ${boss.top}) rotate(${heading})`}>
@@ -853,7 +866,11 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                     const area = (() => {
                       if (skill.shape === "donut")
                         return <path key={key} className={className} opacity={alpha} fillRule="evenodd" d={wedge(metres(skill.r ?? 10), 360) + wedge(metres(skill.r0 ?? 0), 360)} />;
-                      if (skill.shape === "line") return <rect key={key} className={className} opacity={alpha} y={-metres(skill.w ?? 1) / 2} width={200} height={metres(skill.w ?? 1)} />;
+                      // A line from `r0` to `r` metres along the facing (across the arena without `r`).
+                      if (skill.shape === "line") {
+                        const near = metres(skill.r0 ?? 0);
+                        return <rect key={key} className={className} opacity={alpha} x={near} y={-metres(skill.w ?? 1) / 2} width={skill.r ? metres(skill.r) - near : 200} height={metres(skill.w ?? 1)} />;
+                      }
                       if (skill.shape === "wings")
                         return sectorsAt(skill, ms, time).map(({ a0, a1, hit, alpha: a }) => <path key={key + a0} className={danger(time >= hit)} opacity={a} d={sector(metres(skill.r ?? 60), a0, a1)} />);
                       if (skill.shape === "rays")
@@ -939,6 +956,7 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
               onClick={() => onSelect(track.actorId)}>
               <title>{[name, teamName, bombName, dead && t("combat.replay.dead")].filter(Boolean).join(" · ")}</title>
               {teamName && <circle className={`cbArenaTeam team${team}`} r={PAWN_R + 1} />}
+              {bomb && <circle className="cbArenaBombReach" r={metres(BOMB_REACH_M)} />}
               {bomb && <path className="cbArenaBomb" d={arc(PAWN_R + 1.4, bomb.frac)} />}
               {ringAge < 1 && <circle className="cbArenaStruck" r={PAWN_R + 0.3 + ringAge * 1.6} opacity={1 - ringAge} />}
               <circle r={PAWN_R} />

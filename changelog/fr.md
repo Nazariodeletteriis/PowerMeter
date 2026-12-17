@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.13
+
+- Corrigé : Le replay utilise les mêmes couleurs pour tous les boss : une zone est orange jusqu'au coup et rouge ensuite, et une taille seulement estimée est en pointillés au lieu d'être grise. Tout ce qui concerne la bombe de Rahu est violet.
+- Amélioré : Isolation Specialist Rahu dans le replay : chaque zone arrive maintenant avec son coup (plusieurs apparaissaient jusqu'à une seconde trop tôt) ; Soul Strike couvre toute la salle ; Fixed Gaze atteint 45 m ; la ligne de l'Œil part du bord de l'arène et suit le joueur marqué jusqu'à se figer 2 s avant le coup ; les deux lignes de Time of Predation visent leur joueur ; le second demi-cercle de l'attaque enchaînée et ses trois rectangles à la suite ; la portée de 4 m de la bombe autour de son porteur ; les Abyss Predators et la flaque que laisse celui resté en vie.
+- Remarque : les objets d'une mécanique (bombe, flaques, prédateurs, secteurs, Wheel of Torment) n'apparaissent que dans les combats enregistrés avec la 0.99.11 ou plus récente.
+
 ## 0.99.12
 
 - Corrigé : Dans l'historique des combats, les invocations dont le compteur avait manqué l'apparition (esprits du Spiritmaster et autres) pouvaient apparaître comme des lignes à part avec un numéro pour nom ; elles comptent désormais dans les dégâts de leur propriétaire, comme sur le compteur en direct. Vaut pour les combats enregistrés à partir de cette version.

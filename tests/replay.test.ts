@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { existsSync, readFileSync } from "node:fs";
 import {
   arenaBox, arenaFrame, boardArea, boardTiles, floorGrid, tileAt, arenaOf, bigHitsAt, bossMechsAt, mechSkills, objectAlpha, objectLook, phaseAt, ringsAt, sectorsAt, sweepAt, takenFloatsAt, bigHitThreshold, bossHpAt, bossTargetAt, buildArenaTracks, buildFightReplay, castsAt, damageAt, damagePrefix, deadAt, debuffAt, stageR,
-  headingAt, marksAt, mechObject, shortName, stripAt, mechSkill, objectsAt, playFrom, replayCountAt, replayDps, replayFeed, skillName, spotAt, takenAt,
+  headingAt, laneAim, laneCastsAt, LANE_LOCK_MS, marksAt, mechObject, shortName, stripAt, mechSkill, objectsAt, playFrom, replayCountAt, replayDps, replayFeed, skillName, spotAt, takenAt,
   takenHits, takenMatrix, teamAt, trailAt, zoneAlpha, type FightScene,
 } from "../src/dashboard/pages/combat/replay.ts";
 
@@ -453,4 +453,30 @@ test("a puddle grows in steps while it stays", () => {
   assert.equal(stageR(stages, 19999), 3);
   assert.equal(stageR(stages, 20000), 5);
   assert.equal(stageR(stages, 90000), 7);
+});
+
+test("Rahu's lanes: the Eye's from its helper at the edge, Time of Predation's from the boss; each locks 2 s before its hit", () => {
+  const scene: FightScene = {
+    objects: [[500, -1, 2920720, 0, 4250, 0]],
+    casts: [[1000, 77, 1802890, 5000, 5], [1000, 99, 1802981, 3230, 6], [1000, 99, 1802730, 1500, 5]],
+  };
+  const lanes = laneCastsAt(scene, 2301006, 2000);
+  assert.deepEqual(lanes.map(({ skill, target, origin }) => [skill.id, target, origin]), [["rahuEyeLane", 5, { x: 0, y: 4250 }], ["rahuPredation2", 6, undefined]]);
+  assert.equal(laneCastsAt(scene, 2301006, 1000 + 6500 + 600).length, 0, "Gone after the hit's fade");
+  // The target walks east 1 m a second: followed until the lock, then the lane stays.
+  const at = (ms: number) => ({ x: ms / 10, y: 0 });
+  const lock = 1000 + 6500 - LANE_LOCK_MS;
+  assert.equal(laneAim({ x: 0, y: 0 }, at, 1000, 6500, 3000), 0);
+  const aimed = laneAim({ x: 0, y: -1000 }, at, 1000, 6500, 7000)!;
+  assert.equal(aimed, laneAim({ x: 0, y: -1000 }, at, 1000, 6500, lock));
+  assert.ok(aimed !== laneAim({ x: 0, y: -1000 }, at, 1000, 6500, 3000));
+  assert.equal(laneAim({ x: 0, y: 0 }, () => undefined, 1000, 6500, 3000), undefined);
+});
+
+test("Rahu's rows: the chained cleave's last two parts with no cast of their own come off 1802770; the splash markers are small", () => {
+  assert.deepEqual(mechSkills(2301006).filter((s) => s.codes.includes(1802770)).map((s) => s.impactMs), [1450, 1700, 2800, 3030, 5050, 5265, 5480]);
+  assert.equal(mechSkill(2301006, 1802750)?.r, 2.5, "The ring cast's ground markers are its splashes");
+  assert.equal(mechSkill(2301006, 1802720)?.r, 60, "Soul Strike covers the room");
+  assert.equal(mechObject(2301006, 2920817)?.id, "rahuPuddle", "A predator left alive leaves the same puddle");
+  assert.equal(objectLook([], [0, -1, 2920722, 0, 0, 0], mechObject(2301006, 2920722)!), "hidden", "The stack follows its player, not its object");
 });

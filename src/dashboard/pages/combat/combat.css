@@ -1102,10 +1102,14 @@
   fill: color-mix(in srgb, #ff625e 24%, transparent);
   stroke: #ff625e;
 }
+/* One palette for every boss: orange until the strike, red from it on. An estimated size only dashes the outline. */
 .cbArenaDanger.uncertain {
-  fill: color-mix(in srgb, #a9bdd4 6%, transparent);
-  stroke: #a9bdd4;
   stroke-dasharray: 3 2;
+}
+/* What the bomb leaves and reaches is the bomb's purple. */
+.cbArenaDanger.pool {
+  fill: color-mix(in srgb, #c86bff 26%, transparent);
+  stroke: #c86bff;
 }
 /* The one place to stand while the floor around it strikes. */
 .cbArenaShelter {
@@ -1136,6 +1140,11 @@
   fill: color-mix(in srgb, #5aafff 35%, transparent);
   stroke: #5aafff;
 }
+/* A monster the mechanic spawns (Rahu's predators). */
+.cbArenaOrb.mob {
+  fill: color-mix(in srgb, #c86bff 45%, transparent);
+  stroke: #c86bff;
+}
 .cbArenaOrb.spot {
   fill: color-mix(in srgb, var(--pm-t1) 10%, transparent);
   stroke: var(--pm-t1);
@@ -1162,6 +1171,14 @@
   stroke-width: 2.5px;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
+}
+.cbArenaPawn circle.cbArenaBombReach {
+  fill: color-mix(in srgb, #c86bff 8%, transparent);
+  stroke: #c86bff;
+  stroke-width: 1px;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }
 .cbArenaBombTag {
   color: #c86bff;

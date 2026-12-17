@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.13
+
+- Corregido: La repetición usa los mismos colores para todos los jefes: un área es naranja hasta el golpe y roja a partir de ahí, y un tamaño solo estimado va en discontinuo en lugar de gris. Todo lo de la bomba de Rahu es morado.
+- Mejorado: Isolation Specialist Rahu en la repetición: cada área llega ahora con su golpe (varias aparecían hasta un segundo antes); Soul Strike cubre toda la sala; Fixed Gaze llega a 45 m; la línea del Ojo sale del borde de la arena y sigue al jugador marcado hasta fijarse 2 s antes del golpe; las dos líneas de Time of Predation apuntan a su jugador; el segundo semicírculo del ataque encadenado y sus tres rectángulos seguidos; el alcance de 4 m de la bomba alrededor de quien la lleva; los Abyss Predator y el charco que deja el que queda vivo.
+- Nota: los objetos de una mecánica (bomba, charcos, depredadores, sectores, Wheel of Torment) solo aparecen en los combates grabados con la 0.99.11 o posterior.
+
 ## 0.99.12
 
 - Corregido: En el historial de combates, las invocaciones cuya aparición el medidor no había captado (espíritus del Spiritmaster y otras) podían salir como filas propias con un número por nombre; ahora cuentan en el daño de su dueño, como en el medidor en directo. Vale para los combates guardados desde esta versión.

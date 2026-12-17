@@ -4,6 +4,12 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.13
+
+- Fixed: The replay uses the same colours for every boss: an area is orange until it strikes and red from then on, and a size that is only estimated is dashed instead of grey. Everything about Rahu's bomb is purple.
+- Improved: Isolation Specialist Rahu in the replay: each area now lands with its hit (several showed up to a second early); Soul Strike covers the whole room; Fixed Gaze reaches 45 m; the Eye's line starts at the arena's edge and follows the marked player until it locks 2 s before the hit; both Time of Predation lines aim at their player; the chained attack's second half-circle and its three rectangles in a row; the bomb's 4 m reach around its holder; the Abyss Predators, and the puddle one left alive leaves.
+- Note: the objects of a mechanic (bomb, puddles, predators, sections, Wheel of Torment) only appear in fights recorded with 0.99.11 or later.
+
 ## 0.99.12
 
 - Fixed: In the fight history, summons whose appearance the meter had missed (Spiritmaster spirits and others) could show up as rows of their own with a number for a name; they now count in their owner's damage, as on the live meter. Applies to fights saved from this version on.

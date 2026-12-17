@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.13
+
+- Corrigido: O replay usa as mesmas cores para todos os chefes: uma área fica laranja até o golpe e vermelha a partir daí, e um tamanho apenas estimado fica tracejado em vez de cinza. Tudo da bomba do Rahu é roxo.
+- Melhorado: Isolation Specialist Rahu no replay: cada área agora chega junto com o seu golpe (várias apareciam até um segundo antes); Soul Strike cobre a sala inteira; Fixed Gaze alcança 45 m; a linha do Olho sai da borda da arena e segue o jogador marcado até travar 2 s antes do golpe; as duas linhas de Time of Predation miram no seu jogador; o segundo semicírculo do ataque encadeado e os seus três retângulos em sequência; o alcance de 4 m da bomba em volta de quem a carrega; os Abyss Predators e a poça que deixa aquele que fica vivo.
+- Observação: os objetos de uma mecânica (bomba, poças, predadores, setores, Wheel of Torment) só aparecem nos combates gravados com a 0.99.11 ou posterior.
+
 ## 0.99.12
 
 - Corrigido: No histórico de combates, invocações cuja aparição o medidor não tinha captado (espíritos do Spiritmaster e outras) podiam aparecer como linhas próprias com um número no lugar do nome; agora contam no dano do dono, como no medidor ao vivo. Vale para os combates salvos a partir desta versão.

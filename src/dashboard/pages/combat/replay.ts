@@ -232,7 +232,8 @@ export type MechSkill = {
   showMs?: number;
   /** Rings an object sends out, `gapMs` apart; from the boss's right paw then its left, `paw` m off its middle. */
   rings?: number; gapMs?: number; paw?: number;
-  /** A ring that starts `r0` m wide and grows `speed` m a second (without them it reaches the far side as its object leaves). */
+  /** A ring that starts `r0` m wide and grows `speed` m a second (without them it reaches the far side as its object leaves).
+   *  On a sector or a line: where it starts, `r` where it ends (a line without `r` crosses the arena). */
   r0?: number; speed?: number;
   /** [from, to, hit ms]: areas around the facing (degrees, + to the boss's right) that land one after the other. */
   sectors?: [number, number, number][];
@@ -333,6 +334,29 @@ export function bossMechsAt(casts: FightScene["casts"] = [], bossId: number | un
       ? mechSkills(mobCode).filter((skill) => skill.codes.includes(code) && atMs < ms + lastHitMs(skill) + fadeMs).map((skill) => ({ ms, skill, target }))
       : [],
   );
+}
+
+/** A lane stops following its target this long before its hit (Rahu's Eye and Time of Predation lock first). */
+export const LANE_LOCK_MS = 2000;
+
+/**
+ * Casts of `lane` rows on screen at `atMs`, by the boss or by a helper (the Eye's lane comes from an object at the
+ * arena's edge): each from its cast to its hit and the fade after it, with its origin, the row's newest object up to
+ * the cast (undefined: the boss) and its target.
+ */
+export function laneCastsAt(scene: FightScene | undefined, mobCode: number | undefined, atMs: number, fadeMs = 600) {
+  return (scene?.casts ?? []).flatMap(([ms, , code, , target]) => {
+    const skill = mechSkills(mobCode).find((s) => s.shape === "lane" && s.codes.includes(code));
+    if (!skill || atMs < ms || atMs >= ms + skill.impactMs + fadeMs) return [];
+    const from = (scene?.objects ?? []).filter(([at, , oc]) => at <= ms && skill.objects?.includes(oc)).pop();
+    return [{ ms, skill, target, origin: from && { x: from[3], y: from[4] } }];
+  });
+}
+
+/** Where a lane cast at `castMs` points at `atMs` (degrees, world): towards its target, followed until LANE_LOCK_MS before the hit. */
+export function laneAim(origin: { x: number; y: number }, targetAt: (ms: number) => { x: number; y: number } | undefined, castMs: number, impactMs: number, atMs: number) {
+  const to = targetAt(Math.min(atMs, castMs + impactMs - LANE_LOCK_MS));
+  return to && (Math.atan2(to.y - origin.y, to.x - origin.x) * 180) / Math.PI;
 }
 
 /**

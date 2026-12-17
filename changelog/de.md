@@ -2,6 +2,12 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.13
+
+- Behoben: Der Replay verwendet für alle Bosse dieselben Farben: Eine Fläche ist orange bis zum Treffer und danach rot, und eine nur geschätzte Größe ist gestrichelt statt grau. Alles zu Rahus Bombe ist lila.
+- Verbessert: Isolation Specialist Rahu im Replay: Jede Fläche kommt jetzt mit ihrem Treffer (mehrere erschienen bis zu einer Sekunde zu früh); Soul Strike deckt den ganzen Raum ab; Fixed Gaze reicht 45 m; die Linie des Auges beginnt am Rand der Arena und folgt dem markierten Spieler, bis sie 2 s vor dem Treffer fixiert wird; beide Linien von Time of Predation zielen auf ihren Spieler; der zweite Halbkreis des Kettenangriffs und seine drei Rechtecke hintereinander; die 4 m Reichweite der Bombe um ihren Träger; die Abyss Predators und die Pfütze, die ein überlebender hinterlässt.
+- Hinweis: Die Objekte einer Mechanik (Bombe, Pfützen, Predators, Sektoren, Wheel of Torment) erscheinen nur in Kämpfen, die mit 0.99.11 oder neuer aufgezeichnet wurden.
+
 ## 0.99.12
 
 - Behoben: Im Kampfverlauf konnten Beschwörungen, deren Erscheinen der Meter verpasst hatte (Geister des Spiritmasters und andere), als eigene Zeilen mit einer Zahl als Namen erscheinen; sie zählen jetzt zum Schaden ihres Besitzers, wie im Live-Meter. Gilt für Kämpfe, die ab dieser Version gespeichert werden.

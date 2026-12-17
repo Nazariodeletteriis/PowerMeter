@@ -545,6 +545,9 @@ fn rahu_normal_scene_holds_the_bomb_and_its_puddles() {
     assert!(scene.debuffs.iter().all(|d| [1802710, 1802715].contains(&d[2]) && d[3] == 20_000), "20 s bombs");
     assert_eq!(count(2920725), 2, "bomb puddles");
     assert_eq!((count(2920718), count(2920717), count(2920723)), (45, 13, 8), "edge puddles, rings, fans");
+    eprintln!("eye helpers {}, predators {}, halos {}, predator puddles {}", count(2920720), count(2920732), count(2920733), count(2920817));
+    assert_eq!((count(2920732), count(2920733), count(2920817)), (4, 4, 1), "Time of Predation's four predators and their halos, one left alive");
+    assert!(count(2920720) > 0, "the Eye's helper, where its lane starts");
     assert!(alerts.iter().filter(|a| *a == "bomb").count() >= 100, "bomb alerts {}", alerts.len());
 }
 
