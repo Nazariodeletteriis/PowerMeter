@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.18
+
+- Neu: Der Brawler ist eine vollwertige Klasse: sein Symbol und seine Farbe im Meter, im Verlauf und in den Klassendurchschnitten, in jedem Klassenfilter und bei der Charaktereinrichtung, und seine 36 Fertigkeiten auf den Fertigkeitsseiten.
+
 ## 0.99.17
 
 - Verbessert: Eternal Ludra im Replay: Zikels Laserwände werden gezeichnet, jede wartet am Rand der Arena und fegt dann über sie hinweg (Süden, Westen, Osten, Norden).

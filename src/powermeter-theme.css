@@ -2481,11 +2481,7 @@
 [data-cls="spiritmaster"] { --cls: #c84cb8; --cls-bg: #1d0a1a; --cls-name: "Spiritmaster"; --cls-icon: url("./assets/pm/spiritmaster.png"); }
 [data-cls="cleric"] { --cls: #f5d547; --cls-bg: #1a1606; --cls-name: "Cleric"; --cls-icon: url("./assets/pm/cleric.png"); }
 [data-cls="chanter"] { --cls: #ff8a2b; --cls-bg: #1f1206; --cls-name: "Chanter"; --cls-icon: url("./assets/pm/chanter.png"); }
-/* No Brawler icon in the handoff: the design prints its initials instead. */
-[data-cls="brawler"] { --cls: #c58b55; }
-:root[data-theme="powermeter"] [data-cls="brawler"] :is(.classIcon, .pmCls)::before,
-body:not(.legacyUi) [data-cls="brawler"] :is(.classIcon, .pmCls)::before,
-.pmCls[data-cls="brawler"]::before { content: "BR"; }
+[data-cls="brawler"] { --cls: #c58b55; --cls-bg: #1d140a; --cls-name: "Brawler"; --cls-icon: url("./assets/pm/brawler.png"); }
 
 /* ---------- 3. panels: hard-coded colours in styles.css ---------- */
 

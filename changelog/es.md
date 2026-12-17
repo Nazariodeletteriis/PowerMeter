@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.18
+
+- Nuevo: El Brawler es una clase completa: su icono y su color en el medidor, en el historial y en las medias por clase, en todos los filtros de clase y en la creación del personaje, y sus 36 habilidades en las páginas de habilidades.
+
 ## 0.99.17
 
 - Mejorado: Eternal Ludra en la repetición: se dibujan las paredes láser de Zikel, cada una esperando en el borde de la arena y luego barriéndola (sur, oeste, este, norte).

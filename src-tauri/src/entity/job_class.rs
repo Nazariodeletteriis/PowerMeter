@@ -140,3 +140,17 @@ impl JobClass {
         None
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::JobClass;
+
+    #[test]
+    fn brawler_skills_name_the_brawler() {
+        assert_eq!(JobClass::convert_from_skill(19010000), Some(JobClass::Fighter), "Flurry");
+        assert_eq!(JobClass::convert_from_skill(19330000), Some(JobClass::Fighter), "Phantom");
+        assert_eq!(JobClass::convert_from_skill(19000100), None, "Dodge is every class's");
+        assert_eq!((JobClass::Fighter.class_prefix(), JobClass::Fighter.class_name()), (19, "권성"));
+        assert_eq!(JobClass::from_dashboard("Brawler"), Some(JobClass::Fighter));
+    }
+}

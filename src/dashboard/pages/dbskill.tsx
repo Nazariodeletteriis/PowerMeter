@@ -20,7 +20,7 @@ type SkillData = {
   specPick?: number;
 };
 
-// "gladiator" → "Gladiator" (the 8 released classes; the archive has no Brawler).
+// "gladiator" → "Gladiator" (the nine classes, Brawler included).
 const className = (c?: string | null) => RELEASED_CLASSES.find((x) => x.toLowerCase() === c);
 // Effect texts carry a stray ">" and double spaces from the game's markup.
 const clean = (s?: string | null) => (s ?? "").replace(/\)>/g, ")").replace(/ {2,}/g, " ");

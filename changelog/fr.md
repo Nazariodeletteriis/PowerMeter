@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.18
+
+- Nouveau : Le Brawler est une classe à part entière : son icône et sa couleur dans le compteur, l'historique et les moyennes par classe, dans tous les filtres de classe et dans la création du personnage, et ses 36 compétences dans les pages de compétences.
+
 ## 0.99.17
 
 - Amélioré : Eternal Ludra dans le replay : les murs laser de Zikel sont dessinés, chacun attend au bord de l'arène puis la balaie (sud, ouest, est, nord).

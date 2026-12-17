@@ -23,7 +23,7 @@ export const ICON_BASE = "https://assets.playnccdn.com/static-aion2-gamedata/res
 
 export const classSkills = (cls: string) => GAME_SKILLS.filter((s) => s.class === cls);
 
-/** The active character's class (onboarding), or Sorcerer when unset or without skill data (Brawler). */
+/** The active character's class (onboarding), or Sorcerer when unset or without skill data. */
 export const planClass = (cls?: string) => (cls && classSkills(cls).length ? cls : "Sorcerer");
 
 /**

@@ -105,9 +105,9 @@ class DpsApp {
       Cleric: "#F2C15A",
       검성: "#4FD1C5",
       Gladiator: "#4FD1C5",
-      권성: "#E85D5D",
-      Brawler: "#E85D5D",
-      Fighter: "#E85D5D",
+      권성: "#C58B55",
+      Brawler: "#C58B55",
+      Fighter: "#C58B55",
     };
 
     // 빈데이터 덮어쓰기 방지 스냅샷

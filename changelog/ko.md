@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.18
+
+- 신규: Brawler가 정식 클래스가 되었습니다. 미터, 기록, 클래스 평균의 아이콘과 색상, 모든 클래스 필터와 캐릭터 설정, 스킬 페이지의 36개 스킬을 지원합니다.
+
 ## 0.99.17
 
 - 개선: 리플레이의 Eternal Ludra: Zikel의 레이저 벽이 표시됩니다. 각 벽은 아레나 가장자리에서 기다린 뒤 아레나를 가로지릅니다(남, 서, 동, 북).

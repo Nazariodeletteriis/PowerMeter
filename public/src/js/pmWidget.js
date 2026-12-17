@@ -141,8 +141,8 @@ const createPmWidget = (app) => {
   });
 
   // --- average DPS by class of the fight on the meter (the last one until the meter resets).
-  const AVG_CLASSES = ["Chanter", "Gladiator", "Ranger", "Spiritmaster", "Sorcerer", "Cleric", "Templar", "Assassin"]; // design order for ties
-  const JOB_CLASS = { 호법성: "Chanter", 검성: "Gladiator", 궁성: "Ranger", 정령성: "Spiritmaster", 마도성: "Sorcerer", 치유성: "Cleric", 수호성: "Templar", 살성: "Assassin" };
+  const AVG_CLASSES = ["Chanter", "Gladiator", "Ranger", "Spiritmaster", "Sorcerer", "Cleric", "Templar", "Assassin", "Brawler"]; // design order for ties
+  const JOB_CLASS = { 호법성: "Chanter", 검성: "Gladiator", 궁성: "Ranger", 정령성: "Spiritmaster", 마도성: "Sorcerer", 치유성: "Cleric", 수호성: "Templar", 살성: "Assassin", 권성: "Brawler" };
   const avgBtn = $(".pmAvgBtn");
   let avgOn = false;
   const renderAvg = () => {

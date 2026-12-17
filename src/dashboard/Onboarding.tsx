@@ -23,7 +23,7 @@ export const REGIONS = [
   { value: "us-na", label: "NA" },
 ];
 // Prototype order (Brawler has no art yet and is not offered).
-const CLASS_OPTIONS = ["Sorcerer", "Gladiator", "Templar", "Assassin", "Ranger", "Spiritmaster", "Cleric", "Chanter"];
+const CLASS_OPTIONS = ["Sorcerer", "Gladiator", "Templar", "Assassin", "Ranger", "Spiritmaster", "Cleric", "Chanter", "Brawler"];
 
 // The meter keeps the character name in localStorage under USER_NAME_KEY
 // (core.js storageKeys.userName) and pushes it to the backend with

@@ -35,6 +35,7 @@ const JOB: Record<string, string> = {
   치유성: "Cleric",
   정령성: "Spiritmaster",
   호법성: "Chanter",
+  권성: "Brawler",
 };
 // Tab labels → set_target_mode ids (dps_calculator.rs).
 // Exclusive: every hit counts in exactly one of them.

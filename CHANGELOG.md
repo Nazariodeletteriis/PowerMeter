@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.18
+
+- New: Brawler is a full class: its icon and colour on the meter, in the history and in the class averages, in every class filter and in the character setup, and its 36 skills in the skill pages.
+
 ## 0.99.17
 
 - Improved: Eternal Ludra in the replay: Zikel's laser walls are drawn, each waiting at the edge of the arena and then sweeping across it (south, west, east, north).

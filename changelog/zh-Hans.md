@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.18
+
+- 新增：Brawler 成为完整职业：在计量器、历史记录和职业平均值中显示其图标和颜色，出现在所有职业筛选和角色设置中，技能页面收录其 36 个技能。
+
 ## 0.99.17
 
 - 改进：回放中的 Eternal Ludra：现在会显示 Zikel 的激光墙，每道墙先在竞技场边缘停留，然后横扫整个竞技场（南、西、东、北）。

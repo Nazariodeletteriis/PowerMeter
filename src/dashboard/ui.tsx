@@ -5,7 +5,7 @@ import { UserIcon } from "@phosphor-icons/react";
 const ART = import.meta.glob<string>("../assets/pm/*.png", { eager: true, import: "default" });
 export const art = (name: string) => ART[`../assets/pm/${name.toLowerCase()}.png`];
 
-// Class colors and fallback initials (prototype CLS). Brawler has no icon yet.
+// Class colors and fallback initials (prototype CLS).
 export const CLASSES: Record<string, [initials: string, color: string]> = {
   // Same palette as the DPS Meter widget (powermeter-theme.css [data-cls]).
   Gladiator: ["GL", "#4DA8E0"],
@@ -18,8 +18,8 @@ export const CLASSES: Record<string, [initials: string, color: string]> = {
   Chanter: ["CH", "#FF8A2B"],
   Brawler: ["BR", "#C58B55"],
 };
-/** Classes the dashboard offers: Brawler is not out in EU/NA yet (it keeps its color for the meter). */
-export const RELEASED_CLASSES = Object.keys(CLASSES).filter((c) => c !== "Brawler");
+/** Classes the dashboard offers: all nine, Brawler included since it came out in EU/NA. */
+export const RELEASED_CLASSES = Object.keys(CLASSES);
 
 /** The PowerMeter mark: three bars, the last one red. */
 export function Logo({ size }: { size: number }) {
