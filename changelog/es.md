@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.14
+
+- Cambiado: En la repetición, un área que queda en el suelo tras su golpe (los charcos del borde de Rahu, los charcos de la bomba) se vuelve morada, como toda área persistente.
+- Mejorado: Eternal Ludra Normal en la repetición: se dibujan su golpe lateral, su golpe trasero, su coletazo y su explosión en vuelo (tamaños según los golpes vistos, en discontinuo).
+
 ## 0.99.13
 
 - Corregido: La repetición usa los mismos colores para todos los jefes: un área es naranja hasta el golpe y roja a partir de ahí, y un tamaño solo estimado va en discontinuo en lugar de gris. Todo lo de la bomba de Rahu es morado.

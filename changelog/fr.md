@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.14
+
+- Modifié : Dans le replay, une zone qui reste au sol après son coup (les flaques du bord de Rahu, les flaques de la bombe) devient violette, comme toute zone persistante.
+- Amélioré : Eternal Ludra Normal dans le replay : son coup latéral, son coup arrière, son coup de queue et son explosion en vol sont dessinés (tailles tirées des coups observés, en pointillés).
+
 ## 0.99.13
 
 - Corrigé : Le replay utilise les mêmes couleurs pour tous les boss : une zone est orange jusqu'au coup et rouge ensuite, et une taille seulement estimée est en pointillés au lieu d'être grise. Tout ce qui concerne la bombe de Rahu est violet.

@@ -480,3 +480,10 @@ test("Rahu's rows: the chained cleave's last two parts with no cast of their own
   assert.equal(mechObject(2301006, 2920817)?.id, "rahuPuddle", "A predator left alive leaves the same puddle");
   assert.equal(objectLook([], [0, -1, 2920722, 0, 0, 0], mechObject(2301006, 2920722)!), "hidden", "The stack follows its player, not its object");
 });
+
+test("Normal Ludra's side, rear and tail swipes and its fly-up blast have rows, placed from the hits seen", () => {
+  const row = (code: number) => mechSkill(2301014, code);
+  assert.deepEqual([row(1803070)?.rot, row(1803060)?.rot, row(1803080)?.rot], [-90, 120, 180]);
+  assert.equal(row(1803120)?.angle, 360);
+  assert.ok([1803060, 1803070, 1803080, 1803120].every((code) => row(code)?.uncertain), "Sizes from the hits seen: dashed");
+});

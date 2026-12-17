@@ -4,6 +4,11 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.14
+
+- Changed: In the replay an area that stays on the ground after its hit (Rahu's edge puddles, the bomb's puddles) turns purple, as every lasting area.
+- Improved: Normal Eternal Ludra in the replay: its side swipe, rear swipe, tail swipe and fly-up blast are drawn (sizes from the hits seen, dashed).
+
 ## 0.99.13
 
 - Fixed: The replay uses the same colours for every boss: an area is orange until it strikes and red from then on, and a size that is only estimated is dashed instead of grey. Everything about Rahu's bomb is purple.

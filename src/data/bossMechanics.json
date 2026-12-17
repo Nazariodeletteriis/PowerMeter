@@ -37,7 +37,11 @@
         { "id": "hurricanes", "name": "Hurricanes", "codes": [1803210], "impactMs": 3300, "lead": 0, "lethal": true, "shape": "rays", "r": 25, "n": 12 },
         { "id": "trialBolt", "name": "Ordeal Lightning", "codes": [1803012], "impactMs": 2750, "lead": 0, "lethal": false, "shape": "circle", "r": 3, "aimed": true, "uncertain": true },
         { "id": "stomp", "name": "Expanding Ring", "codes": [1803150], "impactMs": 0, "lead": 0, "lethal": true, "shape": "ring", "objects": [2920745], "r0": 12, "speed": 9 },
-        { "id": "cross", "name": "Cross Lightning", "codes": [1803165], "impactMs": 900, "lead": 0, "lethal": false, "shape": "cross", "w": 6, "r": 60, "objects": [2920746], "showMs": 1500 }
+        { "id": "cross", "name": "Cross Lightning", "codes": [1803165], "impactMs": 900, "lead": 0, "lethal": false, "shape": "cross", "w": 6, "r": 60, "objects": [2920746], "showMs": 1500 },
+        { "id": "ludraSide", "name": "Side Swipe", "codes": [1803070], "impactMs": 1200, "lead": 0, "lethal": false, "shape": "cone", "r": 10, "angle": 90, "rot": -90, "uncertain": true },
+        { "id": "ludraRearRight", "name": "Rear Swipe", "codes": [1803060], "impactMs": 1250, "lead": 0, "lethal": false, "shape": "cone", "r": 19, "angle": 90, "rot": 120, "uncertain": true },
+        { "id": "ludraTail", "name": "Tail Swipe", "codes": [1803080], "impactMs": 1200, "lead": 0, "lethal": false, "shape": "cone", "r": 21, "angle": 110, "rot": 180, "uncertain": true },
+        { "id": "ludraBlast", "name": "Fly-up Blast", "codes": [1803120], "impactMs": 2800, "lead": 0, "lethal": false, "shape": "cone", "r": 28, "angle": 360, "uncertain": true }
       ]
     },
     "2300812": {

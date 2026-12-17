@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.14
+
+- Alterado: No replay, uma área que fica no chão depois do golpe (as poças da borda do Rahu, as poças da bomba) fica roxa, como toda área persistente.
+- Melhorado: Eternal Ludra Normal no replay: o golpe lateral, o golpe para trás, a rabada e a explosão em voo agora são desenhados (tamanhos a partir dos golpes vistos, tracejados).
+
 ## 0.99.13
 
 - Corrigido: O replay usa as mesmas cores para todos os chefes: uma área fica laranja até o golpe e vermelha a partir daí, e um tamanho apenas estimado fica tracejado em vez de cinza. Tudo da bomba do Rahu é roxo.

@@ -794,7 +794,9 @@ function FightArena({ record, party, tracks, box, time, selected, onSelect, t, n
                 if (look === "hidden") return null;
                 // Struck from the end of its showing, or its line's hit; without either, red when it kills.
                 const hitAt = skill?.showMs ? from + skill.showMs - 600 : skill?.hitMs ? from + skill.hitMs : undefined;
-                const className = look ? `cbArenaOrb ${look}` : danger(hitAt === undefined ? !!skill?.lethal : time >= hitAt, skill?.uncertain);
+                // Still on the ground after its strike's flash: a lasting area, purple as the bomb's puddles.
+                const lasting = hitAt !== undefined && time >= hitAt + 600 ? " pool" : "";
+                const className = look ? `cbArenaOrb ${look}` : danger(hitAt === undefined ? !!skill?.lethal : time >= hitAt, skill?.uncertain) + lasting;
                 const key = `o${from}-${index}`;
                 // A line that strikes, then turns into the only shelter while the floor on both sides of it strikes.
                 if (skill?.shape === "line" && skill.w && skill.hitMs && skill.outsideMs) {

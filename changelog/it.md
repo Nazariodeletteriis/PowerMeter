@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.14
+
+- Modificato: Nel replay un'area che resta a terra dopo il colpo (pozze al bordo di Rahu, pozze della bomba) diventa viola, come tutte le aree persistenti.
+- Migliorato: Eternal Ludra Normal nel replay: ora si vedono il colpo laterale, il colpo dietro, la coda e l'esplosione in volo (misure ricavate dai colpi, tratteggiate).
+
 ## 0.99.13
 
 - Corretto: Il replay usa gli stessi colori per tutti i boss: un'area è arancione fino al colpo e rossa da lì in poi, e una misura solo stimata è tratteggiata invece che grigia. Tutto ciò che riguarda la bomba di Rahu è viola.

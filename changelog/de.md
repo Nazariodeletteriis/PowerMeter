@@ -2,6 +2,11 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.14
+
+- Geändert: Im Replay wird eine Fläche, die nach ihrem Treffer am Boden bleibt (Rahus Randpfützen, die Pfützen der Bombe), lila wie jede bleibende Fläche.
+- Verbessert: Eternal Ludra (Normal) im Replay: Seitenhieb, Hieb nach hinten, Schwanzhieb und Explosion im Flug werden gezeichnet (Größen aus den Treffern, gestrichelt).
+
 ## 0.99.13
 
 - Behoben: Der Replay verwendet für alle Bosse dieselben Farben: Eine Fläche ist orange bis zum Treffer und danach rot, und eine nur geschätzte Größe ist gestrichelt statt grau. Alles zu Rahus Bombe ist lila.
