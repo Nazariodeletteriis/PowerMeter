@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.21
+
+- 개선: 실제 전투에서 Brawler를 확인했습니다. 콤보와 [Rampage] 형태를 포함한 모든 Brawler 스킬이 이름과 아이콘과 함께 Brawler 행에 집계됩니다. Brawler의 기본 공격은 다른 클래스처럼 기본 공격 아이콘으로 표시됩니다.
+
 ## 0.99.20
 
 - 수정: 리플레이의 Zikel 레이저 벽이 이제 하나의 꽉 찬 벽이 아니라 사이에 빈틈이 있는 개별 레이저의 줄로 표시됩니다.

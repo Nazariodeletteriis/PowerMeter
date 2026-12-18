@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.21
+
+- Melhorado: Brawler verificado em combates reais: cada habilidade do Brawler, incluindo o combo e as formas [Rampage], conta na linha do Brawler com nome e ícone; os ataques básicos do Brawler mostram o ícone de ataque básico como as outras classes.
+
 ## 0.99.20
 
 - Corrigido: As paredes de laser de Zikel no replay são uma fila de lasers separados com os espaços entre eles, e não mais um muro sólido.

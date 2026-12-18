@@ -4,6 +4,10 @@ Every release needs a `## <version>` section here: CI copies its bullet points i
 GitHub release and into the in-app update window, and refuses to publish without it.
 The same section must also exist, translated, in changelog/<lang>.md for every UI language.
 
+## 0.99.21
+
+- Improved: Brawler checked on real fights: every Brawler skill, its combo and the [Rampage] forms included, counts on the Brawler's row with its name and icon; a Brawler's basic attacks show the basic attack icon like the other classes.
+
 ## 0.99.20
 
 - Fixed: Zikel's laser walls in the replay are a row of separate lasers with the gaps between them, no longer one solid wall.

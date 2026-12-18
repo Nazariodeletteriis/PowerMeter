@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.21
+
+- Verbessert: Brawler an echten Kämpfen geprüft: Jede Brawler-Fertigkeit, samt Kombo und [Rampage]-Formen, zählt in der Zeile des Brawlers mit Name und Symbol; die Grundangriffe des Brawlers zeigen wie bei den anderen Klassen das Grundangriffssymbol.
+
 ## 0.99.20
 
 - Behoben: Zikels Laserwände im Replay sind eine Reihe einzelner Laser mit den Lücken dazwischen, keine durchgehende Wand mehr.

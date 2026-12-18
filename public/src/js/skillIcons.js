@@ -154,7 +154,7 @@
     // Basic attacks: xx0000xx class autos (not xx000000), 10000xxx elementalist autos, 1699xxxx spirit autos
     const prefix2 = code.slice(0, 2);
     const mid4 = code.slice(2, 6);
-    if (prefix2 >= "11" && prefix2 <= "18" && mid4 === "0000" && code.slice(6) !== "00") {
+    if (prefix2 >= "11" && prefix2 <= "19" && mid4 === "0000" && code.slice(6) !== "00") {
       return [SWORDS_ICON];
     }
     if (code.startsWith("1000") || code.startsWith("1699")) {

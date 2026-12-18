@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.21
+
+- 改進：已在真實戰鬥中驗證 Brawler：其每個技能（包括連擊和 [Rampage] 形態）都會以名稱和圖示計入 Brawler 的行；Brawler 的普通攻擊與其他職業一樣顯示普通攻擊圖示。
+
 ## 0.99.20
 
 - 修正：回放中 Zikel 的雷射牆現在顯示為一排分開的雷射，之間留有空隙，而不再是一整面牆。

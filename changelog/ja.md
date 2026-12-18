@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.21
+
+- 改善: 実際の戦闘で Brawler を確認しました。コンボや [Rampage] 形態を含むすべての Brawler スキルが、名前とアイコン付きで Brawler の行に集計されます。Brawler の通常攻撃は他クラスと同じく通常攻撃アイコンで表示されます。
+
 ## 0.99.20
 
 - 修正: リプレイの Zikel のレーザーウォールは、隙間のある個別のレーザーの列として表示され、壁一面ではなくなりました。

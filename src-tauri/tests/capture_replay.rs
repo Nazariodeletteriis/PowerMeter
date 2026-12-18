@@ -618,3 +618,27 @@ fn ludra_normal_record_rows_are_the_meters() {
     assert!(record.details.skills.iter().all(|s| ids.contains(&s.actor_id)), "skills of an actor without a row");
     assert_eq!(rows, meter);
 }
+
+/// A Brawler's session (A2_BRAWLER_CAPTURE, 18-12, Triina): every 19xxxxxx skill she used names the Brawler (권성), her
+/// combo and its [Rampage] forms included, and the meter shows her row as a Brawler.
+#[test]
+fn a_brawler_is_recognised_from_her_skills() {
+    let Some((path, npcs)) = capture("A2_BRAWLER_CAPTURE") else { return };
+    let storage = replay_with(&path, "2026-12-18T23:59:59", npcs.clone());
+    let me = storage.local_character_name().expect("the local player");
+    let names = storage.get_nicknames();
+    let mut brawlers = std::collections::BTreeSet::new();
+    for td in storage.get_combat_snapshot().values() {
+        for (&actor, ad) in &td.actors {
+            if ad.skills.keys().any(|&(code, _)| code / 1_000_000 == 19) {
+                assert_eq!(ad.job.map(|j| j.class_name()), Some("권성"), "actor {actor}");
+                brawlers.insert(actor);
+            }
+        }
+    }
+    assert!(brawlers.iter().any(|a| names.get(a) == Some(&me)), "{me} is the Brawler");
+    let mut calc = DpsCalculator::new(storage, Arc::new(SkillLookup::new()), npcs, Arc::new(PingTracker::new()));
+    calc.set_target_selection_mode("allTargets");
+    let dps = calc.get_dps();
+    assert!(dps.map.values().any(|d| d.nickname == me && d.job == "권성" && d.amount > 0.0), "her meter row");
+}
