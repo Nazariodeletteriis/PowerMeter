@@ -1862,8 +1862,8 @@ pub fn run() {
                         }
                         // Boss mechanics about to land (combat::boss_scene), to the event popup. Taken every tick so turning the
                         // alerts back on does not ring for what went by; "Mechanic alerts" off in Controls gives none.
-                        // One emit: the event popup shows them, the widget rings the lethal ones' chime (src/widget/eventAlert.ts);
-                        // both listen to any target, so an emit_to each reached each window twice.
+                        // One emit, to the event popup's cards (no sound). An emit_to each reached each window twice when two
+                        // windows listened to any target.
                         let mech = state.data_storage.take_mech_alerts(crate::combat::data_storage::now_ms());
                         if !mech.is_empty() && state.settings.get("pm.mechAlerts.off").is_none_or(|v| v != "1") {
                             let _ = handle.emit("mech-alert", &mech);

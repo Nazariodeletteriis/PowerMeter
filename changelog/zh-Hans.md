@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.22
+
+- 修复：首领机制提醒现在可以像活动提醒一样拖到任意位置并停留在那里（之前无法移动，例如无法从第二块屏幕上移开）；提醒不再发出声音，屏幕上的卡片就是提醒。
+
 ## 0.99.21
 
 - 改进：已在真实战斗中验证 Brawler：其每个技能（包括连击和 [Rampage] 形态）都会以名称和图标计入 Brawler 的行；Brawler 的普通攻击与其他职业一样显示普通攻击图标。

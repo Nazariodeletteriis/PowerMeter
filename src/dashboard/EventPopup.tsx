@@ -75,8 +75,7 @@ export function EventPopup() {
       setShownAt(at);
       setLeaving(false);
     });
-    // Each mechanic comes once, when due, and none while they are off (lib.rs). The lethal ones' chime rings from the
-    // widget's window (src/widget/eventAlert.ts), which the user clicks: this one never is, and could stay muted.
+    // Each mechanic comes once, when due, and none while they are off (lib.rs). No sound: the card is the alert.
     const stopMech = listen<MechAlert[]>("mech-alert", ({ payload }) => {
       const at = Date.now();
       setNow(at);
@@ -126,9 +125,9 @@ export function EventPopup() {
   }, [lang]);
   useEffect(() => applyPalette(settings), [settings]);
   const t = translator(lang);
-  // Click-through, except while an event card shows: then it takes the mouse to be moved (place kept under
-  // window.eventPop.*). A mechanic card stays click-through: it comes every few seconds in a fight.
-  const shown = !!first && !first.mech;
+  // Click-through while empty; any card shown, a mechanic's too, takes the mouse to be dragged where you want it (place
+  // kept under window.eventPop.*): a mechanic card that let the mouse through could not be moved off a second screen.
+  const shown = !!first;
   useEffect(() => {
     getCurrentWindow().setIgnoreCursorEvents(!shown).catch(() => {});
   }, [shown]);

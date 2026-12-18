@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.22
+
+- Behoben: Boss-Mechanik-Warnungen lassen sich wie Event-Warnungen beliebig verschieben und bleiben dort (vorher ließen sie sich nicht bewegen, etwa von einem zweiten Bildschirm weg); sie spielen keinen Ton mehr, die Karte auf dem Bildschirm ist die Warnung.
+
 ## 0.99.21
 
 - Verbessert: Brawler an echten Kämpfen geprüft: Jede Brawler-Fertigkeit, samt Kombo und [Rampage]-Formen, zählt in der Zeile des Brawlers mit Name und Symbol; die Grundangriffe des Brawlers zeigen wie bei den anderen Klassen das Grundangriffssymbol.

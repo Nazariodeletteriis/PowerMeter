@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.22
+
+- Corrigé : Les alertes de mécaniques de boss se déplacent où vous voulez, comme les alertes d'événements, et y restent (elles ne pouvaient pas être déplacées, par exemple hors d'un second écran) ; elles ne jouent plus de son, la carte à l'écran est l'alerte.
+
 ## 0.99.21
 
 - Amélioré : Brawler vérifié sur de vrais combats : chaque compétence du Brawler, son combo et ses formes [Rampage] comprises, compte sur la ligne du Brawler avec son nom et son icône ; les attaques de base du Brawler affichent l'icône d'attaque de base comme les autres classes.

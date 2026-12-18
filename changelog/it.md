@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.22
+
+- Corretto: Gli avvisi delle meccaniche dei boss si possono trascinare dove vuoi, come gli avvisi degli eventi, e restano lì (prima non si potevano spostare, per esempio da un secondo schermo); non fanno più nessun suono, l'avviso è la card a schermo.
+
 ## 0.99.21
 
 - Migliorato: Brawler verificato su combattimenti veri: ogni sua skill, combo e forme [Rampage] comprese, conta sulla riga del Brawler con nome e icona; gli attacchi base del Brawler mostrano l'icona dell'attacco base come le altre classi.

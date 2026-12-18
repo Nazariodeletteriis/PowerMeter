@@ -2,6 +2,10 @@
 
 Translation of CHANGELOG.md: same `## <version>` sections and bullets.
 
+## 0.99.22
+
+- Corrigido: Os alertas de mecânicas de chefes podem ser arrastados para onde quiser, como os alertas de eventos, e ficam lá (antes não podiam ser movidos, por exemplo de um segundo ecrã); já não tocam som, o alerta é o cartão no ecrã.
+
 ## 0.99.21
 
 - Melhorado: Brawler verificado em combates reais: cada habilidade do Brawler, incluindo o combo e as formas [Rampage], conta na linha do Brawler com nome e ícone; os ataques básicos do Brawler mostram o ícone de ataque básico como as outras classes.

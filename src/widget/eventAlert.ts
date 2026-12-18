@@ -40,10 +40,7 @@ if (w.A2_VIEW === "main") {
   const showPopup = (names: string[], start: number, test = false) =>
     void emitTo("eventpop", "event-alert", { names, start, test }).catch(() => {});
   // "Preview" next to the popup switch in Settings: a short card (5 s countdown, then "started"), replaces itself.
-  // A lethal boss mechanic coming (lib.rs, also sent to the event popup): one chime per batch, at the event volume.
-  listen<{ lethal: boolean }[]>("mech-alert", ({ payload }) => {
-    if (payload.some((m) => m.lethal)) chime(settings[VOLUME_KEY]);
-  }).catch(() => {});
+  // Boss mechanics ring nothing: their card in the event popup is the whole alert.
   listen("pm-event-popup-test", () => showPopup([say("pmWidget.eventPopupTest", {}, "Test popup")], Date.now() + 5e3, true)).catch(() => {});
 
   const tick = () => {
